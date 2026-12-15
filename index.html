@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>世界地理マスター</title>
 
 <script src="https://d3js.org/d3.v7.min.js"></script>
@@ -29,10 +30,6 @@ main {
   padding: 12px;
 }
 
-h2 {
-  margin-top: 10px;
-}
-
 #mapBox {
   background: #dceef2;
   border-radius: 12px;
@@ -48,7 +45,7 @@ svg {
 }
 
 .country {
-  stroke: #ffffff;
+  stroke: white;
   stroke-width: 0.8px;
   cursor: pointer;
 }
@@ -63,10 +60,12 @@ svg {
 
 .selected {
   fill: #26734d;
+  stroke: #174a32;
+  stroke-width: 1.5px;
 }
 
 .country-label {
-  font-size: 11px;
+  font-size: 13px;
   fill: #24332d;
   text-anchor: middle;
   pointer-events: none;
@@ -77,7 +76,7 @@ svg {
 }
 
 .selected-label {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: bold;
   fill: #174a32;
 }
@@ -146,7 +145,8 @@ button:active {
 </div>
 
 <p class="note">
-  地図上の国をタップすると、その国の情報を表示します。
+  国をタップすると、その国を中心に周辺地域が表示されます。
+  地図は指で動かしたり拡大したりできます。
 </p>
 
 <div id="info">
@@ -162,24 +162,15 @@ const width = 1000;
 const height = 600;
 
 const svg = d3.select("#map");
-
 const mapGroup = svg.append("g");
 
 let worldData;
-let currentCountry = null;
 let projection;
 let path;
-
-const zoom = d3.zoom()
-  .scaleExtent([1, 8])
-  .on("zoom", (event) => {
-    mapGroup.attr("transform", event.transform);
-  });
-
-svg.call(zoom);
+let currentCountry = null;
 
 
-// 国名データ（ISO数値コード）
+// 国名データ
 const countryNames = {
   4: "アフガニスタン",
   32: "アルゼンチン",
@@ -195,8 +186,6 @@ const countryNames = {
   156: "中国",
   158: "台湾",
   170: "コロンビア",
-  203: "チェコ",
-  208: "デンマーク",
   218: "エクアドル",
   250: "フランス",
   276: "ドイツ",
@@ -231,7 +220,7 @@ const countryNames = {
 };
 
 
-// 基本情報
+// 国の基本情報
 const countryData = {
 
   392: {
@@ -309,7 +298,17 @@ const countryData = {
 };
 
 
-// 地図を読み込む
+// 拡大・移動の設定
+const zoom = d3.zoom()
+  .scaleExtent([1, 18])
+  .on("zoom", event => {
+    mapGroup.attr("transform", event.transform);
+  });
+
+svg.call(zoom);
+
+
+// 地図データを読み込む
 d3.json(
   "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json"
 ).then(data => {
@@ -318,6 +317,18 @@ d3.json(
     data,
     data.objects.countries
   ).features;
+
+  // 世界地図と同じ投影法を使用
+  projection = d3.geoNaturalEarth1()
+    .fitExtent(
+      [[10, 20], [990, 580]],
+      {
+        type: "FeatureCollection",
+        features: worldData
+      }
+    );
+
+  path = d3.geoPath(projection);
 
   showWorld();
 
@@ -338,17 +349,6 @@ function showWorld() {
 
   document.getElementById("mapTitle").textContent = "世界地図";
 
-  projection = d3.geoNaturalEarth1()
-    .fitExtent(
-      [[10, 20], [990, 580]],
-      {
-        type: "FeatureCollection",
-        features: worldData
-      }
-    );
-
-  path = d3.geoPath(projection);
-
   mapGroup.selectAll("*").remove();
 
   mapGroup.selectAll("path")
@@ -363,8 +363,10 @@ function showWorld() {
 
   resetZoom();
 
-  document.getElementById("info").innerHTML =
-    "<h2>国を選択してください</h2>世界地図から気になる国をタップしてみましょう！";
+  document.getElementById("info").innerHTML = `
+    <h2>国を選択してください</h2>
+    世界地図から気になる国をタップしてみましょう！
+  `;
 
 }
 
@@ -375,88 +377,80 @@ function openCountry(country) {
   currentCountry = country;
 
   const id = Number(country.id);
-
   const name = countryNames[id] || "選択した国";
 
   document.getElementById("mapTitle").textContent =
     name + "と周辺の国々";
 
-  // 選択した国の中心
-  const center = d3.geoCentroid(country);
-
-  // 国によって表示範囲を調整
-  let radius = 0.50;
-
-  if (id === 76) radius = 0.85;
-  if (id === 392) radius = 0.55;
-  if (id === 356) radius = 0.62;
-  if (id === 156) radius = 0.70;
-  if (id === 840) radius = 0.85;
-  if (id === 36) radius = 0.75;
-
-  // 選択した国の周辺にある国を取得
-  const nearbyCountries = worldData.filter(d => {
-
-    if (d === country) return true;
-
-    const otherCenter = d3.geoCentroid(d);
-
-    const distance = d3.geoDistance(center, otherCenter);
-
-    return distance < radius;
-
-  });
-
-  const region = {
-    type: "FeatureCollection",
-    features: nearbyCountries
-  };
-
-  // 周辺国も含めて地図を拡大
-  projection = d3.geoMercator()
-    .fitExtent(
-      [[50, 40], [950, 560]],
-      region
-    );
-
-  path = d3.geoPath(projection);
-
   mapGroup.selectAll("*").remove();
 
-  // 周辺国の表示
+  // 全世界の国を同じ投影法で描く
   mapGroup.selectAll("path")
-    .data(nearbyCountries)
+    .data(worldData)
     .enter()
     .append("path")
     .attr("class", d => {
+
       return Number(d.id) === id
         ? "country selected"
         : "country neighbor";
+
     })
     .attr("d", path)
     .on("click", (event, d) => {
       openCountry(d);
     });
 
-  // 国名ラベル
+
+  // 周辺国の日本語ラベル
   mapGroup.selectAll("text")
-    .data(nearbyCountries)
+    .data(worldData.filter(d =>
+      countryNames[Number(d.id)]
+    ))
     .enter()
     .append("text")
     .attr("class", d => {
+
       return Number(d.id) === id
         ? "country-label selected-label"
         : "country-label";
+
     })
-    .attr("x", d => projection(d3.geoCentroid(d))[0])
-    .attr("y", d => projection(d3.geoCentroid(d))[1])
-    .text(d => {
-      return countryNames[Number(d.id)] || "";
-    });
+    .attr("x", d => path.centroid(d)[0])
+    .attr("y", d => path.centroid(d)[1])
+    .text(d => countryNames[Number(d.id)]);
 
-  resetZoom();
 
-  // 情報表示
+  // 選択した国の画面上の大きさと中心を調べる
+  const bounds = path.bounds(country);
+
+  const countryWidth = bounds[1][0] - bounds[0][0];
+  const countryHeight = bounds[1][1] - bounds[0][1];
+
+  const centerX = (bounds[0][0] + bounds[1][0]) / 2;
+  const centerY = (bounds[0][1] + bounds[1][1]) / 2;
+
+  // 選択国が画面の大部分を占める倍率にする
+  const scaleX = width * 0.58 / countryWidth;
+  const scaleY = height * 0.58 / countryHeight;
+
+  const scale = Math.min(
+    18,
+    Math.max(1, scaleX, scaleY)
+  );
+
+  // 選択国を画面中央に移動
+  const transform = d3.zoomIdentity
+    .translate(
+      width / 2 - scale * centerX,
+      height / 2 - scale * centerY
+    )
+    .scale(scale);
+
+  svg.call(zoom.transform, transform);
+
+
+  // 国の情報を表示
   const info = countryData[id];
 
   if (info) {
@@ -484,28 +478,34 @@ function openCountry(country) {
 
 // 拡大
 function zoomIn() {
+
   svg.transition().call(
     zoom.scaleBy,
     1.4
   );
+
 }
 
 
 // 縮小
 function zoomOut() {
+
   svg.transition().call(
     zoom.scaleBy,
     0.7
   );
+
 }
 
 
 // 表示をリセット
 function resetZoom() {
+
   svg.transition().call(
     zoom.transform,
     d3.zoomIdentity
   );
+
 }
 
 </script>
