@@ -3,16 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>世界地理マスター</title>
 
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -28,15 +25,7 @@ header {
   text-align: center;
 }
 
-header h1 {
-  margin: 0;
-  font-size: 23px;
-}
-
-header p {
-  margin: 7px 0 0;
-  font-size: 13px;
-}
+header h1 { margin: 0; }
 
 main {
   max-width: 1100px;
@@ -69,10 +58,6 @@ main {
   cursor: pointer;
 }
 
-.country:hover {
-  fill: #f2c66d;
-}
-
 .country.selected {
   fill: #e9a94d;
 }
@@ -92,6 +77,13 @@ button {
   background: #245b91;
   color: white;
   font-size: 15px;
+  cursor: pointer;
+}
+
+#backButton {
+  background: #4b647e;
+  display: none;
+  margin-bottom: 10px;
 }
 
 #info {
@@ -99,23 +91,32 @@ button {
   line-height: 1.7;
 }
 
-#info h2 {
-  margin-top: 0;
-  color: #173b65;
-}
+#info h2 { color: #173b65; }
 
 .info-item {
-  padding: 10px 0;
+  padding: 9px 0;
   border-bottom: 1px solid #e5eaf0;
-}
-
-.info-item:last-child {
-  border-bottom: none;
 }
 
 .label {
   font-weight: bold;
   color: #245b91;
+}
+
+.map-label {
+  font-size: 19px;
+  font-weight: bold;
+  fill: #173b65;
+  stroke: white;
+  stroke-width: 3px;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+.marker {
+  fill: #e58b32;
+  stroke: white;
+  stroke-width: 2px;
 }
 
 .note {
@@ -137,7 +138,9 @@ button {
 
 <section class="map-area">
 
-  <h3>🗺️ 世界地図</h3>
+  <h3 id="mapTitle">🗺️ 世界地図</h3>
+
+  <button id="backButton">← 世界地図に戻る</button>
 
   <svg id="map" viewBox="0 0 1000 600"></svg>
 
@@ -148,17 +151,14 @@ button {
   </div>
 
   <p class="note">
-    国をタップすると情報が表示されます
+    地図を動かしたり、拡大したりできます。
   </p>
 
 </section>
 
 <section id="info">
-
   <h2>🌍 国を選択してください</h2>
-
-  <p>地図上の国をタップしてみましょう！</p>
-
+  <p>世界地図から国をタップしてみましょう！</p>
 </section>
 
 </main>
@@ -167,7 +167,6 @@ button {
 
 // 国別データ
 const countryData = {
-
   "392": {
     name: "日本",
     capital: "東京",
@@ -189,7 +188,7 @@ const countryData = {
   "356": {
     name: "インド",
     capital: "ニューデリー",
-    climate: "モンスーンの影響が強く、地域によって降水量が異なる。",
+    climate: "モンスーンの影響が強い。",
     agriculture: "米、小麦、綿花、茶など。",
     industry: "IT産業、繊維工業、自動車工業など。",
     feature: "ヒマラヤ山脈やデカン高原が広がる。"
@@ -201,7 +200,7 @@ const countryData = {
     climate: "東部は温帯・亜熱帯、西部は乾燥帯など。",
     agriculture: "米、小麦、トウモロコシ、綿花など。",
     industry: "鉄鋼、機械、電子機器など。",
-    feature: "東部に平野が広がり、西部には高原や山脈が多い。"
+    feature: "東部に平野、西部に高原や山脈が多い。"
   },
 
   "840": {
@@ -227,7 +226,7 @@ const countryData = {
     capital: "キャンベラ",
     climate: "内陸部は乾燥帯、北部は熱帯など。",
     agriculture: "小麦、羊毛、牛肉など。",
-    industry: "鉄鉱石、石炭、天然ガスなどの資源産業。",
+    industry: "鉄鉱石、石炭、天然ガスなど。",
     feature: "内陸部には広大な乾燥地域が広がる。"
   },
 
@@ -239,39 +238,37 @@ const countryData = {
     industry: "石油、天然ガス、繊維工業など。",
     feature: "ナイル川沿いに農業地域が集中している。"
   }
-
 };
 
 
-// 地図の設定
+// 地図の準備
 const width = 1000;
 const height = 600;
 
 const svg = d3.select("#map");
-
-const projection = d3.geoNaturalEarth1()
-  .fitSize([width, height], {
-    type: "Sphere"
-  });
-
-const path = d3.geoPath(projection);
-
 const mapGroup = svg.append("g");
+const overlay = svg.append("g");
 
+let countries = [];
 let selectedCountry = null;
+let currentCountry = null;
+
+let projection = d3.geoNaturalEarth1()
+  .fitSize([width, height], {type: "Sphere"});
+
+let path = d3.geoPath(projection);
 
 
 // 拡大・縮小
 const zoom = d3.zoom()
   .scaleExtent([1, 8])
-  .on("zoom", function(event) {
+  .on("zoom", event => {
     mapGroup.attr("transform", event.transform);
+    overlay.attr("transform", event.transform);
   });
 
 svg.call(zoom);
 
-
-// ボタン操作
 document.getElementById("zoomIn").onclick = () => {
   svg.transition().duration(250)
     .call(zoom.scaleBy, 1.5);
@@ -283,113 +280,177 @@ document.getElementById("zoomOut").onclick = () => {
 };
 
 document.getElementById("reset").onclick = () => {
-  svg.transition().duration(300)
+  svg.transition().duration(250)
     .call(zoom.transform, d3.zoomIdentity);
 };
 
 
-// 国の情報を表示
-function showCountry(id) {
-
+// 国情報表示
+function showInfo(id) {
   const data = countryData[String(id)];
 
   if (!data) {
-
     document.getElementById("info").innerHTML = `
-      <h2>🌍 その他の国</h2>
-      <p>国の識別番号：${id}</p>
-      <p>この国の詳しい情報は、今後追加していきます！</p>
+      <h2>🌍 国別情報</h2>
+      <p>この国の詳しい情報は今後追加していきます。</p>
     `;
-
     return;
   }
 
   document.getElementById("info").innerHTML = `
-
     <h2>🌍 ${data.name}</h2>
-
-    <div class="info-item">
-      <span class="label">🏛️ 首都</span><br>
-      ${data.capital}
-    </div>
-
-    <div class="info-item">
-      <span class="label">🌦️ 気候</span><br>
-      ${data.climate}
-    </div>
-
-    <div class="info-item">
-      <span class="label">🌾 農業</span><br>
-      ${data.agriculture}
-    </div>
-
-    <div class="info-item">
-      <span class="label">🏭 工業</span><br>
-      ${data.industry}
-    </div>
-
-    <div class="info-item">
-      <span class="label">🏔️ 地形・特徴</span><br>
-      ${data.feature}
-    </div>
-
+    <div class="info-item"><span class="label">🏛️ 首都</span><br>${data.capital}</div>
+    <div class="info-item"><span class="label">🌦️ 気候</span><br>${data.climate}</div>
+    <div class="info-item"><span class="label">🌾 農業</span><br>${data.agriculture}</div>
+    <div class="info-item"><span class="label">🏭 工業</span><br>${data.industry}</div>
+    <div class="info-item"><span class="label">🏔️ 地形・特徴</span><br>${data.feature}</div>
   `;
 }
 
 
-// 世界地図の読み込み
+// 世界地図を表示
+function showWorld() {
+  currentCountry = null;
+
+  document.getElementById("mapTitle").textContent = "🗺️ 世界地図";
+  document.getElementById("backButton").style.display = "none";
+
+  overlay.selectAll("*").remove();
+
+  projection = d3.geoNaturalEarth1()
+    .fitSize([width, height], {type: "Sphere"});
+
+  path = d3.geoPath(projection);
+
+  mapGroup.selectAll("*").remove();
+
+  mapGroup.selectAll(".country")
+    .data(countries)
+    .enter()
+    .append("path")
+    .attr("class", "country")
+    .attr("d", path)
+    .on("click", function(event, d) {
+      event.stopPropagation();
+      openCountry(d);
+    });
+
+  svg.call(zoom.transform, d3.zoomIdentity);
+
+  document.getElementById("info").innerHTML = `
+    <h2>🌍 国を選択してください</h2>
+    <p>地図上の国をタップすると詳細画面に切り替わります。</p>
+  `;
+}
+
+
+// 国別詳細地図
+function openCountry(country) {
+  currentCountry = country;
+
+  const data = countryData[String(country.id)];
+  const name = data ? data.name : "選択した国";
+
+  document.getElementById("mapTitle").textContent =
+    "🗺️ " + name + " の詳細地図";
+
+  document.getElementById("backButton").style.display = "block";
+
+  projection = d3.geoMercator()
+    .fitExtent([[70, 50], [930, 550]], country);
+
+  path = d3.geoPath(projection);
+
+  mapGroup.selectAll("*").remove();
+  overlay.selectAll("*").remove();
+
+  mapGroup.append("path")
+    .datum(country)
+    .attr("class", "country selected")
+    .attr("d", path)
+    .style("stroke", "#315b50")
+    .style("stroke-width", "2px");
+
+  svg.call(zoom.transform, d3.zoomIdentity);
+
+  showInfo(country.id);
+
+  // ブラジルの地理情報
+  if (String(country.id) === "76") {
+    addMarker(-60, -3, "アマゾン川流域");
+    addMarker(-48, -15, "ブラジル高原");
+    addMarker(-56, -16, "パンタナール");
+  }
+
+  // 日本の地理情報
+  if (String(country.id) === "392") {
+    addMarker(138, 36, "中部山岳地域");
+    addMarker(135, 35, "近畿地方");
+    addMarker(140, 37, "東北地方");
+  }
+
+  // インドの地理情報
+  if (String(country.id) === "356") {
+    addMarker(78, 31, "ヒマラヤ山脈");
+    addMarker(77, 20, "デカン高原");
+  }
+
+  // 中国の地理情報
+  if (String(country.id) === "156") {
+    addMarker(105, 35, "黄土高原");
+    addMarker(116, 35, "華北平原");
+  }
+}
+
+
+// 地図上の地点を表示
+function addMarker(lon, lat, label) {
+  const point = projection([lon, lat]);
+
+  if (!point) return;
+
+  overlay.append("circle")
+    .attr("class", "marker")
+    .attr("cx", point[0])
+    .attr("cy", point[1])
+    .attr("r", 8);
+
+  overlay.append("text")
+    .attr("class", "map-label")
+    .attr("x", point[0] + 12)
+    .attr("y", point[1] - 10)
+    .text(label);
+}
+
+
+// 戻るボタン
+document.getElementById("backButton").onclick = showWorld;
+
+
+// 地図読み込み
 async function loadMap() {
-
   try {
-
     const world = await d3.json(
       "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json"
     );
 
-    const countries = topojson.feature(
+    countries = topojson.feature(
       world,
       world.objects.countries
     ).features;
 
-    mapGroup.selectAll(".country")
-      .data(countries)
-      .enter()
-      .append("path")
-      .attr("class", "country")
-      .attr("d", path)
-
-      .on("click", function(event, d) {
-
-        event.stopPropagation();
-
-        if (selectedCountry) {
-          selectedCountry.classed("selected", false);
-        }
-
-        selectedCountry = d3.select(this);
-
-        selectedCountry.classed("selected", true);
-
-        showCountry(d.id);
-
-      });
+    showWorld();
 
   } catch (error) {
-
-    document.getElementById("info").innerHTML = `
-      <h2>地図を読み込めませんでした</h2>
-      <p>通信環境を確認して再読み込みしてください。</p>
-    `;
+    document.getElementById("info").innerHTML =
+      "<h2>地図を読み込めませんでした</h2><p>通信環境を確認してください。</p>";
 
     console.error(error);
-
   }
-
 }
 
 loadMap();
 
 </script>
-
 </body>
 </html>
