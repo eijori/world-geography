@@ -63,6 +63,7 @@ svg {
   stroke-width: 1.2px;
 }
 
+/* 国名はすべて同じデザイン */
 .country-label {
   font-size: 10px;
   font-weight: normal;
@@ -74,14 +75,6 @@ svg {
   stroke-width: 2px;
   stroke-linejoin: round;
   opacity: 0.75;
-}
-
-.selected-label {
-  font-size: 17px;
-  font-weight: bold;
-  fill: #174a32;
-  stroke-width: 3px;
-  opacity: 1;
 }
 
 button {
@@ -160,6 +153,7 @@ const mapGroup = svg.append("g");
 let worldData = [];
 let currentCountry = null;
 
+// 国名データ
 const countryNames = {
   392: "日本",
   76: "ブラジル",
@@ -224,6 +218,7 @@ const countryNames = {
   180: "コンゴ民主共和国"
 };
 
+// 国の基本情報
 const countryInfo = {
   392: "首都：東京<br>特徴：東アジアに位置する島国。工業が発達し、機械や自動車などの生産が盛ん。",
   76: "首都：ブラジリア<br>特徴：南アメリカ最大の国。大豆やコーヒーの生産、鉄鉱石の輸出が盛ん。",
@@ -232,7 +227,45 @@ const countryInfo = {
   840: "首都：ワシントンD.C.<br>特徴：北アメリカに位置する大国。小麦・とうもろこしの生産や先端技術産業が盛ん。",
   250: "首都：パリ<br>特徴：西ヨーロッパに位置する国。小麦の生産や航空機産業、観光業が盛ん。",
   36: "首都：キャンベラ<br>特徴：オセアニアに位置する国。鉄鉱石や石炭の輸出、牧羊が盛ん。",
-  818: "首都：カイロ<br>特徴：北アフリカに位置する国。ナイル川流域で農業が行われる。"
+  818: "首都：カイロ<br>特徴：北アフリカに位置する国。ナイル川流域で農業が行われる。",
+  643: "首都：モスクワ<br>特徴：世界最大の面積を持つ国。ヨーロッパからアジアにまたがり、石油・天然ガスなどの資源が豊富。"
+};
+
+// 国ごとの拡大範囲
+// [西経・東経の範囲, 南緯・北緯の範囲]
+const focusAreas = {
+
+  // ロシア：ヨーロッパ側
+  643: {
+    west: 20,
+    east: 60,
+    south: 45,
+    north: 75
+  },
+
+  // アメリカ：アラスカ・ハワイを除く本土
+  840: {
+    west: -125,
+    east: -66,
+    south: 24,
+    north: 50
+  },
+
+  // フランス：ヨーロッパ本土
+  250: {
+    west: -5,
+    east: 9,
+    south: 41,
+    north: 52
+  },
+
+  // デンマーク：グリーンランドを除く本土
+  208: {
+    west: 7,
+    east: 16,
+    south: 54,
+    north: 58
+  }
 };
 
 // 地図の読み込み
@@ -250,9 +283,11 @@ d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
 .catch(error => {
   document.getElementById("description").textContent =
     "地図を読み込めませんでした。ページを再読み込みしてください。";
+
   console.error(error);
 });
 
+// 世界地図を描く
 function drawWorld() {
 
   mapGroup.selectAll("*").remove();
@@ -270,7 +305,8 @@ function drawWorld() {
   addLabels(null);
 }
 
-function addLabels(selectedCountry) {
+// 国名を表示
+function addLabels(selectedCountry, focusCenter = null) {
 
   mapGroup.selectAll("text").remove();
 
@@ -298,16 +334,62 @@ function addLabels(selectedCountry) {
     .data(labelData)
     .enter()
     .append("text")
-    .attr("class", d => {
-      return Number(d.id) === selectedId
-        ? "country-label selected-label"
-        : "country-label";
+    .attr("class", "country-label")
+    .attr("x", d => {
+
+      if (
+        Number(d.id) === selectedId &&
+        focusCenter
+      ) {
+        return focusCenter[0];
+      }
+
+      return path.centroid(d)[0];
     })
-    .attr("x", d => path.centroid(d)[0])
-    .attr("y", d => path.centroid(d)[1])
+    .attr("y", d => {
+
+      if (
+        Number(d.id) === selectedId &&
+        focusCenter
+      ) {
+        return focusCenter[1];
+      }
+
+      return path.centroid(d)[1];
+    })
     .text(d => countryNames[Number(d.id)]);
 }
 
+// 地理範囲から拡大用の枠を作る
+function getFocusBounds(country) {
+
+  const id = Number(country.id);
+
+  const area = focusAreas[id];
+
+  // 特別な設定がない国は国全体を使用
+  if (!area) {
+    return path.bounds(country);
+  }
+
+  // 指定した範囲の四隅を地図上の座標に変換
+  const points = [
+    projection([area.west, area.south]),
+    projection([area.west, area.north]),
+    projection([area.east, area.south]),
+    projection([area.east, area.north])
+  ];
+
+  const xs = points.map(p => p[0]);
+  const ys = points.map(p => p[1]);
+
+  return [
+    [Math.min(...xs), Math.min(...ys)],
+    [Math.max(...xs), Math.max(...ys)]
+  ];
+}
+
+// 国を選択したとき
 function openCountry(country) {
 
   currentCountry = country;
@@ -319,7 +401,8 @@ function openCountry(country) {
   document.getElementById("country-name").textContent = name;
 
   document.getElementById("country-description").innerHTML =
-    countryInfo[id] || "この国の詳しい地理情報は、今後追加していきます。";
+    countryInfo[id] ||
+    "この国の詳しい地理情報は、今後追加していきます。";
 
   document.getElementById("info").classList.remove("hidden");
 
@@ -330,10 +413,15 @@ function openCountry(country) {
         : "country"
     );
 
-  addLabels(country);
+  // 国ごとに拡大する範囲を取得
+  const bounds = getFocusBounds(country);
 
-  // 選択した国の位置と大きさを取得
-  const bounds = path.bounds(country);
+  const focusCenter = [
+    (bounds[0][0] + bounds[1][0]) / 2,
+    (bounds[0][1] + bounds[1][1]) / 2
+  ];
+
+  addLabels(country, focusCenter);
 
   const countryWidth = Math.max(
     bounds[1][0] - bounds[0][0], 1
@@ -343,10 +431,7 @@ function openCountry(country) {
     bounds[1][1] - bounds[0][1], 1
   );
 
-  const centerX = (bounds[0][0] + bounds[1][0]) / 2;
-  const centerY = (bounds[0][1] + bounds[1][1]) / 2;
-
-  // 国全体が画面内に収まる倍率を計算
+  // 選択範囲が画面内に収まる倍率
   const scaleX = width * 0.72 / countryWidth;
   const scaleY = height * 0.72 / countryHeight;
 
@@ -354,8 +439,8 @@ function openCountry(country) {
 
   const transform = d3.zoomIdentity
     .translate(
-      width / 2 - scale * centerX,
-      height / 2 - scale * centerY
+      width / 2 - scale * focusCenter[0],
+      height / 2 - scale * focusCenter[1]
     )
     .scale(scale);
 
@@ -373,6 +458,7 @@ const zoom = d3.zoom()
 
 svg.call(zoom);
 
+// 世界地図に戻る
 function showWorld() {
 
   currentCountry = null;
@@ -392,18 +478,21 @@ function showWorld() {
     );
 }
 
+// 拡大
 function zoomIn() {
   svg.transition()
     .duration(300)
     .call(zoom.scaleBy, 1.4);
 }
 
+// 縮小
 function zoomOut() {
   svg.transition()
     .duration(300)
     .call(zoom.scaleBy, 0.7);
 }
 
+// 表示位置をリセット
 function resetZoom() {
 
   if (currentCountry) {
@@ -413,6 +502,7 @@ function resetZoom() {
   }
 
 }
+
 </script>
 
 </body>
