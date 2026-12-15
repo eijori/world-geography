@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>世界地理マスター</title>
 
 <script src="https://d3js.org/d3.v7.min.js"></script>
@@ -43,16 +44,11 @@ main {
   padding: 12px;
 }
 
-.map-area {
+.map-area, #info {
   background: white;
   border-radius: 14px;
-  padding: 10px;
+  padding: 12px;
   box-shadow: 0 2px 8px #00000012;
-}
-
-.map-title {
-  font-weight: bold;
-  margin: 5px 0 10px;
 }
 
 #map {
@@ -96,37 +92,36 @@ button {
   background: #245b91;
   color: white;
   font-size: 15px;
-  cursor: pointer;
-}
-
-button:active {
-  opacity: 0.7;
 }
 
 #info {
-  background: white;
   margin-top: 12px;
-  padding: 16px;
-  border-radius: 12px;
-  min-height: 85px;
+  line-height: 1.7;
 }
 
 #info h2 {
-  margin: 0 0 8px;
-  font-size: 19px;
+  margin-top: 0;
+  color: #173b65;
 }
 
-#info p {
-  margin: 0;
-  color: #526174;
-  line-height: 1.6;
+.info-item {
+  padding: 10px 0;
+  border-bottom: 1px solid #e5eaf0;
+}
+
+.info-item:last-child {
+  border-bottom: none;
+}
+
+.label {
+  font-weight: bold;
+  color: #245b91;
 }
 
 .note {
   text-align: center;
   font-size: 12px;
   color: #68778a;
-  margin: 12px 0;
 }
 </style>
 </head>
@@ -140,30 +135,115 @@ button:active {
 
 <main>
 
-  <section class="map-area">
-    <div class="map-title">🗺️ 世界地図</div>
+<section class="map-area">
 
-    <svg id="map" viewBox="0 0 1000 600"></svg>
+  <h3>🗺️ 世界地図</h3>
 
-    <div class="controls">
-      <button id="zoomIn">＋ 拡大</button>
-      <button id="zoomOut">－ 縮小</button>
-      <button id="reset">↺ リセット</button>
-    </div>
+  <svg id="map" viewBox="0 0 1000 600"></svg>
 
-    <p class="note">
-      地図を指で動かせます。2本指での拡大・縮小にも対応しています。
-    </p>
-  </section>
+  <div class="controls">
+    <button id="zoomIn">＋ 拡大</button>
+    <button id="zoomOut">－ 縮小</button>
+    <button id="reset">↺ リセット</button>
+  </div>
 
-  <section id="info">
-    <h2>国を選択してください</h2>
-    <p>地図上の国をタップすると、選択した国の情報が表示されます。</p>
-  </section>
+  <p class="note">
+    国をタップすると情報が表示されます
+  </p>
+
+</section>
+
+<section id="info">
+
+  <h2>🌍 国を選択してください</h2>
+
+  <p>地図上の国をタップしてみましょう！</p>
+
+</section>
 
 </main>
 
 <script>
+
+// 国別データ
+const countryData = {
+
+  "392": {
+    name: "日本",
+    capital: "東京",
+    climate: "温帯が中心。北海道は冷帯、南西諸島は亜熱帯。",
+    agriculture: "米、野菜、果物、お茶など。",
+    industry: "自動車、電子機器、機械工業など。",
+    feature: "山地が多く、国土の約4分の3を山地・丘陵地が占める。"
+  },
+
+  "76": {
+    name: "ブラジル",
+    capital: "ブラジリア",
+    climate: "北部は熱帯雨林気候、内陸部はサバナ気候など。",
+    agriculture: "コーヒー、大豆、サトウキビ、オレンジなど。",
+    industry: "自動車、鉄鋼、食品加工など。",
+    feature: "アマゾン川流域やブラジル高原が広がる。"
+  },
+
+  "356": {
+    name: "インド",
+    capital: "ニューデリー",
+    climate: "モンスーンの影響が強く、地域によって降水量が異なる。",
+    agriculture: "米、小麦、綿花、茶など。",
+    industry: "IT産業、繊維工業、自動車工業など。",
+    feature: "ヒマラヤ山脈やデカン高原が広がる。"
+  },
+
+  "156": {
+    name: "中国",
+    capital: "北京",
+    climate: "東部は温帯・亜熱帯、西部は乾燥帯など。",
+    agriculture: "米、小麦、トウモロコシ、綿花など。",
+    industry: "鉄鋼、機械、電子機器など。",
+    feature: "東部に平野が広がり、西部には高原や山脈が多い。"
+  },
+
+  "840": {
+    name: "アメリカ合衆国",
+    capital: "ワシントンD.C.",
+    climate: "地域によって多様。西部には乾燥地域もある。",
+    agriculture: "小麦、トウモロコシ、大豆、綿花など。",
+    industry: "航空宇宙、IT、自動車、機械など。",
+    feature: "中央平原やロッキー山脈などが広がる。"
+  },
+
+  "250": {
+    name: "フランス",
+    capital: "パリ",
+    climate: "西岸海洋性気候や地中海性気候など。",
+    agriculture: "小麦、ブドウ、酪農など。",
+    industry: "航空機、化学、食品工業など。",
+    feature: "パリ盆地やアルプス山脈などがある。"
+  },
+
+  "36": {
+    name: "オーストラリア",
+    capital: "キャンベラ",
+    climate: "内陸部は乾燥帯、北部は熱帯など。",
+    agriculture: "小麦、羊毛、牛肉など。",
+    industry: "鉄鉱石、石炭、天然ガスなどの資源産業。",
+    feature: "内陸部には広大な乾燥地域が広がる。"
+  },
+
+  "818": {
+    name: "エジプト",
+    capital: "カイロ",
+    climate: "砂漠気候が中心。",
+    agriculture: "ナイル川流域で綿花、米、小麦など。",
+    industry: "石油、天然ガス、繊維工業など。",
+    feature: "ナイル川沿いに農業地域が集中している。"
+  }
+
+};
+
+
+// 地図の設定
 const width = 1000;
 const height = 600;
 
@@ -180,6 +260,8 @@ const mapGroup = svg.append("g");
 
 let selectedCountry = null;
 
+
+// 拡大・縮小
 const zoom = d3.zoom()
   .scaleExtent([1, 8])
   .on("zoom", function(event) {
@@ -188,23 +270,78 @@ const zoom = d3.zoom()
 
 svg.call(zoom);
 
-document.getElementById("zoomIn").addEventListener("click", () => {
+
+// ボタン操作
+document.getElementById("zoomIn").onclick = () => {
   svg.transition().duration(250)
     .call(zoom.scaleBy, 1.5);
-});
+};
 
-document.getElementById("zoomOut").addEventListener("click", () => {
+document.getElementById("zoomOut").onclick = () => {
   svg.transition().duration(250)
     .call(zoom.scaleBy, 1 / 1.5);
-});
+};
 
-document.getElementById("reset").addEventListener("click", () => {
+document.getElementById("reset").onclick = () => {
   svg.transition().duration(300)
     .call(zoom.transform, d3.zoomIdentity);
-});
+};
 
+
+// 国の情報を表示
+function showCountry(id) {
+
+  const data = countryData[String(id)];
+
+  if (!data) {
+
+    document.getElementById("info").innerHTML = `
+      <h2>🌍 その他の国</h2>
+      <p>国の識別番号：${id}</p>
+      <p>この国の詳しい情報は、今後追加していきます！</p>
+    `;
+
+    return;
+  }
+
+  document.getElementById("info").innerHTML = `
+
+    <h2>🌍 ${data.name}</h2>
+
+    <div class="info-item">
+      <span class="label">🏛️ 首都</span><br>
+      ${data.capital}
+    </div>
+
+    <div class="info-item">
+      <span class="label">🌦️ 気候</span><br>
+      ${data.climate}
+    </div>
+
+    <div class="info-item">
+      <span class="label">🌾 農業</span><br>
+      ${data.agriculture}
+    </div>
+
+    <div class="info-item">
+      <span class="label">🏭 工業</span><br>
+      ${data.industry}
+    </div>
+
+    <div class="info-item">
+      <span class="label">🏔️ 地形・特徴</span><br>
+      ${data.feature}
+    </div>
+
+  `;
+}
+
+
+// 世界地図の読み込み
 async function loadMap() {
+
   try {
+
     const world = await d3.json(
       "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json"
     );
@@ -220,7 +357,9 @@ async function loadMap() {
       .append("path")
       .attr("class", "country")
       .attr("d", path)
+
       .on("click", function(event, d) {
+
         event.stopPropagation();
 
         if (selectedCountry) {
@@ -228,28 +367,28 @@ async function loadMap() {
         }
 
         selectedCountry = d3.select(this);
+
         selectedCountry.classed("selected", true);
 
-        const id = d.id;
+        showCountry(d.id);
 
-        document.getElementById("info").innerHTML = `
-          <h2>選択した国</h2>
-          <p>国の識別番号：${id}</p>
-          <p>次の段階で、国名・気候・地形・農業・工業などの情報を表示できるようにします。</p>
-        `;
       });
 
   } catch (error) {
+
     document.getElementById("info").innerHTML = `
       <h2>地図を読み込めませんでした</h2>
-      <p>通信環境を確認して、ページを再読み込みしてください。</p>
+      <p>通信環境を確認して再読み込みしてください。</p>
     `;
 
     console.error(error);
+
   }
+
 }
 
 loadMap();
+
 </script>
 
 </body>
