@@ -33,8 +33,13 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 #info{margin:15px;padding:15px;background:white;border-radius:10px;box-shadow:0 2px 6px #0001}
 #info h2{margin-top:0;color:#245b43}
 .hidden{display:none}
-#climate-legend,#terrain-legend{display:none;background:white;margin:12px;padding:14px;border-radius:10px}
-#climate-legend h3,#terrain-legend h3{margin:0 0 10px;font-size:16px}
+
+#climate-legend,#terrain-legend,#precipitation-legend{
+ display:none;background:white;margin:12px;padding:14px;border-radius:10px
+}
+#climate-legend h3,#terrain-legend h3,#precipitation-legend h3{
+ margin:0 0 10px;font-size:16px
+}
 .legend-group{margin-bottom:12px}
 .legend-group-title{font-weight:bold;font-size:14px;margin:8px 0}
 .legend-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -42,6 +47,7 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 .legend-color{width:17px;height:17px;margin-right:6px;border:1px solid #7775;flex-shrink:0}
 #climate-status{padding:10px;margin:10px;background:white;border-radius:8px;font-size:13px;text-align:center;display:none}
 .source-note{font-size:11px;color:#777;line-height:1.7;margin-top:12px}
+.precipitation-ranges{font-size:13px;line-height:1.9}
 </style>
 </head>
 
@@ -59,8 +65,8 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 <button class="mode-button active" data-mode="normal">🌍 一般地図</button>
 <button class="mode-button" data-mode="climate">🌡️ ケッペンの気候区分図</button>
 <button class="mode-button" data-mode="terrain">⛰️ 地形・起伏図</button>
+<button class="mode-button" data-mode="precipitation">🌧️ 降水量分布図</button>
 
-<button class="mode-button" disabled>🌧️ 降水量分布図（準備中）</button>
 <button class="mode-button" disabled>🌡️ 気温分布図（準備中）</button>
 <button class="mode-button" disabled>🌾 農産物の分布図（準備中）</button>
 <button class="mode-button" disabled>⛏️ 鉱山資源の分布図（準備中）</button>
@@ -102,7 +108,7 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 </div>
 </div>
 
-<!-- 地形図の凡例・出典 -->
+<!-- 地形図の凡例 -->
 <div id="terrain-legend">
 <h3>⛰️ 世界の地形・起伏</h3>
 
@@ -119,6 +125,40 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 <a href="https://commons.wikimedia.org/wiki/File:Equirectangular-projection-topographic-world.jpg" target="_blank" rel="noopener">
 画像の出典・詳細はこちら
 </a>
+</div>
+</div>
+
+<!-- 降水量の凡例 -->
+<div id="precipitation-legend">
+<h3>🌧️ 世界の年間降水量</h3>
+
+<p style="font-size:13px;line-height:1.7">
+1年間に降る雨や雪などの量を表しています。<br>
+乾燥地域と多雨地域の分布を比べてみましょう。
+</p>
+
+<div class="precipitation-ranges">
+<b>年間降水量の区分（陸地）</b><br>
+・0〜300 mm<br>
+・300〜500 mm<br>
+・500〜700 mm<br>
+・700〜1,000 mm<br>
+・1,000〜2,100 mm<br>
+・2,100〜4,200 mm<br>
+・4,200〜6,301 mm<br>
+・6,301〜8,401 mm<br>
+・8,401〜10,501 mm
+</div>
+
+<div class="source-note">
+地図名：World precip annual.png<br>
+作者：Jackaranga<br>
+出典：Wikimedia Commons<br>
+ライセンス：Creative Commons Attribution-ShareAlike 4.0<br>
+<a href="https://commons.wikimedia.org/wiki/File:World_precip_annual.png" target="_blank" rel="noopener">
+画像の出典・詳細はこちら
+</a><br>
+※陸地の年間降水量を示した地図です。
 </div>
 </div>
 
@@ -144,7 +184,8 @@ let worldData=[];
 let currentCountry=null;
 let currentMode="normal";
 
-/* 気候区分図の画像 */
+
+/* 気候区分図 */
 
 const CLIMATE_IMAGE_URL=
 "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/K%C3%B6ppen-Geiger_Climate_Classification_Map_%281991%E2%80%932020%29_no_borders_%282023%29.png/1280px-K%C3%B6ppen-Geiger_Climate_Classification_Map_%281991%E2%80%932020%29_no_borders_%282023%29.png";
@@ -153,13 +194,24 @@ let climateImageLoaded=false;
 let climateImagePromise=null;
 let climateImageDataURL=null;
 
-/* 地形図の画像 */
+
+/* 地形図 */
 
 const TERRAIN_IMAGE_URL=
 "https://commons.wikimedia.org/wiki/Special:FilePath/Equirectangular-projection-topographic-world.jpg?width=1280";
 
 let terrainImageLoaded=false;
 let terrainImagePromise=null;
+
+
+/* 降水量分布図 */
+
+const PRECIPITATION_IMAGE_URL=
+"https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/World_precip_annual.png/1280px-World_precip_annual.png";
+
+let precipitationImageLoaded=false;
+let precipitationImagePromise=null;
+let precipitationImageDataURL=null;
 
 
 /* 国名 */
@@ -234,7 +286,7 @@ EF:["EF：氷雪気候","#2468C9"]
 };
 
 
-/* 気候区分の凡例を作成 */
+/* 気候区分の凡例 */
 
 function createLegend(){
 
@@ -282,7 +334,10 @@ function createLegend(){
 
   section.appendChild(items);
   container.appendChild(section);
- });
+ }
+
+
+ );
 }
 
 
@@ -331,7 +386,7 @@ function hexToRgb(hex){
 }
 
 
-/* 気候画像の色を指定色へ変換（海の色を保護） */
+/* 気候画像の色を指定色へ変換 */
 
 function recolorClimateImage(image){
 
@@ -383,8 +438,6 @@ function recolorClimateImage(image){
    }
   }
 
-  // 元画像の色にかなり近い画素だけを変換
-  // 海など、元の気候区分色ではない部分はそのまま残す
   if(nearest && nearestDistance<85*85){
 
    pixels[i]=nearest.target[0];
@@ -434,7 +487,7 @@ function loadClimateImage(){
 
     console.error(error);
 
-    setStatus("画像の色変更に失敗しました。画像の読み込み設定を確認してください。");
+    setStatus("画像の色変更に失敗しました。");
 
     resolve(false);
    }
@@ -442,7 +495,7 @@ function loadClimateImage(){
 
   image.onerror=()=>{
 
-   setStatus("気候区分の画像を読み込めませんでした。通信環境を確認してください。");
+   setStatus("気候区分の画像を読み込めませんでした。");
 
    resolve(false);
   };
@@ -478,7 +531,7 @@ function loadTerrainImage(){
 
   image.onerror=()=>{
 
-   setStatus("地形図を読み込めませんでした。通信環境を確認してください。");
+   setStatus("地形図を読み込めませんでした。");
 
    resolve(false);
   };
@@ -490,7 +543,99 @@ function loadTerrainImage(){
 }
 
 
-/* 読み込み状況の表示 */
+/* 降水量画像の白い海を透明にする */
+
+function processPrecipitationImage(image){
+
+ const canvas=document.createElement("canvas");
+
+ canvas.width=image.naturalWidth;
+ canvas.height=image.naturalHeight;
+
+ const ctx=canvas.getContext("2d",{
+  willReadFrequently:true
+ });
+
+ ctx.drawImage(image,0,0);
+
+ const imageData=ctx.getImageData(
+  0,0,canvas.width,canvas.height
+ );
+
+ const pixels=imageData.data;
+
+ for(let i=0;i<pixels.length;i+=4){
+
+  const r=pixels[i];
+  const g=pixels[i+1];
+  const b=pixels[i+2];
+
+  // 白に近い海の部分を透明にする
+  if(r>245&&g>245&&b>245){
+   pixels[i+3]=0;
+  }
+ }
+
+ ctx.putImageData(imageData,0,0);
+
+ return canvas.toDataURL("image/png");
+}
+
+
+/* 降水量画像を読み込む */
+
+function loadPrecipitationImage(){
+
+ if(precipitationImageLoaded)return Promise.resolve(true);
+ if(precipitationImagePromise)return precipitationImagePromise;
+
+ precipitationImagePromise=new Promise(resolve=>{
+
+  setStatus("年間降水量の画像を読み込んでいます……");
+
+  const image=new Image();
+  image.crossOrigin="anonymous";
+
+  image.onload=()=>{
+
+   try{
+
+    setStatus("海の背景を透明にしています……");
+
+    precipitationImageDataURL=
+     processPrecipitationImage(image);
+
+    precipitationImageLoaded=true;
+
+    setStatus("年間降水量の画像を読み込みました！");
+
+    resolve(true);
+
+   }catch(error){
+
+    console.error(error);
+
+    setStatus("降水量画像の加工に失敗しました。");
+
+    resolve(false);
+   }
+  };
+
+  image.onerror=()=>{
+
+   setStatus("降水量画像を読み込めませんでした。");
+
+   resolve(false);
+  };
+
+  image.src=PRECIPITATION_IMAGE_URL;
+ });
+
+ return precipitationImagePromise;
+}
+
+
+/* 読み込み状況 */
 
 function setStatus(message){
 
@@ -600,6 +745,21 @@ function drawWorld(){
  }
 
 
+ /* 降水量画像 */
+
+ if(currentMode==="precipitation"&&precipitationImageLoaded){
+
+  mapGroup.append("image")
+   .attr("class","precipitation-layer")
+   .attr("href",precipitationImageDataURL)
+   .attr("x",0)
+   .attr("y",41.67)
+   .attr("width",width)
+   .attr("height",416.66)
+   .attr("preserveAspectRatio","none");
+ }
+
+
  /* 国境線 */
 
  mapGroup.selectAll("path")
@@ -610,7 +770,11 @@ function drawWorld(){
 
    let classes="country";
 
-   if(currentMode==="climate"||currentMode==="terrain"){
+   if(
+    currentMode==="climate"||
+    currentMode==="terrain"||
+    currentMode==="precipitation"
+   ){
     classes+=" image-country";
    }
 
@@ -713,7 +877,11 @@ function openCountry(country){
 
    let classes="country";
 
-   if(currentMode==="climate"||currentMode==="terrain"){
+   if(
+    currentMode==="climate"||
+    currentMode==="terrain"||
+    currentMode==="precipitation"
+   ){
     classes+=" image-country";
    }
 
@@ -817,6 +985,7 @@ async function changeMode(mode){
 
  const climateLegend=document.getElementById("climate-legend");
  const terrainLegend=document.getElementById("terrain-legend");
+ const precipitationLegend=document.getElementById("precipitation-legend");
  const status=document.getElementById("climate-status");
  const message=document.getElementById("mode-message");
 
@@ -826,6 +995,7 @@ async function changeMode(mode){
  if(mode==="climate"){
 
   terrainLegend.style.display="none";
+  precipitationLegend.style.display="none";
   climateLegend.style.display="block";
 
   createLegend();
@@ -862,6 +1032,7 @@ async function changeMode(mode){
  else if(mode==="terrain"){
 
   climateLegend.style.display="none";
+  precipitationLegend.style.display="none";
   terrainLegend.style.display="block";
 
   const success=await loadTerrainImage();
@@ -891,6 +1062,41 @@ async function changeMode(mode){
  }
 
 
+ /* 降水量分布図 */
+
+ else if(mode==="precipitation"){
+
+  climateLegend.style.display="none";
+  terrainLegend.style.display="none";
+  precipitationLegend.style.display="block";
+
+  const success=await loadPrecipitationImage();
+
+  if(!success){
+
+   currentMode="normal";
+
+   precipitationLegend.style.display="none";
+
+   document.querySelectorAll(".mode-button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.mode==="normal");
+   });
+
+   message.textContent=
+    "降水量分布図を表示できませんでした。一般地図に戻りました。";
+
+   drawWorld();
+
+   return;
+  }
+
+  currentMode="precipitation";
+
+  message.textContent=
+   "世界の年間降水量分布図を表示しています。";
+ }
+
+
  /* 一般地図 */
 
  else{
@@ -899,6 +1105,7 @@ async function changeMode(mode){
 
   climateLegend.style.display="none";
   terrainLegend.style.display="none";
+  precipitationLegend.style.display="none";
   status.style.display="none";
 
   message.textContent=
