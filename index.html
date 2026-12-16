@@ -201,6 +201,71 @@ button:disabled{opacity:.4}
  text-align:center;
  display:none;
 }
+ 
+ /* =========================
+分布図画像表示
+========================= */
+
+#distribution-view{
+ display:none;
+ background:#f3f7f5;
+ padding:12px;
+}
+
+#distribution-title{
+ text-align:center;
+ color:#245b43;
+ font-size:19px;
+ margin:5px 0 12px;
+}
+
+#distribution-image-wrap{
+ position:relative;
+ width:100%;
+ max-width:1100px;
+ margin:auto;
+ background:white;
+ border-radius:10px;
+ overflow:hidden;
+}
+
+#distribution-image{
+ width:100%;
+ height:auto;
+ display:block;
+}
+
+.region-hotspot{
+ position:absolute;
+ transform:translate(-50%,-50%);
+ border:2px solid white;
+ border-radius:20px;
+ background:#245b43cc;
+ color:white;
+ padding:7px 9px;
+ font-size:11px;
+ font-weight:bold;
+ white-space:nowrap;
+ box-shadow:0 1px 5px #0005;
+}
+
+.region-hotspot:active{
+ background:#e28b32;
+}
+
+#distribution-back{
+ display:block;
+ margin:12px auto;
+}
+
+#distribution-status{
+ text-align:center;
+ font-size:13px;
+ color:#777;
+ line-height:1.7;
+ padding:10px;
+}
+ 
 </style>
 </head>
 
