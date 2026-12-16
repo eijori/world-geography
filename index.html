@@ -29,27 +29,18 @@ svg{width:100%;height:auto;display:block;touch-action:none}
 .country.image-country{fill:transparent!important}
 .country-label{font-size:10px;fill:#52645a;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:white;stroke-width:2px;stroke-linejoin:round;opacity:.85}
 button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59;color:white;font-size:14px}
+button:disabled{opacity:.4}
 #controls{text-align:center;padding:10px}
 #info{margin:15px;padding:15px;background:white;border-radius:10px;box-shadow:0 2px 6px #0001}
 #info h2{margin-top:0;color:#245b43}
 .hidden{display:none}
-
-.legend-box{
- display:none;background:white;margin:12px;padding:14px;border-radius:10px
-}
+.legend-box{display:none;background:white;margin:12px;padding:14px;border-radius:10px}
 .legend-box h3{margin:0 0 10px;font-size:16px}
 .legend-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .legend-item{display:flex;align-items:center;font-size:12px}
 .legend-color{width:17px;height:17px;margin-right:6px;border:1px solid #7775;flex-shrink:0}
 .source-note{font-size:11px;color:#777;line-height:1.7;margin-top:12px}
 #climate-status{padding:10px;margin:10px;background:white;border-radius:8px;font-size:13px;text-align:center;display:none}
-.current-label{
- font-size:12px;font-weight:bold;fill:#263b32;
- paint-order:stroke;stroke:white;stroke-width:3px;
- stroke-linejoin:round;pointer-events:none;
-}
-.current-line{fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-.region-shape{stroke:#ffffff80;stroke-width:.5;opacity:.78}
 </style>
 </head>
 
@@ -81,7 +72,7 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 <div id="search-area">
 <input id="country-search" list="country-list" placeholder="国名を入力（例：日本）">
 <datalist id="country-list"></datalist>
-<button onclick="searchCountry()">検索</button>
+<button id="search-button" onclick="searchCountry()">検索</button>
 </div>
 
 <div id="climate-status"></div>
@@ -105,7 +96,7 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 対象期間：1991〜2020年<br>
 出典：Wikimedia Commons<br>
 ライセンス：CC BY 4.0<br>
-※地図画像を指定した14色に変換して表示しています。
+※地図画像を指定の14色に変換して表示しています。
 </div>
 </div>
 
@@ -131,27 +122,36 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 </div>
 </div>
 <p style="font-size:12px;line-height:1.7">
-赤色の矢印は暖流、青色の矢印は寒流を表します。
-矢印は海流のおおよその流れる方向を示しています。
+赤色は暖流、青色は寒流を表します。矢印は海流の流れる方向を示しています。
 </p>
+<div class="source-note">
+出典：NOAA（アメリカ海洋大気庁）<br>
+主要な海流を表示しています。
+</div>
 </div>
 
 <div id="soil-legend" class="legend-box">
 <h3>🌱 世界の土壌分布</h3>
-<div id="soil-items" class="legend-items"></div>
-<p class="source-note">
-※代表的な土壌の分布を学習用に概略表示しています。
-実際の土壌境界は複雑で、地域内にも異なる土壌が存在します。
+<p style="font-size:13px;line-height:1.7">
+世界の土壌の種類と分布を地図で確認できます。
+画像内の凡例も参考にしてください。
 </p>
+<div class="source-note">
+出典：USDA Global Soil Orders Map<br>
+世界の土壌分類図
+</div>
 </div>
 
 <div id="religion-legend" class="legend-box">
 <h3>🕌 世界の宗教分布</h3>
-<div id="religion-items" class="legend-items"></div>
-<p class="source-note">
-※地域ごとの主な宗教の分布を概略表示しています。
-同じ地域に複数の宗教が存在する場合があります。
+<p style="font-size:13px;line-height:1.7">
+地域ごとに主に信仰されている宗教の分布を確認できます。
+同じ国や地域の中に複数の宗教が存在する場合もあります。
 </p>
+<div class="source-note">
+出典：Wikimedia Commons<br>
+地域ごとの宗教分布図
+</div>
 </div>
 
 <div id="info" class="hidden">
@@ -163,39 +163,60 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 const width=1000;
 const height=500;
 const svg=d3.select("#map");
+const mapGroup=svg.append("g");
 
 const projection=d3.geoEquirectangular()
  .scale(width/(2*Math.PI))
  .translate([width/2,height/2]);
 
 const path=d3.geoPath().projection(projection);
-const mapGroup=svg.append("g");
 
 let worldData=[];
 let currentCountry=null;
 let currentMode="normal";
 
 
-/* 気候区分図 */
+/* =========================
+   画像データ
+========================= */
 
+/* 気候区分図 */
 const CLIMATE_IMAGE_URL=
 "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/K%C3%B6ppen-Geiger_Climate_Classification_Map_%281991%E2%80%932020%29_no_borders_%282023%29.png/1280px-K%C3%B6ppen-Geiger_Climate_Classification_Map_%281991%E2%80%932020%29_no_borders_%282023%29.png";
+
+/* 地形図 */
+const TERRAIN_IMAGE_URL=
+"https://commons.wikimedia.org/wiki/Special:FilePath/Equirectangular-projection-topographic-world.jpg?width=1280";
+
+/* 土壌分布図 */
+const SOIL_IMAGE_URL=
+"https://upload.wikimedia.org/wikipedia/commons/9/93/Global_Soil_Orders_Map.jpg";
+
+/* 宗教分布図 */
+const RELIGION_IMAGE_URL=
+"https://upload.wikimedia.org/wikipedia/commons/1/1d/Map_of_religions.png";
+
+/* NOAA 海流図 */
+const CURRENTS_BASE_URL=
+"https://www.noaa.gov/sites/default/files/2022-06/currents_basemap.jpg";
+
+const CURRENTS_OVERLAY_URL=
+"https://www.noaa.gov/sites/default/files/2022-06/allcurrents.png";
+
 
 let climateImageLoaded=false;
 let climateImagePromise=null;
 let climateImageDataURL=null;
 
-
-/* 地形図 */
-
-const TERRAIN_IMAGE_URL=
-"https://commons.wikimedia.org/wiki/Special:FilePath/Equirectangular-projection-topographic-world.jpg?width=1280";
-
 let terrainImageLoaded=false;
 let terrainImagePromise=null;
 
+const imageCache={};
 
-/* 国名 */
+
+/* =========================
+   国名データ
+========================= */
 
 const countryNames={
 392:"日本",76:"ブラジル",356:"インド",156:"中国",
@@ -222,7 +243,9 @@ const countryNames={
 };
 
 
-/* 国別情報 */
+/* =========================
+   国別情報
+========================= */
 
 const countryInfo={
 392:"首都：東京<br>特徴：東アジアに位置する島国。工業が発達し、機械や自動車などの生産が盛ん。",
@@ -247,7 +270,9 @@ const focusAreas={
 };
 
 
-/* 気候区分の色 */
+/* =========================
+   気候区分
+========================= */
 
 const climateGroups={
 Af:["Af：熱帯雨林気候","#B00020"],
@@ -331,6 +356,7 @@ const originalClimateColors=[
  ["#00465f","Df"],["#b2b2b2","ET"],["#666666","EF"]
 ];
 
+
 function hexToRgb(hex){
  return [
   parseInt(hex.slice(1,3),16),
@@ -387,6 +413,28 @@ function recolorClimateImage(image){
 }
 
 
+/* =========================
+   画像読み込み共通処理
+========================= */
+
+function loadImage(url){
+ if(imageCache[url])return imageCache[url];
+
+ imageCache[url]=new Promise((resolve,reject)=>{
+  const img=new Image();
+
+  img.onload=()=>resolve(true);
+  img.onerror=()=>reject(new Error("画像を読み込めませんでした: "+url));
+
+  img.src=url;
+ });
+
+ return imageCache[url];
+}
+
+
+/* 気候画像 */
+
 function loadClimateImage(){
  if(climateImageLoaded)return Promise.resolve(true);
  if(climateImagePromise)return climateImagePromise;
@@ -424,204 +472,51 @@ function loadClimateImage(){
 
 /* 地形画像 */
 
-function loadTerrainImage(){
- if(terrainImageLoaded)return Promise.resolve(true);
- if(terrainImagePromise)return terrainImagePromise;
+async function loadTerrainImage(){
+ if(terrainImageLoaded)return true;
 
- terrainImagePromise=new Promise(resolve=>{
-  setStatus("地形図を読み込んでいます……");
+ setStatus("地形図を読み込んでいます……");
 
-  const image=new Image();
-
-  image.onload=()=>{
-   terrainImageLoaded=true;
-   setStatus("地形図の読み込みが完了しました！");
-   resolve(true);
-  };
-
-  image.onerror=()=>{
-   setStatus("地形図を読み込めませんでした。");
-   resolve(false);
-  };
-
-  image.src=TERRAIN_IMAGE_URL;
- });
-
- return terrainImagePromise;
+ try{
+  await loadImage(TERRAIN_IMAGE_URL);
+  terrainImageLoaded=true;
+  setStatus("地形図の読み込みが完了しました！");
+  return true;
+ }catch(error){
+  console.error(error);
+  setStatus("地形図を読み込めませんでした。");
+  return false;
+ }
 }
 
 
-/* 海流データ */
+/* 土壌・宗教・海流画像 */
 
-const currents=[
- {name:"黒潮",type:"warm",points:[[125,25],[130,28],[135,32],[140,35],[145,38],[150,40]]},
- {name:"親潮",type:"cold",points:[[160,48],[155,45],[150,43],[145,42],[142,40]]},
- {name:"メキシコ湾流",type:"warm",points:[[-80,25],[-75,32],[-70,38],[-60,43],[-50,48],[-40,50]]},
- {name:"カナリア海流",type:"cold",points:[[-15,45],[-15,35],[-17,25],[-18,15]]},
- {name:"ペルー海流",type:"cold",points:[[-78,-5],[-80,-15],[-82,-25],[-82,-38]]},
- {name:"ブラジル海流",type:"warm",points:[[-45,-5],[-42,-15],[-40,-25],[-42,-35]]},
- {name:"ベンゲラ海流",type:"cold",points:[[12,-5],[10,-15],[8,-25],[10,-35]]},
- {name:"アガラス海流",type:"warm",points:[[35,-25],[33,-32],[28,-37]]},
- {name:"西オーストラリア海流",type:"cold",points:[[110,-20],[108,-27],[112,-35]]},
- {name:"東オーストラリア海流",type:"warm",points:[[155,-15],[155,-25],[153,-35]]},
- {name:"北大西洋海流",type:"warm",points:[[-35,48],[-25,52],[-15,55],[-5,58],[5,60]]},
- {name:"ラブラドル海流",type:"cold",points:[[-55,60],[-55,55],[-52,50],[-48,45]]},
- {name:"カリフォルニア海流",type:"cold",points:[[-130,45],[-128,35],[-125,25]]},
- {name:"北赤道海流",type:"warm",points:[[-150,15],[-130,15],[-110,15],[-90,15]]},
- {name:"南赤道海流",type:"warm",points:[[-150,-12],[-130,-12],[-110,-12],[-90,-12]]},
- {name:"南極環流",type:"cold",points:[[-160,-55],[-100,-55],[-40,-55],[20,-55],[100,-55],[160,-55]]}
-];
-
-
-/* 土壌分布の色 */
-
-const soilTypes={
- latosol:["ラトソル（熱帯の赤色土）","#c94b35"],
- podzol:["ポドゾル","#d4d8e8"],
- chernozem:["チェルノーゼム","#493d25"],
- chestnut:["栗色土","#a87842"],
- desert:["砂漠土","#f1d77b"],
- brown:["褐色森林土","#8b9d59"],
- tundra:["ツンドラ土","#91c6d4"],
- alluvial:["沖積土など","#66a7a0"]
-};
-
-
-/* 土壌の概略分布 */
-
-const soilAreas=[
- ["latosol",-75,-45,-15,5],
- ["latosol",-70,-45,-10,5],
- ["latosol",10,30,-10,5],
- ["latosol",95,150,-10,15],
- ["latosol",110,155,-10,10],
-
- ["podzol",-170,-50,55,70],
- ["podzol",20,180,55,70],
- ["podzol",5,35,50,60],
-
- ["chernozem",20,60,45,55],
- ["chernozem",25,45,40,50],
- ["chernozem",25,45,45,52],
-
- ["chestnut",45,75,35,48],
- ["chestnut",35,60,35,45],
- ["chestnut",65,90,35,45],
-
- ["desert",-120,-100,25,40],
- ["desert",-20,45,15,32],
- ["desert",40,65,20,35],
- ["desert",65,110,35,45],
- ["desert",115,135,-30,-20],
- ["desert",15,30,-30,-20],
-
- ["brown",-10,35,35,55],
- ["brown",-125,-100,35,50],
- ["brown",110,155,-40,-20],
- ["brown",130,150,30,45],
-
- ["tundra",-170,-50,65,80],
- ["tundra",30,180,65,80],
- ["tundra",-60,-45,60,70],
-
- ["alluvial",75,90,20,30],
- ["alluvial",95,125,-5,15],
- ["alluvial",25,35,-5,10],
- ["alluvial",-60,-45,-10,5]
-];
-
-
-/* 宗教分布の色 */
-
-const religionTypes={
- christian:["キリスト教","#e7b84b"],
- islam:["イスラム教","#4b9c83"],
- hindu:["ヒンドゥー教","#df7946"],
- buddhist:["仏教","#d9c7ed"],
- shinto:["神道など","#d9a4b5"],
- traditional:["伝統宗教など","#91a5b9"],
- jewish:["ユダヤ教","#7c8fd1"]
-};
-
-
-/* 宗教の地域分布 */
-
-const religionAreas=[
- ["christian",-130,-60,15,55],
- ["christian",-80,-35,-55,12],
- ["christian",-10,40,35,70],
- ["christian",10,40,-35,5],
- ["christian",110,155,-45,-10],
-
- ["islam",-17,45,5,37],
- ["islam",25,65,12,40],
- ["islam",45,65,25,40],
- ["islam",60,90,5,40],
- ["islam",90,125,-10,20],
-
- ["hindu",68,90,5,30],
-
- ["buddhist",90,110,5,25],
- ["buddhist",95,125,20,45],
- ["buddhist",95,110,5,25],
- ["buddhist",80,100,25,35],
-
- ["shinto",128,146,30,46],
-
- ["traditional",10,35,-15,5],
- ["traditional",10,30,-25,-10],
- ["traditional",110,150,-10,5],
-
- ["jewish",34,36,29,34]
-];
-
-
-/* 凡例を作る */
-
-function buildSimpleLegend(containerId,data){
- const container=document.getElementById(containerId);
- container.innerHTML="";
-
- Object.values(data).forEach(item=>{
-  const row=document.createElement("div");
-  row.className="legend-item";
-
-  const color=document.createElement("span");
-  color.className="legend-color";
-  color.style.background=item[1];
-
-  const label=document.createElement("span");
-  label.textContent=item[0];
-
-  row.append(color,label);
-  container.appendChild(row);
- });
-}
-
-buildSimpleLegend("soil-items",soilTypes);
-buildSimpleLegend("religion-items",religionTypes);
-
-
-/* 矩形の地理データ */
-
-function rectangleFeature(west,east,south,north){
- return {
-  type:"Feature",
-  geometry:{
-   type:"Polygon",
-   coordinates:[[
-    [west,south],
-    [east,south],
-    [east,north],
-    [west,north],
-    [west,south]
-   ]]
-  }
+async function loadMapImages(mode){
+ const urls={
+  soil:[SOIL_IMAGE_URL],
+  religion:[RELIGION_IMAGE_URL],
+  currents:[CURRENTS_BASE_URL,CURRENTS_OVERLAY_URL]
  };
+
+ try{
+  setStatus("地図画像を読み込んでいます……");
+
+  await Promise.all(urls[mode].map(url=>loadImage(url)));
+
+  setStatus("地図画像の読み込みが完了しました！");
+  return true;
+ }catch(error){
+  console.error(error);
+  setStatus("画像を読み込めませんでした。通信環境を確認してください。");
+  return false;
+ }
 }
 
 
-/* 読み込み状況 */
+/* =========================
+   状況表示
+========================= */
 
 function setStatus(message){
  const status=document.getElementById("climate-status");
@@ -630,7 +525,9 @@ function setStatus(message){
 }
 
 
-/* 世界地図データ */
+/* =========================
+   世界地図データ
+========================= */
 
 d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
 .then(data=>{
@@ -656,7 +553,16 @@ function createSearchList(){
 }
 
 
+/* =========================
+   国名検索
+========================= */
+
 function searchCountry(){
+ if(isImageMode()){
+  alert("この地図では国のタップ選択は使えません。一般地図に戻してください。");
+  return;
+ }
+
  const name=document.getElementById("country-search").value.trim();
 
  const entry=Object.entries(countryNames)
@@ -672,126 +578,64 @@ function searchCountry(){
 }
 
 
-/* 海流を描画 */
-
-function drawCurrents(){
- const defs=mapGroup.append("defs");
-
- defs.append("marker")
-  .attr("id","warm-arrow")
-  .attr("viewBox","0 0 10 10")
-  .attr("refX",8).attr("refY",5)
-  .attr("markerWidth",6).attr("markerHeight",6)
-  .attr("orient","auto")
-  .append("path")
-  .attr("d","M 0 0 L 10 5 L 0 10 z")
-  .attr("fill","#e34235");
-
- defs.append("marker")
-  .attr("id","cold-arrow")
-  .attr("viewBox","0 0 10 10")
-  .attr("refX",8).attr("refY",5)
-  .attr("markerWidth",6).attr("markerHeight",6)
-  .attr("orient","auto")
-  .append("path")
-  .attr("d","M 0 0 L 10 5 L 0 10 z")
-  .attr("fill","#2678cf");
-
- currents.forEach(current=>{
-  const feature={
-   type:"Feature",
-   geometry:{
-    type:"LineString",
-    coordinates:current.points
-   }
-  };
-
-  const color=current.type==="warm"?"#e34235":"#2678cf";
-
-  mapGroup.append("path")
-   .datum(feature)
-   .attr("d",path)
-   .attr("class","current-line")
-   .attr("stroke",color)
-   .attr("marker-end",current.type==="warm"?
-    "url(#warm-arrow)":"url(#cold-arrow)");
-
-  const middle=current.points[Math.floor(current.points.length/2)];
-  const p=projection(middle);
-
-  mapGroup.append("text")
-   .attr("class","current-label")
-   .attr("x",p[0])
-   .attr("y",p[1]-7)
-   .attr("text-anchor","middle")
-   .text(current.name);
- });
+function isImageMode(){
+ return ["currents","soil","religion"].includes(currentMode);
 }
 
 
-/* 土壌分布を描画 */
+/* =========================
+   画像を地図に表示
+========================= */
 
-function drawSoil(){
- soilAreas.forEach(area=>{
-  const [type,west,east,south,north]=area;
-
-  mapGroup.append("path")
-   .datum(rectangleFeature(west,east,south,north))
-   .attr("d",path)
-   .attr("class","region-shape")
-   .attr("fill",soilTypes[type][1]);
- });
+function appendMapImage(url,aspect="contain"){
+ mapGroup.append("image")
+  .attr("href",url)
+  .attr("x",0)
+  .attr("y",0)
+  .attr("width",width)
+  .attr("height",height)
+  .attr("preserveAspectRatio",
+   aspect==="stretch"?"none":"xMidYMid meet");
 }
 
 
-/* 宗教分布を描画 */
-
-function drawReligion(){
- religionAreas.forEach(area=>{
-  const [type,west,east,south,north]=area;
-
-  mapGroup.append("path")
-   .datum(rectangleFeature(west,east,south,north))
-   .attr("d",path)
-   .attr("class","region-shape")
-   .attr("fill",religionTypes[type][1]);
- });
-}
-
-
-/* 地図を描画 */
+/* =========================
+   地図描画
+========================= */
 
 function drawWorld(){
  mapGroup.selectAll("*").remove();
 
- if(currentMode==="climate"&&climateImageLoaded){
-  mapGroup.append("image")
-   .attr("href",climateImageDataURL)
-   .attr("x",0).attr("y",0)
-   .attr("width",width).attr("height",height)
-   .attr("preserveAspectRatio","none");
- }
-
- if(currentMode==="terrain"&&terrainImageLoaded){
-  mapGroup.append("image")
-   .attr("href",TERRAIN_IMAGE_URL)
-   .attr("x",0).attr("y",0)
-   .attr("width",width).attr("height",height)
-   .attr("preserveAspectRatio","none");
- }
-
+ /* 土壌分布図 */
  if(currentMode==="soil"){
-  drawSoil();
+  appendMapImage(SOIL_IMAGE_URL,"contain");
+  return;
  }
 
+ /* 宗教分布図 */
  if(currentMode==="religion"){
-  drawReligion();
+  appendMapImage(RELIGION_IMAGE_URL,"contain");
+  return;
  }
 
+ /* 海流分布図 */
  if(currentMode==="currents"){
-  drawCurrents();
+  appendMapImage(CURRENTS_BASE_URL,"stretch");
+  appendMapImage(CURRENTS_OVERLAY_URL,"stretch");
+  return;
  }
 
+ /* 気候区分図 */
+ if(currentMode==="climate"&&climateImageLoaded){
+  appendMapImage(climateImageDataURL,"stretch");
+ }
+
+ /* 地形図 */
+ if(currentMode==="terrain"&&terrainImageLoaded){
+  appendMapImage(TERRAIN_IMAGE_URL,"stretch");
+ }
+
+ /* 国境線 */
  mapGroup.selectAll(".country")
   .data(worldData)
   .enter()
@@ -816,7 +660,9 @@ function drawWorld(){
 }
 
 
-/* 国名表示 */
+/* =========================
+   国名表示
+========================= */
 
 function addLabels(selectedCountry){
  mapGroup.selectAll(".country-label").remove();
@@ -845,7 +691,9 @@ function addLabels(selectedCountry){
 }
 
 
-/* 国別拡大範囲 */
+/* =========================
+   国別拡大範囲
+========================= */
 
 function getFocusBounds(country){
  const area=focusAreas[Number(country.id)];
@@ -871,9 +719,13 @@ function getFocusBounds(country){
 }
 
 
-/* 国を選択 */
+/* =========================
+   国を選択
+========================= */
 
 function openCountry(country){
+ if(isImageMode())return;
+
  currentCountry=country;
 
  const id=Number(country.id);
@@ -928,7 +780,9 @@ function openCountry(country){
 }
 
 
-/* 拡大・縮小 */
+/* =========================
+   拡大・縮小
+========================= */
 
 const zoom=d3.zoom()
  .scaleExtent([1,18])
@@ -949,16 +803,19 @@ function showWorld(){
   .call(zoom.transform,d3.zoomIdentity);
 }
 
+
 function zoomIn(){
  svg.transition().duration(300).call(zoom.scaleBy,1.4);
 }
+
 
 function zoomOut(){
  svg.transition().duration(300).call(zoom.scaleBy,.7);
 }
 
+
 function resetZoom(){
- if(currentCountry){
+ if(currentCountry&&!isImageMode()){
   openCountry(currentCountry);
  }else{
   showWorld();
@@ -966,7 +823,9 @@ function resetZoom(){
 }
 
 
-/* 地図の種類を変更 */
+/* =========================
+   地図の種類を変更
+========================= */
 
 async function changeMode(mode){
 
@@ -987,46 +846,75 @@ async function changeMode(mode){
 
  status.style.display="none";
 
+ currentCountry=null;
+ document.getElementById("info").classList.add("hidden");
+
+ let success=true;
+
  if(mode==="climate"){
   document.getElementById("climate-legend").style.display="block";
   createLegend();
 
-  const success=await loadClimateImage();
+  success=await loadClimateImage();
 
   if(!success){
    mode="normal";
    message.textContent="気候区分図を表示できませんでした。";
   }else{
-   message.textContent="ケッペンの気候区分図を表示しています。";
+   message.textContent="ケッペンの気候区分図を表示しています。国境線を重ねて表示しています。";
   }
  }
 
  else if(mode==="terrain"){
   document.getElementById("terrain-legend").style.display="block";
 
-  const success=await loadTerrainImage();
+  success=await loadTerrainImage();
 
   if(!success){
    mode="normal";
    message.textContent="地形図を表示できませんでした。";
   }else{
-   message.textContent="世界の地形・起伏図を表示しています。";
+   message.textContent="世界の地形・起伏図を表示しています。国境線を重ねて表示しています。";
   }
  }
 
  else if(mode==="currents"){
   document.getElementById("currents-legend").style.display="block";
-  message.textContent="暖流と寒流の流れを表示しています。";
+
+  success=await loadMapImages("currents");
+
+  if(!success){
+   mode="normal";
+   message.textContent="海流図を表示できませんでした。";
+  }else{
+   message.textContent="NOAAの海流図を表示しています。画像内の矢印で流れを確認できます。";
+  }
  }
 
  else if(mode==="soil"){
   document.getElementById("soil-legend").style.display="block";
-  message.textContent="世界の土壌の分布を表示しています。";
+
+  success=await loadMapImages("soil");
+
+  if(!success){
+   mode="normal";
+   message.textContent="土壌分布図を表示できませんでした。";
+  }else{
+   message.textContent="世界の土壌分布図を表示しています。";
+  }
  }
 
  else if(mode==="religion"){
   document.getElementById("religion-legend").style.display="block";
-  message.textContent="地域ごとの主な宗教の分布を表示しています。";
+
+  success=await loadMapImages("religion");
+
+  if(!success){
+   mode="normal";
+   message.textContent="宗教分布図を表示できませんでした。";
+  }else{
+   message.textContent="世界の宗教分布図を表示しています。";
+  }
  }
 
  else{
@@ -1039,11 +927,28 @@ async function changeMode(mode){
   button.classList.toggle("active",button.dataset.mode===currentMode);
  });
 
+ /* 画像モードでは国名検索を一時停止 */
+ const imageMode=isImageMode();
+
+ document.getElementById("country-search").disabled=imageMode;
+ document.getElementById("search-button").disabled=imageMode;
+
+ document.getElementById("country-search").placeholder=
+  imageMode?
+  "この地図では国名検索は使えません":
+  "国名を入力（例：日本）";
+
  drawWorld();
+
+ svg.transition()
+  .duration(400)
+  .call(zoom.transform,d3.zoomIdentity);
 }
 
 
-/* ボタンの動作 */
+/* =========================
+   ボタンの動作
+========================= */
 
 document.querySelectorAll(".mode-button[data-mode]").forEach(button=>{
  button.addEventListener("click",()=>{
