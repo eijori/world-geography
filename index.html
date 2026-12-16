@@ -33,19 +33,11 @@ svg{width:100%;height:auto;display:block;touch-action:none}
  pointer-events:none;
 }
 .country-label{font-size:10px;fill:#52645a;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:white;stroke-width:2px;stroke-linejoin:round;opacity:.85}
-
 .current-map-label{
- font-size:13px;
- font-weight:bold;
- fill:#172b3a;
- text-anchor:middle;
- paint-order:stroke;
- stroke:white;
- stroke-width:4px;
- stroke-linejoin:round;
- pointer-events:none;
+ font-size:13px;font-weight:bold;fill:#172b3a;text-anchor:middle;
+ paint-order:stroke;stroke:white;stroke-width:4px;
+ stroke-linejoin:round;pointer-events:none;
 }
-
 button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59;color:white;font-size:14px}
 button:disabled{opacity:.4}
 #controls{text-align:center;padding:10px}
@@ -59,6 +51,7 @@ button:disabled{opacity:.4}
 .legend-color{width:17px;height:17px;margin-right:6px;border:1px solid #7775;flex-shrink:0}
 .source-note{font-size:11px;color:#777;line-height:1.7;margin-top:12px}
 #climate-status{padding:10px;margin:10px;background:white;border-radius:8px;font-size:13px;text-align:center;display:none}
+.soil-region,.religion-region{stroke:#ffffff;stroke-width:.2px}
 </style>
 </head>
 
@@ -151,25 +144,20 @@ button:disabled{opacity:.4}
 
 <div id="soil-legend" class="legend-box">
 <h3>🌱 世界の土壌分布</h3>
-<p style="font-size:13px;line-height:1.7">
-土壌分布図に国境線を重ねて表示しています。<br>
-各国の位置と土壌の分布を比較できます。
-</p>
+<div id="soil-legend-content" class="legend-items"></div>
 <div class="source-note">
-出典：USDA Global Soil Orders Map<br>
-世界の土壌分類図
+出典：FAO-UNESCO Digital Soil Map of the World<br>
+世界の土壌分類図をもとにしています。
 </div>
 </div>
 
 <div id="religion-legend" class="legend-box">
 <h3>🕌 世界の宗教分布</h3>
-<p style="font-size:13px;line-height:1.7">
-宗教分布図に国境線を重ねて表示しています。<br>
-国ごとの主な宗教や地域的な広がりを確認できます。
-</p>
+<div id="religion-legend-content" class="legend-items"></div>
 <div class="source-note">
-出典：Wikimedia Commons<br>
-地域ごとの宗教分布図
+出典：Esri World Religions Map<br>
+Mapping Our World（2015年更新）をもとにしています。<br>
+※宗教の地域的な広がりを示す資料で、現在の信者数を示すものではありません。
 </div>
 </div>
 
@@ -179,6 +167,10 @@ button:disabled{opacity:.4}
 </div>
 
 <script>
+/* =========================
+   基本設定
+========================= */
+
 const width=1000;
 const height=500;
 const svg=d3.select("#map");
@@ -205,12 +197,6 @@ const CLIMATE_IMAGE_URL=
 const TERRAIN_IMAGE_URL=
 "https://commons.wikimedia.org/wiki/Special:FilePath/Equirectangular-projection-topographic-world.jpg?width=1280";
 
-const SOIL_IMAGE_URL=
-"https://upload.wikimedia.org/wikipedia/commons/9/93/Global_Soil_Orders_Map.jpg";
-
-const RELIGION_IMAGE_URL=
-"https://upload.wikimedia.org/wikipedia/commons/1/1d/Map_of_religions.png";
-
 const CURRENTS_BASE_URL=
 "https://www.noaa.gov/sites/default/files/2022-06/currents_basemap.jpg";
 
@@ -218,11 +204,26 @@ const CURRENTS_OVERLAY_URL=
 "https://www.noaa.gov/sites/default/files/2022-06/allcurrents.png";
 
 
+/* 土壌・宗教の地理データ */
+
+const SOIL_DATA_URL=
+"https://services6.arcgis.com/T8YQJgvRBuOztSrZ/ArcGIS/rest/services/World_Soils_Map/FeatureServer/0";
+
+const RELIGION_DATA_URL=
+"https://services.arcgis.com/BG6nSlhZSAWtExvp/ArcGIS/rest/services/Religions_World/FeatureServer/0";
+
+
 let climateImageLoaded=false;
 let climateImagePromise=null;
 let climateImageDataURL=null;
 
 let terrainImageLoaded=false;
+
+let soilFeatures=[];
+let religionFeatures=[];
+
+let soilPromise=null;
+let religionPromise=null;
 
 const imageCache={};
 
@@ -303,7 +304,83 @@ EF:["EF：氷雪気候","#2468C9"]
 };
 
 
+/* =========================
+   土壌の色
+========================= */
+
+const soilColors={
+Acrisols:"#5B3E87",
+Andosols:"#29578C",
+Arenosols:"#5A853E",
+Cambisols:"#AB377C",
+Chernozems:"#A8284F",
+Ferralsols:"#4C2B99",
+Fluvisols:"#82582F",
+Gleysols:"#2D3791",
+Greyzems:"#AB962C",
+Histosols:"#51A87F",
+Kastanozems:"#AB984D",
+Lithosols:"#9E3A2B",
+Luvisols:"#AB24A2",
+Nitosols:"#63AB29",
+Phaeozems:"#A0B043",
+Planosols:"#78803C",
+Podzols:"#5582AB",
+Podzoluvisols:"#873E65",
+Rankers:"#2F8277",
+Regosols:"#38A13C",
+Rendzinas:"#8C464B",
+Solonchaks:"#209957",
+Solonetz:"#872E83",
+Vertisols:"#1F7D94",
+Xerosols:"#61912A",
+Yermosols:"#25B025"
+};
+
+
+/* =========================
+   宗教の色
+========================= */
+
+const religionColors={
+"Buddhist":"#E39D71",
+"Buddhist and Shintoist":"#E3CB6D",
+"Buddhist, Confucianist, and Taoist":"#998F56",
+"Eastern Orthodox":"#9C6F5C",
+"Hindu":"#E3C288",
+"Indigenous":"#B89058",
+"Jewish":"#BFB56F",
+"Mixed Christian":"#C78169",
+"Mormon":"#E3B76B",
+"Protestant":"#E3D788",
+"Roman Catholic":"#D1A57B",
+"Shiite Muslim":"#B38B6B",
+"Sunni Muslim":"#A1734D"
+};
+
+const religionJapanese={
+"Buddhist":"仏教",
+"Buddhist and Shintoist":"仏教・神道",
+"Buddhist, Confucianist, and Taoist":"仏教・儒教・道教",
+"Eastern Orthodox":"正教会",
+"Hindu":"ヒンドゥー教",
+"Indigenous":"伝統宗教など",
+"Jewish":"ユダヤ教",
+"Mixed Christian":"キリスト教（混合）",
+"Mormon":"モルモン教",
+"Protestant":"プロテスタント",
+"Roman Catholic":"カトリック",
+"Shiite Muslim":"シーア派",
+"Sunni Muslim":"スンナ派"
+};
+
+
+/* =========================
+   凡例作成
+========================= */
+
 function createLegend(){
+
  const groups=[
   {title:"A：熱帯",ids:["Af","Am","Aw"]},
   {title:"B：乾燥帯",ids:["BW","BS"]},
@@ -348,10 +425,73 @@ function createLegend(){
   section.appendChild(items);
   container.appendChild(section);
  });
+
+
 }
 
 
-/* 元画像の色と変換先 */
+/* 土壌の凡例 */
+
+function createSoilLegend(){
+
+ const container=document.getElementById("soil-legend-content");
+ container.innerHTML="";
+
+ Object.entries(soilColors).forEach(([name,color])=>{
+
+  const item=document.createElement("div");
+  item.className="legend-item";
+
+  const box=document.createElement("span");
+  box.className="legend-color";
+  box.style.background=color;
+
+  const label=document.createElement("span");
+  label.textContent=name;
+
+  item.append(box,label);
+  container.appendChild(item);
+ });
+}
+
+
+/* 宗教の凡例 */
+
+function createReligionLegend(){
+
+ const container=document.getElementById("religion-legend-content");
+ container.innerHTML="";
+
+ Object.entries(religionColors).forEach(([name,color])=>{
+
+  const item=document.createElement("div");
+  item.className="legend-item";
+
+  const box=document.createElement("span");
+  box.className="legend-color";
+  box.style.background=color;
+
+  const label=document.createElement("span");
+  label.textContent=religionJapanese[name]||name;
+
+  item.append(box,label);
+  container.appendChild(item);
+ });
+}
+
+
+/* =========================
+   気候画像の色変換
+========================= */
+
+function hexToRgb(hex){
+ return [
+  parseInt(hex.slice(1,3),16),
+  parseInt(hex.slice(3,5),16),
+  parseInt(hex.slice(5,7),16)
+ ];
+}
+
 
 const originalClimateColors=[
  ["#0000ff","Af"],["#0078ff","Am"],["#46aafa","Aw"],
@@ -368,16 +508,8 @@ const originalClimateColors=[
 ];
 
 
-function hexToRgb(hex){
- return [
-  parseInt(hex.slice(1,3),16),
-  parseInt(hex.slice(3,5),16),
-  parseInt(hex.slice(5,7),16)
- ];
-}
-
-
 function recolorClimateImage(image){
+
  const canvas=document.createElement("canvas");
  canvas.width=image.naturalWidth;
  canvas.height=image.naturalHeight;
@@ -394,16 +526,20 @@ function recolorClimateImage(image){
  }));
 
  for(let i=0;i<pixels.length;i+=4){
+
   if(pixels[i+3]===0)continue;
 
   const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+
   let nearest=null;
   let nearestDistance=Infinity;
 
   for(const color of palette){
+
    const dr=r-color.original[0];
    const dg=g-color.original[1];
    const db=b-color.original[2];
+
    const distance=dr*dr+dg*dg+db*db;
 
    if(distance<nearestDistance){
@@ -425,13 +561,15 @@ function recolorClimateImage(image){
 
 
 /* =========================
-   画像読み込み共通処理
+   画像読み込み
 ========================= */
 
 function loadImage(url){
+
  if(imageCache[url])return imageCache[url];
 
  imageCache[url]=new Promise((resolve,reject)=>{
+
   const img=new Image();
 
   img.onload=()=>resolve(true);
@@ -447,16 +585,19 @@ function loadImage(url){
 /* 気候画像 */
 
 function loadClimateImage(){
+
  if(climateImageLoaded)return Promise.resolve(true);
  if(climateImagePromise)return climateImagePromise;
 
  climateImagePromise=new Promise(resolve=>{
+
   setStatus("気候区分の画像を読み込んでいます……");
 
   const image=new Image();
   image.crossOrigin="anonymous";
 
   image.onload=()=>{
+
    try{
     climateImageDataURL=recolorClimateImage(image);
     climateImageLoaded=true;
@@ -476,7 +617,6 @@ function loadClimateImage(){
 
   image.src=CLIMATE_IMAGE_URL;
  });
-
  return climateImagePromise;
 }
 
@@ -484,6 +624,7 @@ function loadClimateImage(){
 /* 地形画像 */
 
 async function loadTerrainImage(){
+
  if(terrainImageLoaded)return true;
 
  setStatus("地形図を読み込んでいます……");
@@ -501,12 +642,11 @@ async function loadTerrainImage(){
 }
 
 
-/* 土壌・宗教・海流画像 */
+/* 海流画像 */
 
 async function loadMapImages(mode){
+
  const urls={
-  soil:[SOIL_IMAGE_URL],
-  religion:[RELIGION_IMAGE_URL],
   currents:[CURRENTS_BASE_URL,CURRENTS_OVERLAY_URL]
  };
 
@@ -517,9 +657,146 @@ async function loadMapImages(mode){
 
   setStatus("地図画像の読み込みが完了しました！");
   return true;
+
  }catch(error){
   console.error(error);
   setStatus("画像を読み込めませんでした。通信環境を確認してください。");
+  return false;
+ }
+}
+
+
+/* =========================
+   土壌・宗教データ取得
+========================= */
+
+/*
+ ArcGISのデータを取得する。
+ データを小分けにして取得することで、
+ 一度に大量のデータを読み込まないようにする。
+*/
+
+async function fetchDistributionData(baseUrl,field){
+
+ const idUrl=
+  baseUrl+
+  "/query?where=1%3D1&returnIdsOnly=true&f=json";
+
+ const idData=await d3.json(idUrl);
+
+ if(!idData||!Array.isArray(idData.objectIds)){
+  throw new Error("地理データのIDを取得できませんでした");
+ }
+
+ const ids=idData.objectIds;
+ const features=[];
+ const chunkSize=200;
+
+ for(let i=0;i<ids.length;i+=chunkSize){
+
+  const chunk=ids.slice(i,i+chunkSize);
+
+  const params=new URLSearchParams({
+   objectIds:chunk.join(","),
+   outFields:field,
+   returnGeometry:"true",
+   outSR:"4326",
+   geometryPrecision:"3",
+   f:"geojson"
+  });
+
+  const url=baseUrl+"/query?"+params.toString();
+
+  const result=await d3.json(url);
+
+  if(result.error){
+   throw new Error(JSON.stringify(result.error));
+  }
+
+  if(result.features){
+   features.push(...result.features);
+  }
+
+  setStatus(
+   "地理データを読み込んでいます…… "+
+   Math.min(i+chunkSize,ids.length)+
+   " / "+ids.length
+  );
+ }
+
+ return features;
+}
+
+
+/* 土壌データ */
+
+async function loadSoilData(){
+
+ if(soilFeatures.length)return true;
+ if(soilPromise)return soilPromise;
+
+ soilPromise=(async()=>{
+
+  setStatus("世界の土壌データを読み込んでいます……");
+
+  soilFeatures=await fetchDistributionData(
+   SOIL_DATA_URL,
+   "Soil"
+  );
+
+  if(!soilFeatures.length){
+   throw new Error("土壌データがありません");
+  }
+
+  setStatus("土壌データの読み込みが完了しました！");
+  return true;
+
+ })();
+
+ try{
+  return await soilPromise;
+ }catch(error){
+  console.error(error);
+  soilPromise=null;
+  soilFeatures=[];
+  setStatus("土壌データを読み込めませんでした。");
+  return false;
+ }
+}
+
+
+/* 宗教データ */
+
+async function loadReligionData(){
+
+ if(religionFeatures.length)return true;
+ if(religionPromise)return religionPromise;
+
+ religionPromise=(async()=>{
+
+  setStatus("世界の宗教データを読み込んでいます……");
+
+  religionFeatures=await fetchDistributionData(
+   RELIGION_DATA_URL,
+   "RELIGION"
+  );
+
+  if(!religionFeatures.length){
+   throw new Error("宗教データがありません");
+  }
+
+  setStatus("宗教データの読み込みが完了しました！");
+  return true;
+
+ })();
+
+ try{
+  return await religionPromise;
+ }catch(error){
+  console.error(error);
+  religionPromise=null;
+  religionFeatures=[];
+  setStatus("宗教データを読み込めませんでした。");
   return false;
  }
 }
@@ -530,6 +807,7 @@ async function loadMapImages(mode){
 ========================= */
 
 function setStatus(message){
+
  const status=document.getElementById("climate-status");
  status.textContent=message;
  status.style.display="block";
@@ -541,25 +819,39 @@ function setStatus(message){
 ========================= */
 
 d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
+
 .then(data=>{
- worldData=topojson.feature(data,data.objects.countries).features;
+
+ worldData=topojson.feature(
+  data,
+  data.objects.countries
+ ).features;
+
  createSearchList();
  drawWorld();
+
 })
+
 .catch(error=>{
+
  console.error(error);
+
  document.getElementById("description").textContent=
- "地図を読み込めませんでした。ページを再読み込みしてください。";
+  "地図を読み込めませんでした。ページを再読み込みしてください。";
+
 });
 
 
 function createSearchList(){
+
  const list=document.getElementById("country-list");
 
  Object.values(countryNames).forEach(name=>{
+
   const option=document.createElement("option");
   option.value=name;
   list.appendChild(option);
+
  });
 }
 
@@ -568,7 +860,13 @@ function createSearchList(){
    国名検索
 ========================= */
 
+function isImageMode(){
+ return ["currents","soil","religion"].includes(currentMode);
+}
+
+
 function searchCountry(){
+
  if(isImageMode()){
   alert("この地図では国のタップ選択は使えません。一般地図に戻してください。");
   return;
@@ -584,13 +882,11 @@ function searchCountry(){
   return;
  }
 
- const country=worldData.find(d=>Number(d.id)===Number(entry[0]));
+ const country=worldData.find(
+  d=>Number(d.id)===Number(entry[0])
+ );
+
  if(country)openCountry(country);
-}
-
-
-function isImageMode(){
- return ["currents","soil","religion"].includes(currentMode);
 }
 
 
@@ -599,14 +895,17 @@ function isImageMode(){
 ========================= */
 
 function appendMapImage(url,aspect="contain"){
+
  mapGroup.append("image")
   .attr("href",url)
   .attr("x",0)
   .attr("y",0)
   .attr("width",width)
   .attr("height",height)
-  .attr("preserveAspectRatio",
-   aspect==="stretch"?"none":"xMidYMid meet");
+  .attr(
+   "preserveAspectRatio",
+   aspect==="stretch"?"none":"xMidYMid meet"
+  );
 }
 
 
@@ -636,6 +935,7 @@ function drawCurrentLabels(){
  ];
 
  currentLabels.forEach(item=>{
+
   const p=projection(item.pos);
 
   mapGroup.append("text")
@@ -643,6 +943,7 @@ function drawCurrentLabels(){
    .attr("x",p[0])
    .attr("y",p[1])
    .text(item.name);
+
  });
 }
 
@@ -652,20 +953,14 @@ function drawCurrentLabels(){
 ========================= */
 
 function drawWorld(){
+
  mapGroup.selectAll("*").remove();
 
- /* 土壌分布図 */
- if(currentMode==="soil"){
-  appendMapImage(SOIL_IMAGE_URL,"stretch");
- }
 
- /* 宗教分布図 */
- else if(currentMode==="religion"){
-  appendMapImage(RELIGION_IMAGE_URL,"stretch");
- }
+ /* 海流 */
 
- /* 海流分布図 */
- else if(currentMode==="currents"){
+ if(currentMode==="currents"){
+
   appendMapImage(CURRENTS_BASE_URL,"stretch");
   appendMapImage(CURRENTS_OVERLAY_URL,"stretch");
 
@@ -673,22 +968,77 @@ function drawWorld(){
   return;
  }
 
- /* 気候区分図 */
- else if(currentMode==="climate"&&climateImageLoaded){
+
+ /* 気候 */
+
+ if(currentMode==="climate"&&climateImageLoaded){
   appendMapImage(climateImageDataURL,"stretch");
  }
 
- /* 地形図 */
- else if(currentMode==="terrain"&&terrainImageLoaded){
+
+ /* 地形 */
+
+ if(currentMode==="terrain"&&terrainImageLoaded){
   appendMapImage(TERRAIN_IMAGE_URL,"stretch");
  }
 
- /* 国境線 */
+
+ /* =========================
+    土壌分布
+ ========================= */
+
+ if(currentMode==="soil"){
+
+  mapGroup.selectAll(".soil-region")
+   .data(soilFeatures)
+   .enter()
+   .append("path")
+   .attr("class","soil-region")
+   .attr("d",path)
+   .attr("fill",d=>{
+
+    const name=d.properties?.Soil;
+    return soilColors[name]||"#cccccc";
+
+   })
+   .attr("stroke","#ffffff")
+   .attr("stroke-width",0.2);
+ }
+
+
+ /* =========================
+    宗教分布
+ ========================= */
+
+ if(currentMode==="religion"){
+
+  mapGroup.selectAll(".religion-region")
+   .data(religionFeatures)
+   .enter()
+   .append("path")
+   .attr("class","religion-region")
+   .attr("d",path)
+   .attr("fill",d=>{
+
+    const name=d.properties?.RELIGION;
+    return religionColors[name]||"#cccccc";
+
+   })
+   .attr("stroke","#ffffff")
+   .attr("stroke-width",0.2);
+ }
+
+
+ /* =========================
+    国境線
+ ========================= */
+
  mapGroup.selectAll(".country")
   .data(worldData)
   .enter()
   .append("path")
   .attr("class",d=>{
+
    let classes="country";
 
    if(
@@ -700,11 +1050,15 @@ function drawWorld(){
     classes+=" image-country";
    }
 
-   if(currentCountry&&Number(d.id)===Number(currentCountry.id)){
+   if(
+    currentCountry&&
+    Number(d.id)===Number(currentCountry.id)
+   ){
     classes+=" selected-country";
    }
 
    return classes;
+
   })
   .attr("d",path)
   .on("click",(event,d)=>openCountry(d));
@@ -718,19 +1072,25 @@ function drawWorld(){
 ========================= */
 
 function addLabels(selectedCountry){
+
  mapGroup.selectAll(".country-label").remove();
 
- const selectedId=selectedCountry?Number(selectedCountry.id):null;
+ const selectedId=selectedCountry?
+  Number(selectedCountry.id):null;
 
  const labelData=worldData.filter(d=>{
+
   const id=Number(d.id);
+
   if(!countryNames[id])return false;
 
   const bounds=path.bounds(d);
+
   const w=bounds[1][0]-bounds[0][0];
   const h=bounds[1][1]-bounds[0][1];
 
   return id===selectedId||(w>18&&h>10);
+
  });
 
  mapGroup.selectAll(".country-label")
@@ -749,9 +1109,11 @@ function addLabels(selectedCountry){
 ========================= */
 
 function getFocusBounds(country){
+
  const area=focusAreas[Number(country.id)];
 
  if(area){
+
   const points=[
    [area.west,area.south],
    [area.west,area.north],
@@ -777,6 +1139,7 @@ function getFocusBounds(country){
 ========================= */
 
 function openCountry(country){
+
  if(isImageMode())return;
 
  currentCountry=country;
@@ -785,6 +1148,7 @@ function openCountry(country){
  const name=countryNames[id]||"国名データ準備中";
 
  document.getElementById("country-name").textContent=name;
+
  document.getElementById("country-description").innerHTML=
   countryInfo[id]||
   "この国の詳しい地理情報は、今後追加していきます。";
@@ -793,6 +1157,7 @@ function openCountry(country){
 
  mapGroup.selectAll(".country")
   .attr("class",d=>{
+
    let classes="country";
 
    if(currentMode==="climate"||currentMode==="terrain"){
@@ -805,6 +1170,7 @@ function openCountry(country){
 
    return classes;
   });
+
 
  const bounds=getFocusBounds(country);
 
@@ -824,7 +1190,10 @@ function openCountry(country){
  );
 
  const transform=d3.zoomIdentity
-  .translate(width/2-scale*centerX,height/2-scale*centerY)
+  .translate(
+   width/2-scale*centerX,
+   height/2-scale*centerY
+  )
   .scale(scale);
 
  svg.transition()
@@ -847,8 +1216,11 @@ svg.call(zoom);
 
 
 function showWorld(){
+
  currentCountry=null;
+
  document.getElementById("info").classList.add("hidden");
+
  drawWorld();
 
  svg.transition()
@@ -868,6 +1240,7 @@ function zoomOut(){
 
 
 function resetZoom(){
+
  if(currentCountry&&!isImageMode()){
   openCountry(currentCountry);
  }else{
@@ -900,12 +1273,18 @@ async function changeMode(mode){
  status.style.display="none";
 
  currentCountry=null;
+
  document.getElementById("info").classList.add("hidden");
 
  let success=true;
 
+
+ /* 気候 */
+
  if(mode==="climate"){
+
   document.getElementById("climate-legend").style.display="block";
+
   createLegend();
 
   success=await loadClimateImage();
@@ -914,11 +1293,16 @@ async function changeMode(mode){
    mode="normal";
    message.textContent="気候区分図を表示できませんでした。";
   }else{
-   message.textContent="ケッペンの気候区分図を表示しています。国境線を重ねて表示しています。";
+   message.textContent=
+    "ケッペンの気候区分図を表示しています。";
   }
  }
 
+
+ /* 地形 */
+
  else if(mode==="terrain"){
+
   document.getElementById("terrain-legend").style.display="block";
 
   success=await loadTerrainImage();
@@ -927,11 +1311,16 @@ async function changeMode(mode){
    mode="normal";
    message.textContent="地形図を表示できませんでした。";
   }else{
-   message.textContent="世界の地形・起伏図を表示しています。国境線を重ねて表示しています。";
+   message.textContent=
+    "世界の地形・起伏図を表示しています。";
   }
  }
 
+
+ /* 海流 */
+
  else if(mode==="currents"){
+
   document.getElementById("currents-legend").style.display="block";
 
   success=await loadMapImages("currents");
@@ -940,45 +1329,68 @@ async function changeMode(mode){
    mode="normal";
    message.textContent="海流図を表示できませんでした。";
   }else{
-   message.textContent="NOAAの海流図と主要な海流名を表示しています。";
+   message.textContent=
+    "NOAAの海流図と主要な海流名を表示しています。";
   }
  }
 
+
+ /* 土壌 */
+
  else if(mode==="soil"){
+
   document.getElementById("soil-legend").style.display="block";
 
-  success=await loadMapImages("soil");
+  success=await loadSoilData();
 
   if(!success){
    mode="normal";
    message.textContent="土壌分布図を表示できませんでした。";
   }else{
-   message.textContent="世界の土壌分布図に国境線を重ねて表示しています。";
+   createSoilLegend();
+   message.textContent=
+    "世界の土壌を種類ごとに色分けしています。";
   }
  }
 
+
+ /* 宗教 */
+
  else if(mode==="religion"){
+
   document.getElementById("religion-legend").style.display="block";
 
-  success=await loadMapImages("religion");
+  success=await loadReligionData();
 
   if(!success){
    mode="normal";
    message.textContent="宗教分布図を表示できませんでした。";
   }else{
-   message.textContent="世界の宗教分布図に国境線を重ねて表示しています。";
+   createReligionLegend();
+   message.textContent=
+    "世界の主な宗教を地域ごとに色分けしています。";
   }
  }
+
+
+ /* 一般地図 */
 
  else{
   message.textContent="現在は一般地図を表示しています。";
  }
 
+
  currentMode=mode;
 
  document.querySelectorAll(".mode-button").forEach(button=>{
-  button.classList.toggle("active",button.dataset.mode===currentMode);
+
+  button.classList.toggle(
+   "active",
+   button.dataset.mode===currentMode
+  );
+
  });
+
 
  const imageMode=isImageMode();
 
@@ -1003,9 +1415,11 @@ async function changeMode(mode){
 ========================= */
 
 document.querySelectorAll(".mode-button[data-mode]").forEach(button=>{
+
  button.addEventListener("click",()=>{
   changeMode(button.dataset.mode);
  });
+
 });
 
 </script>
