@@ -224,7 +224,7 @@ button:disabled{opacity:.4}
 <button class="mode-button" data-mode="soil">🌱 土壌の分布図</button>
 <button class="mode-button" data-mode="religion">🕌 宗教の分布図</button>
 
-<button class="mode-button" data-mode="agriculture">🌾 農産物の分布図</button>
+<button class="mode-button" disabled>🌾 農産物の分布図（準備中）</button>
 <button class="mode-button" disabled>⛏️ 鉱山資源の分布図（準備中）</button>
 <button class="mode-button" disabled>🏭 工業の分布図（準備中）</button>
 
@@ -309,28 +309,7 @@ button:disabled{opacity:.4}
 国内に複数の宗教や宗派が存在します。
 </div>
 </div>
-<div id="agriculture-legend" class="legend-box">
-<h3>🌾 世界の農産物分布</h3>
-<div class="legend-items">
- <div class="legend-item">
-  <span style="font-size:23px;margin-right:8px">🌾</span>米
- </div>
- <div class="legend-item">
-  <svg width="24" height="28" viewBox="0 0 24 28" style="margin-right:8px;flex-shrink:0">
-   <path d="M12 26 L12 3" stroke="#9B762E" stroke-width="2.2" fill="none"/>
-   <path d="M12 6 Q5 3 5 1 Q12 1 12 6" fill="#D9AA36"/>
-   <path d="M12 9 Q19 5 19 3 Q12 4 12 9" fill="#D9AA36"/>
-   <path d="M12 12 Q5 9 5 7 Q12 7 12 12" fill="#D9AA36"/>
-   <path d="M12 15 Q19 11 19 9 Q12 10 12 15" fill="#D9AA36"/>
-   <path d="M12 18 Q5 15 5 13 Q12 13 12 18" fill="#D9AA36"/>
-  </svg>小麦
- </div>
-</div>
-<div class="source-note">
-主な生産地域を模式的に表示しています。<br>
-マークをタップすると作物と産地の説明が表示されます。
-</div>
-</div>
+
 <div id="info" class="hidden">
 <h2 id="country-name"></h2>
 <p id="country-description"></p>
@@ -1157,107 +1136,7 @@ function drawCurrentLabels(){
  });
 }
 
-/* =========================
-農産物の産地データ
-========================= */
 
-const cropLocations=[
- /* 小麦 */
- {name:"小麦",type:"wheat",country:"アメリカ",location:"グレートプレーンズ",coordinates:[-101,39]},
- {name:"小麦",type:"wheat",country:"カナダ",location:"プレーリー地方",coordinates:[-106,51]},
- {name:"小麦",type:"wheat",country:"フランス",location:"パリ盆地",coordinates:[2,48]},
- {name:"小麦",type:"wheat",country:"ロシア",location:"南西部の黒土地帯",coordinates:[40,51]},
- {name:"小麦",type:"wheat",country:"中国",location:"華北平原",coordinates:[115,36]},
- {name:"小麦",type:"wheat",country:"インド",location:"パンジャーブ地方",coordinates:[75,31]},
- {name:"小麦",type:"wheat",country:"オーストラリア",location:"南東部",coordinates:[145,-35]},
- {name:"小麦",type:"wheat",country:"アルゼンチン",location:"パンパ",coordinates:[-61,-35]},
-
- /* 米 */
- {name:"米",type:"rice",country:"中国",location:"長江流域",coordinates:[112,30]},
- {name:"米",type:"rice",country:"インド",location:"ガンジス川流域",coordinates:[86,25]},
- {name:"米",type:"rice",country:"バングラデシュ",location:"ガンジス・ブラマプトラ川デルタ",coordinates:[90,24]},
- {name:"米",type:"rice",country:"タイ",location:"チャオプラヤ川流域",coordinates:[100,15]},
- {name:"米",type:"rice",country:"ベトナム",location:"メコン川デルタ",coordinates:[105,10]},
- {name:"米",type:"rice",country:"インドネシア",location:"ジャワ島",coordinates:[110,-7]},
- {name:"米",type:"rice",country:"日本",location:"東北地方",coordinates:[140,39]},
- {name:"米",type:"rice",country:"ミャンマー",location:"エーヤワディー川流域",coordinates:[95,17]},
- {name:"米",type:"rice",country:"カンボジア",location:"トンレサップ湖周辺",coordinates:[104,13]}
-];
-
-
-/* =========================
-小麦アイコン
-========================= */
-
-function drawWheatIcon(group){
- group.append("path")
-  .attr("d","M0,12 L0,-13")
-  .attr("stroke","#9B762E")
-  .attr("stroke-width",2.2)
-  .attr("fill","none");
-
- const grains=[
-  {x:-5,y:-10,side:-1},{x:5,y:-13,side:1},
-  {x:-5,y:-5,side:-1},{x:5,y:-8,side:1},
-  {x:-5,y:0,side:-1},{x:5,y:-3,side:1}
- ];
-
- grains.forEach(g=>{
-  const d=g.side<0
-   ?`M0,${g.y} Q-8,${g.y-1} -5,${g.y-5} Q-1,${g.y-4} 0,${g.y}`
-   :`M0,${g.y} Q8,${g.y-1} 5,${g.y-5} Q1,${g.y-4} 0,${g.y}`;
-  group.append("path").attr("d",d).attr("fill","#D9AA36");
- });
-
- group.append("path")
-  .attr("d","M0,-13 Q-4,-19 0,-21 Q4,-19 0,-13")
-  .attr("fill","#D9AA36");
-}
-
-
-/* =========================
-農産物マークを描画
-========================= */
-
-function drawAgricultureMarkers(){
- if(currentMode!=="agriculture")return;
-
- const layer=mapGroup.append("g").attr("class","agriculture-layer");
-
- cropLocations.forEach(crop=>{
-  const position=projection(crop.coordinates);
-  const marker=layer.append("g")
-   .attr("transform",`translate(${position[0]},${position[1]})`)
-   .style("cursor","pointer")
-   .on("click",(event)=>{
-    event.stopPropagation();
-    document.getElementById("country-name").textContent=`${crop.country}の${crop.name}`;
-    document.getElementById("country-description").innerHTML=
-     `主な産地：${crop.location}<br>作物：${crop.name}<br>※地図上の位置は主な生産地域を示す模式的な目安です。`;
-    document.getElementById("info").classList.remove("hidden");
-   });
-
-  marker.append("circle")
-   .attr("r",13)
-   .attr("fill","white")
-   .attr("stroke",crop.type==="rice"?"#398b54":"#b58a2b")
-   .attr("stroke-width",1.5)
-   .attr("opacity",.95);
-
-  if(crop.type==="wheat"){
-   const icon=marker.append("g").attr("transform","scale(.72)");
-   drawWheatIcon(icon);
-  }else{
-   marker.append("text")
-    .attr("x",0).attr("y",7)
-    .attr("text-anchor","middle")
-    .attr("font-size",19)
-    .text("🌾");
-  }
-
-  marker.append("title").text(`${crop.country}：${crop.name}（${crop.location}）`);
- });
-}
 /* =========================
 国名検索リスト
 ========================= */
@@ -1448,15 +1327,10 @@ function drawWorld(){
 
  /* 海流 */
 
-  /* 海流名 */
-
  if(currentMode==="currents"){
-  drawCurrentLabels();
+  drawCurrentLines();
  }
 
- /* 農産物マーク */
- drawAgricultureMarkers();
-}
 
  /* 国名 */
 
@@ -1645,8 +1519,7 @@ async function changeMode(mode){
   "terrain-legend",
   "currents-legend",
   "soil-legend",
-  "religion-legend",
-  "agriculture-legend"
+  "religion-legend"
  ];
 
  legends.forEach(id=>{
@@ -1733,12 +1606,6 @@ async function changeMode(mode){
   message.textContent="国ごとの主な宗教を色分けしています。";
  }
 
-   /* 農産物 */
-
- else if(mode==="agriculture"){
-  document.getElementById("agriculture-legend").style.display="block";
-  message.textContent="一般地図の上に、米と小麦の主な生産地域を表示しています。マークをタップしてください。";
- }
 
  /* 一般地図 */
 
