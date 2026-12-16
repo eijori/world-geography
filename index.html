@@ -18,8 +18,27 @@ h1{margin:0;font-size:23px}
 .mode-button.active{background:#397b59;color:white}
 .mode-button:disabled{opacity:.45;border-color:#aaa;color:#777;background:#eee}
 #mode-message{font-size:12px;color:#777;margin:8px 0 0}
-#map-container{width:100%;overflow:hidden;background:#dceef2}
-svg{width:100%;height:auto;display:block;touch-action:none}
+#map-container{
+  width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  background:#dceef2;
+  -webkit-overflow-scrolling:touch;
+}
+
+svg{
+  width:100%;
+  height:auto;
+  display:block;
+  touch-action:pan-y;
+}
+
+@media(max-width:600px){
+  #map{
+    width:125%;
+    max-width:none;
+  }
+}
 .country{fill:#c6ddc9;stroke:white;stroke-width:.6px;cursor:pointer}
 .country:hover{fill:#8fbea0}
 .selected-country{fill:#65ad7c;stroke:#245b43;stroke-width:1.2px}
