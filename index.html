@@ -94,7 +94,6 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 <svg id="map" viewBox="0 0 1000 500"></svg>
 </div>
 
-<!-- 気候区分図の凡例 -->
 <div id="climate-legend">
 <h3>🌡️ ケッペンの気候区分</h3>
 <div id="legend-content"></div>
@@ -108,7 +107,6 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 </div>
 </div>
 
-<!-- 地形図の凡例 -->
 <div id="terrain-legend">
 <h3>⛰️ 世界の地形・起伏</h3>
 
@@ -128,7 +126,6 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 </div>
 </div>
 
-<!-- 降水量の凡例 -->
 <div id="precipitation-legend">
 <h3>🌧️ 世界の年間降水量</h3>
 
@@ -212,6 +209,12 @@ const PRECIPITATION_IMAGE_URL=
 let precipitationImageLoaded=false;
 let precipitationImagePromise=null;
 let precipitationImageDataURL=null;
+
+
+/* 降水量画像の地理的範囲 */
+
+const PRECIPITATION_NORTH=75;
+const PRECIPITATION_SOUTH=-75;
 
 
 /* 国名 */
@@ -334,10 +337,7 @@ function createLegend(){
 
   section.appendChild(items);
   container.appendChild(section);
- }
-
-
- );
+ });
 }
 
 
@@ -570,7 +570,6 @@ function processPrecipitationImage(image){
   const g=pixels[i+1];
   const b=pixels[i+2];
 
-  // 白に近い海の部分を透明にする
   if(r>245&&g>245&&b>245){
    pixels[i+3]=0;
   }
@@ -708,6 +707,22 @@ function searchCountry(){
 }
 
 
+/* 降水量画像の配置範囲を投影法から計算 */
+
+function getPrecipitationImageBounds(){
+
+ const northPoint=projection([0,PRECIPITATION_NORTH]);
+ const southPoint=projection([0,PRECIPITATION_SOUTH]);
+
+ return {
+  x:0,
+  y:northPoint[1],
+  width:width,
+  height:southPoint[1]-northPoint[1]
+ };
+}
+
+
 /* 地図を描画 */
 
 function drawWorld(){
@@ -749,13 +764,15 @@ function drawWorld(){
 
  if(currentMode==="precipitation"&&precipitationImageLoaded){
 
+  const bounds=getPrecipitationImageBounds();
+
   mapGroup.append("image")
    .attr("class","precipitation-layer")
    .attr("href",precipitationImageDataURL)
-   .attr("x",0)
-   .attr("y",41.67)
-   .attr("width",width)
-   .attr("height",416.66)
+   .attr("x",bounds.x)
+   .attr("y",bounds.y)
+   .attr("width",bounds.width)
+   .attr("height",bounds.height)
    .attr("preserveAspectRatio","none");
  }
 
