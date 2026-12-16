@@ -349,46 +349,85 @@ const focusAreas={
    気候区分データ
 ========================= */
 
-const climateZones={
-1:["Af","熱帯雨林気候","#0000ff"],
-2:["Am","熱帯モンスーン気候","#0078ff"],
-3:["Aw","サバナ気候","#46aafa"],
-
-4:["BWh","砂漠気候（高温）","#ff0000"],
-5:["BWk","砂漠気候（低温）","#ff9696"],
-6:["BSh","ステップ気候（高温）","#f5a500"],
-7:["BSk","ステップ気候（低温）","#ffdc64"],
-
-8:["Csa","地中海性気候（暑夏）","#ffff00"],
-9:["Csb","地中海性気候（温暖夏）","#c8c800"],
-10:["Csc","地中海性気候（冷涼夏）","#969600"],
-
-11:["Cwa","温暖冬季少雨気候（暑夏）","#96ff96"],
-12:["Cwb","温暖冬季少雨気候（温暖夏）","#64c864"],
-13:["Cwc","温暖冬季少雨気候（冷涼夏）","#329632"],
-
-14:["Cfa","温暖湿潤気候","#c8ff50"],
-15:["Cfb","西岸海洋性気候","#64ff50"],
-16:["Cfc","亜寒帯海洋性気候","#32c800"],
-
-17:["Dsa","冷帯夏季乾燥気候（暑夏）","#ff00ff"],
-18:["Dsb","冷帯夏季乾燥気候（温暖夏）","#c800c8"],
-19:["Dsc","冷帯夏季乾燥気候（冷涼夏）","#963296"],
-20:["Dsd","冷帯夏季乾燥気候（極寒冬）","#966496"],
-
-21:["Dwa","冷帯冬季乾燥気候（暑夏）","#aaafff"],
-22:["Dwb","冷帯冬季乾燥気候（温暖夏）","#5a78dc"],
-23:["Dwc","冷帯冬季乾燥気候（冷涼夏）","#4b50b4"],
-24:["Dwd","冷帯冬季乾燥気候（極寒冬）","#320087"],
-
-25:["Dfa","冷帯湿潤気候（暑夏）","#00ffff"],
-26:["Dfb","冷帯湿潤気候（温暖夏）","#37c8ff"],
-27:["Dfc","亜寒帯気候","#007d7d"],
-28:["Dfd","亜寒帯気候（極寒冬）","#00465f"],
-
-29:["ET","ツンドラ気候","#b2b2b2"],
-30:["EF","氷雪気候","#666666"]
+const CLIMATE_DISPLAY = {
+ Af:  {name:"熱帯雨林気候", color:"#b71c1c"},
+ Am:  {name:"熱帯モンスーン気候", color:"#f57c00"},
+ Aw:  {name:"サバナ気候", color:"#fbc02d"},
+ BW:  {name:"砂漠気候", color:"#d9a66c"},
+ BS:  {name:"ステップ気候", color:"#f4d35e"},
+ Cfa: {name:"温暖湿潤気候", color:"#7fc97f"},
+ Cfb: {name:"西岸海洋性気候", color:"#4daf9b"},
+ Cfc: {name:"亜寒帯海洋性気候", color:"#287c70"},
+ Cs:  {name:"地中海性気候", color:"#e6d64a"},
+ Cw:  {name:"温暖冬季少雨気候", color:"#b7d77a"},
+ Df:  {name:"冷帯湿潤気候", color:"#80b1d3"},
+ Dw:  {name:"冷帯冬季少雨気候", color:"#4c78a8"},
+ ET:  {name:"ツンドラ気候", color:"#b2b2b2"},
+ EF:  {name:"氷雪気候", color:"#666666"}
 };
+
+const CLIMATE_VALUE_TO_GROUP = {
+ 1:"Af", 2:"Am", 3:"Aw",
+ 4:"BW", 5:"BW",
+ 6:"BS", 7:"BS",
+ 8:"Cs", 9:"Cs", 10:"Cs",
+ 11:"Cw", 12:"Cw", 13:"Cw",
+ 14:"Cfa", 15:"Cfb", 16:"Cfc",
+ 17:"Df", 18:"Df", 19:"Df", 20:"Df",
+ 21:"Dw", 22:"Dw", 23:"Dw", 24:"Dw",
+ 25:"Df", 26:"Df", 27:"Df", 28:"Df",
+ 29:"ET", 30:"EF"
+};
+
+function createLegend(){
+
+ const groups=[
+  {name:"A：熱帯",ids:["Af","Am","Aw"]},
+  {name:"B：乾燥帯",ids:["BW","BS"]},
+  {name:"C：温帯",ids:["Cfa","Cfb","Cfc","Cs","Cw"]},
+  {name:"D：冷帯・亜寒帯",ids:["Df","Dw"]},
+  {name:"E：寒帯",ids:["ET","EF"]}
+ ];
+
+ const container=document.getElementById("legend-content");
+ container.innerHTML="";
+
+ groups.forEach(group=>{
+
+  const section=document.createElement("div");
+  section.className="legend-group";
+
+  const title=document.createElement("div");
+  title.className="legend-group-title";
+  title.textContent=group.name;
+
+  section.appendChild(title);
+
+  const items=document.createElement("div");
+  items.className="legend-items";
+
+  group.ids.forEach(id=>{
+
+   const zone=CLIMATE_DISPLAY[id];
+
+   const item=document.createElement("div");
+   item.className="legend-item";
+
+   const color=document.createElement("span");
+   color.className="legend-color";
+   color.style.background=zone.color;
+
+   const label=document.createElement("span");
+   label.textContent=id+"："+zone.name;
+
+   item.append(color,label);
+   items.appendChild(item);
+  });
+
+  section.appendChild(items);
+  container.appendChild(section);
+ });
+}
 
 
 /* =========================
@@ -454,123 +493,177 @@ function setStatus(message){
 
 
 /* =========================
-   座標変換
-   Web Mercator
+   気候データのタイル読み込み
 ========================= */
 
-function toMercator(lon,lat){
+const CLIMATE_TILE_ZOOM=2;
+const CLIMATE_TILE_SIZE=256;
+const CLIMATE_GRID_SIZE=1024;
 
- const R=6378137;
+function loadClimateTile(x,y){
 
- const safeLat=Math.max(-85.05112878,
-  Math.min(85.05112878,lat));
+ return new Promise((resolve,reject)=>{
 
- const x=R*lon*Math.PI/180;
+  const img=new Image();
 
- const y=R*Math.log(
-  Math.tan(Math.PI/4+safeLat*Math.PI/360)
- );
+  img.crossOrigin="anonymous";
 
- return [x,y];
+  img.onload=()=>resolve(img);
+
+  img.onerror=()=>reject(
+   new Error("気候タイルの取得に失敗しました："+x+","+y)
+  );
+
+  const url=
+   "https://tiles.rdnt.io/tiles/"+
+   CLIMATE_TILE_ZOOM+"/"+x+"/"+y+
+   "?url="+encodeURIComponent(CLIMATE_URL)+
+   "&rgb=1,1,1&nodata=0&linearStretch=false";
+
+  img.src=url;
+ });
 }
 
 
 /* =========================
-   気候区分の色付け
+   Web Mercator座標
 ========================= */
 
-function paintZone(pixels,index,value){
+function getClimatePixel(lon,lat){
 
- const zone=climateZones[value];
- if(!zone)return;
+ const size=CLIMATE_GRID_SIZE;
 
- const hex=zone[2].slice(1);
+ const safeLat=Math.max(
+  -85.05112878,
+  Math.min(85.05112878,lat)
+ );
 
- pixels[index]=parseInt(hex.slice(0,2),16);
- pixels[index+1]=parseInt(hex.slice(2,4),16);
- pixels[index+2]=parseInt(hex.slice(4,6),16);
- pixels[index+3]=230;
+ const x=(lon+180)/360*size;
+
+ const sin=Math.sin(safeLat*Math.PI/180);
+
+ const y=(
+  0.5-
+  Math.log((1+sin)/(1-sin))/(4*Math.PI)
+ )*size;
+
+ return [
+  Math.max(0,Math.min(size-1,Math.floor(x))),
+  Math.max(0,Math.min(size-1,Math.floor(y)))
+ ];
 }
 
 
 /* =========================
-   気候画像を作成
+   タイルから気候画像を作成
 ========================= */
 
-async function makeClimateImage(image,bounds){
+async function makeClimateImageFromTiles(){
 
- const rasterWidth=1200;
+ const tileCanvas=document.createElement("canvas");
 
- const originalWidth=image.getWidth();
- const originalHeight=image.getHeight();
+ tileCanvas.width=CLIMATE_GRID_SIZE;
+ tileCanvas.height=CLIMATE_GRID_SIZE;
 
- const rasterHeight=Math.round(
-  rasterWidth*originalHeight/originalWidth
- );
-
- setStatus("軽量版の気候データを展開しています……");
-
- const raster=await image.readRasters({
-  width:rasterWidth,
-  height:rasterHeight,
-  resampleMethod:"nearest",
-  samples:[0]
+ const tileCtx=tileCanvas.getContext("2d",{
+  willReadFrequently:true
  });
 
- const data=Array.isArray(raster)?raster[0]:raster;
+ let count=0;
+
+ for(let y=0;y<4;y++){
+
+  for(let x=0;x<4;x++){
+
+   count++;
+
+   setStatus(
+    "気候データを取得しています……\n"+
+    "タイル "+count+"/16"
+   );
+
+   const img=await loadClimateTile(x,y);
+
+   tileCtx.drawImage(
+    img,
+    x*CLIMATE_TILE_SIZE,
+    y*CLIMATE_TILE_SIZE,
+    CLIMATE_TILE_SIZE,
+    CLIMATE_TILE_SIZE
+   );
+  }
+ }
+
+ const sourceData=tileCtx.getImageData(
+  0,0,
+  CLIMATE_GRID_SIZE,
+  CLIMATE_GRID_SIZE
+ ).data;
 
  const canvas=document.createElement("canvas");
+
  canvas.width=width;
  canvas.height=height;
 
  const ctx=canvas.getContext("2d");
- const imageData=ctx.createImageData(width,height);
- const pixels=imageData.data;
 
- const [minX,minY,maxX,maxY]=bounds;
+ const output=ctx.createImageData(width,height);
+ const pixels=output.data;
 
- let noData=null;
- try{
-  noData=image.getGDALNoData();
- }catch(e){}
+ let validPixels=0;
+
+ setStatus("気候区分を地図に反映しています……");
 
  for(let y=0;y<height;y++){
 
   for(let x=0;x<width;x++){
 
    const lonlat=projection.invert([x,y]);
+
    if(!lonlat)continue;
 
-   const [mx,my]=toMercator(lonlat[0],lonlat[1]);
+   const lon=lonlat[0];
+   const lat=lonlat[1];
 
-   if(mx<minX||mx>maxX||my<minY||my>maxY){
+   if(!Number.isFinite(lon)||!Number.isFinite(lat)){
     continue;
    }
 
-   const col=Math.floor(
-    (mx-minX)/(maxX-minX)*rasterWidth
-   );
+   const [sx,sy]=getClimatePixel(lon,lat);
 
-   const row=Math.floor(
-    (maxY-my)/(maxY-minY)*rasterHeight
-   );
+   const sourceIndex=(sy*CLIMATE_GRID_SIZE+sx)*4;
 
-   if(
-    col<0||row<0||
-    col>=rasterWidth||row>=rasterHeight
-   ){
-    continue;
-   }
+   const value=sourceData[sourceIndex];
 
-   const value=data[row*rasterWidth+col];
+   const alpha=sourceData[sourceIndex+3];
 
-   if(noData!==null&&value===noData)continue;
+   if(alpha===0)continue;
 
-   paintZone(pixels,(y*width+x)*4,value);
+   const group=CLIMATE_VALUE_TO_GROUP[value];
+
+   if(!group)continue;
+
+   const color=CLIMATE_DISPLAY[group].color;
+
+   const i=(y*width+x)*4;
+
+   pixels[i]=parseInt(color.slice(1,3),16);
+   pixels[i+1]=parseInt(color.slice(3,5),16);
+   pixels[i+2]=parseInt(color.slice(5,7),16);
+   pixels[i+3]=230;
+
+   validPixels++;
   }
  }
 
- ctx.putImageData(imageData,0,0);
+ if(validPixels===0){
+
+  throw new Error(
+   "気候区分コードを読み取れませんでした。"
+  );
+ }
+
+ ctx.putImageData(output,0,0);
 
  return canvas.toDataURL("image/png");
 }
@@ -592,46 +685,9 @@ async function loadClimateData(){
 
   try{
 
-   setStatus("気候区分データを読み込んでいます……");
+   setStatus("気候区分データを準備しています……");
 
-   if(typeof GeoTIFF==="undefined"){
-    throw new Error("GeoTIFFライブラリを読み込めません。");
-   }
-
-   const tiff=await GeoTIFF.fromUrl(CLIMATE_URL);
-
-   const image=await tiff.getImage();
-
-   const bounds=image.getBoundingBox();
-
-   if(!bounds||bounds.length<4){
-    throw new Error("気候データの座標を取得できません。");
-   }
-
-   /*
-    Web用データはEPSG:3857を想定。
-    座標が経度・緯度の範囲なら別形式として停止する。
-   */
-   const [minX,minY,maxX,maxY]=bounds;
-
-   if(
-    !bounds.every(Number.isFinite)||
-    maxX<=minX||
-    maxY<=minY
-   ){
-    throw new Error("気候データの範囲が正しくありません。");
-   }
-
-   if(
-    Math.abs(minX)<181&&
-    Math.abs(maxX)<181&&
-    Math.abs(minY)<91&&
-    Math.abs(maxY)<91
-   ){
-    throw new Error("想定と異なる座標形式のデータです。");
-   }
-
-   climateImageURL=await makeClimateImage(image,bounds);
+   climateImageURL=await makeClimateImageFromTiles();
 
    setStatus("気候区分データの読み込みが完了しました。");
 
@@ -640,6 +696,8 @@ async function loadClimateData(){
   }catch(error){
 
    console.error("Climate error:",error);
+
+   climateImageURL=null;
 
    setStatus(
     "気候データを読み込めませんでした。\n"+
