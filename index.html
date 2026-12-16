@@ -744,9 +744,9 @@ function drawWorld(){
 
  if(currentMode==="climate"&&climateImageLoaded){
 
-  mapGroup.append("image")
-   .attr("class","climate-layer")
-   .attr("href",CLIMATE_IMAGE_URL)
+mapGroup.append("image")
+ .attr("class","climate-layer")
+ .attr("href",climateImageDataURL)
    .attr("x",0)
    .attr("y",0)
    .attr("width",width)
