@@ -331,7 +331,7 @@ function hexToRgb(hex){
 }
 
 
-/* 気候画像の色を指定色へ変換 */
+/* 気候画像の色を指定色へ変換（海の色を保護） */
 
 function recolorClimateImage(image){
 
@@ -383,7 +383,9 @@ function recolorClimateImage(image){
    }
   }
 
-  if(nearest && nearestDistance<180*180){
+  // 元画像の色にかなり近い画素だけを変換
+  // 海など、元の気候区分色ではない部分はそのまま残す
+  if(nearest && nearestDistance<85*85){
 
    pixels[i]=nearest.target[0];
    pixels[i+1]=nearest.target[1];
