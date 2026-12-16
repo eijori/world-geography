@@ -178,20 +178,12 @@ button:disabled{opacity:.4}
  border-radius:6px;
  background:#f7f9f7;
 }
-
 .legend-color{
  width:21px;
  height:21px;
  margin-right:7px;
  border:1px solid #5557;
  border-radius:4px;
- flex-shrink:0;
-}
-.legend-color{
- width:17px;
- height:17px;
- margin-right:6px;
- border:1px solid #7775;
  flex-shrink:0;
 }
 .source-note{
@@ -418,7 +410,7 @@ const countryNames={
 826:"イギリス",834:"タンザニア",840:"アメリカ",
 854:"ブルキナファソ",858:"ウルグアイ",860:"ウズベキスタン",
 862:"ベネズエラ",887:"イエメン",894:"ザンビア",
-90:"ソロモン諸島",275:"パレスチナ",376:"イスラエル"
+90:"ソロモン諸島",275:"パレスチナ"
 };
 
 
@@ -714,7 +706,7 @@ function setStatus(message){
 const soilTypes={
  tropical:{
   name:"熱帯の赤色土・ラトソル",
-  color:"#C65B3A",
+  color:"#B94E3B",
   ids:[
    76,170,218,68,862,32,600,604,152,
    180,178,24,120,266,834,404,800,646,
@@ -727,7 +719,7 @@ const soilTypes={
  },
  desert:{
   name:"砂漠土",
-  color:"#F1D17A",
+  color:"#F2C14E",
   ids:[
    12,504,434,788,818,682,784,634,414,512,
    887,760,368,364,4,586,398,860,795,762,
@@ -736,7 +728,7 @@ const soilTypes={
  },
  grassland:{
   name:"草原土・黒土",
-  color:"#795C35",
+  color:"#8B6F47",
   ids:[
    643,398,496,804,112,616,642,100,348,
    703,203,756,40,276,840,124,32,
@@ -745,13 +737,13 @@ const soilTypes={
  },
  temperate:{
   name:"温帯の森林土壌",
-  color:"#A47755",
+  color:"#6F9E72",
   ids:[
    392,410,408,156,276,250,724,380,826,
    528,56,208,752,578,246,616,804,300,
    203,642,100,40,756,36,554,840,124,
    484,32,152,76,170,218,604,600,858,
-   862,188,591,192,214,332,340
+   862,188,591,214,332,340
   ]
  },
  podzol:{
@@ -764,7 +756,7 @@ const soilTypes={
  },
  volcanic:{
   name:"火山灰土など",
-  color:"#6C9871",
+  color:"#5B9A8B",
   ids:[
    392,360,608,458,764,704,104,116,418,
    36,554,242,548,90,598,76,152,68,604
@@ -783,7 +775,7 @@ const religionTypes={
   color:"#E6B94F",
   ids:[
    840,124,36,554,76,32,152,858,862,170,
-   218,68,600,604,188,591,192,214,332,340,
+   218,68,600,604,188,591,214,332,340,
    484,250,276,724,380,826,372,620,528,56,
    756,40,203,616,642,100,300,208,752,578,
    246,352,233,428,440,112,804,703,705,191,
@@ -796,7 +788,7 @@ const religionTypes={
  },
  islam:{
   name:"イスラム教",
-  color:"#3E9B65",
+  color:"#319B67",
   ids:[
    682,784,634,414,512,887,760,368,364,4,
    586,50,360,12,504,434,788,818,729,706,
@@ -826,7 +818,7 @@ const religionTypes={
  },
  mixed:{
   name:"多宗教・伝統宗教など",
-  color:"#9B8B79",
+  color:"#7C8798",
   ids:[
    566,710,404,834,800,646,108,231,288,384,
    324,270,686,430,694,562,854,768,204,120,
@@ -836,9 +828,69 @@ const religionTypes={
  },
  nonreligious:{
   name:"無宗教・その他",
-  color:"#A9A9A9",
+  color:"#A9B8C5",
   ids:[156,408,643,203,233,428,440,112,804,496]
  }
+};
+
+
+/* =========================
+国別分類の優先設定
+========================= */
+
+const soilCountryOverrides={
+ 392:"volcanic",
+ 360:"volcanic",
+ 608:"volcanic",
+ 458:"volcanic",
+ 554:"volcanic",
+ 643:"podzol",
+ 752:"podzol",
+ 578:"podzol",
+ 246:"podzol",
+ 124:"podzol",
+ 12:"desert",
+ 434:"desert",
+ 504:"desert",
+ 682:"desert",
+ 784:"desert",
+ 398:"grassland",
+ 496:"grassland",
+ 804:"grassland",
+ 156:"temperate",
+ 76:"tropical",
+ 170:"tropical",
+ 218:"tropical",
+ 180:"tropical",
+ 24:"tropical",
+ 120:"tropical"
+};
+
+const religionCountryOverrides={
+ 356:"hindu",
+ 524:"hindu",
+ 64:"buddhist",
+ 392:"buddhist",
+ 764:"buddhist",
+ 104:"buddhist",
+ 116:"buddhist",
+ 418:"buddhist",
+ 144:"buddhist",
+ 156:"nonreligious",
+ 408:"nonreligious",
+ 643:"christian",
+ 376:"judaism",
+ 50:"islam",
+ 360:"islam",
+ 458:"islam",
+ 586:"islam",
+ 682:"islam",
+ 784:"islam",
+ 566:"mixed",
+ 404:"mixed",
+ 834:"mixed",
+ 710:"mixed",
+ 231:"christian"
 };
 
 
@@ -846,23 +898,36 @@ const religionTypes={
 分類マップ作成
 ========================= */
 
-function buildCountryCategoryMap(typeData){
+function buildCountryCategoryMap(typeData,overrides,priorityOrder){
 
- const result={};
+ const result={...overrides};
 
- Object.entries(typeData).forEach(([key,type])=>{
-  type.ids.forEach(id=>{
+ priorityOrder.forEach(key=>{
+
+  typeData[key].ids.forEach(id=>{
+
    if(result[id]===undefined){
     result[id]=key;
    }
+
   });
+
  });
 
  return result;
 }
 
-const soilCountryMap=buildCountryCategoryMap(soilTypes);
-const religionCountryMap=buildCountryCategoryMap(religionTypes);
+const soilCountryMap=buildCountryCategoryMap(
+ soilTypes,
+ soilCountryOverrides,
+ ["desert","grassland","podzol","volcanic","temperate","tropical"]
+);
+
+const religionCountryMap=buildCountryCategoryMap(
+ religionTypes,
+ religionCountryOverrides,
+ ["hindu","buddhist","judaism","islam","nonreligious","christian","mixed"]
+);
 
 
 /* =========================
@@ -1264,17 +1329,20 @@ function drawWorld(){
  /* 海流 */
 
  if(currentMode==="currents"){
-
   drawCurrentLines();
-  drawCurrentLabels();
-
-  mapGroup.selectAll(".country").raise();
  }
 
 
  /* 国名 */
 
  addLabels(currentCountry);
+
+
+ /* 海流名 */
+
+ if(currentMode==="currents"){
+  drawCurrentLabels();
+ }
 }
 
 
