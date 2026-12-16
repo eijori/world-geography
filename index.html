@@ -2,179 +2,130 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WORLD GEO | 世界地理マスター</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>世界地理マスター</title>
 
-<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
 
 <style>
 *{box-sizing:border-box}
-
 body{
  margin:0;
  background:#f3f6fa;
  color:#24344a;
  font-family:-apple-system,BlinkMacSystemFont,"Arial",sans-serif;
 }
-
 header{
  background:#17365d;
  color:white;
- padding:22px 18px;
+ padding:20px;
 }
-
 header h1{margin:0;font-size:25px}
-header p{margin:7px 0 0;color:#d9e7f7;font-size:13px}
-
-main{max-width:950px;margin:auto;padding:16px}
-
+header p{margin:7px 0 0;font-size:13px;color:#dce8f5}
+main{max-width:950px;margin:auto;padding:14px}
 .panel{
  background:white;
  border-radius:14px;
  padding:16px;
- margin-bottom:16px;
+ margin-bottom:15px;
  box-shadow:0 2px 8px #0000000b;
 }
-
-h2{font-size:19px;margin:0 0 12px}
-
-.search{
- display:flex;
- gap:8px;
- margin:10px 0 16px;
-}
-
+h2{font-size:19px;margin:0 0 13px}
+.search{display:flex;gap:8px}
 input{
- width:100%;
- padding:13px;
+ min-width:0;
+ flex:1;
+ padding:12px;
  border:1px solid #ccd5e0;
- border-radius:10px;
+ border-radius:9px;
  font-size:16px;
 }
-
 button{
  border:0;
- border-radius:10px;
+ border-radius:9px;
+ padding:11px 15px;
  background:#2463a6;
  color:white;
- padding:12px 16px;
- font-size:15px;
- cursor:pointer;
+ font-size:14px;
 }
-
 .mode-buttons{
  display:flex;
- gap:8px;
  flex-wrap:wrap;
+ gap:8px;
  margin:12px 0;
 }
-
 .mode-buttons button{
  background:#dce6f1;
  color:#24344a;
 }
-
 .mode-buttons button.active{
  background:#2463a6;
  color:white;
 }
-
+.mode-buttons button:disabled{opacity:.45}
 #map{
  width:100%;
  display:block;
- min-height:220px;
+ background:#e9f3fa;
+ border-radius:8px;
+ touch-action:none;
 }
-
-.country{
- fill:#a9c7df;
- stroke:white;
- stroke-width:.5;
- cursor:pointer;
-}
-
-.country:hover{stroke:#333;stroke-width:1.2}
-.country.selected{stroke:#222;stroke-width:2}
-
 #status{
- color:#66788d;
  font-size:13px;
+ color:#66788d;
  line-height:1.6;
 }
-
-#details h2{font-size:23px}
-
-.grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
-}
-
-.item{
- background:#f1f5fa;
- padding:12px;
- border-radius:9px;
-}
-
-.label{
- font-size:12px;
- color:#718096;
- margin-bottom:5px;
-}
-
-.value{
- font-size:15px;
- font-weight:600;
-}
-
-.note{
- background:#fff5dc;
- padding:13px;
- border-radius:9px;
- line-height:1.7;
- font-size:14px;
- margin-top:12px;
-}
-
-#legend{
- display:none;
- margin-top:15px;
-}
-
+#legend{display:none;margin-top:15px}
 .legend-grid{
  display:grid;
  grid-template-columns:1fr 1fr;
- gap:7px;
+ gap:6px;
 }
-
 .legend-item{
  display:flex;
  align-items:center;
  gap:8px;
- font-size:13px;
- padding:5px;
- background:#f5f7fa;
+ background:#f4f6f9;
+ padding:6px;
  border-radius:6px;
+ font-size:12px;
 }
-
 .legend-color{
  width:19px;
  height:19px;
  flex-shrink:0;
  border-radius:4px;
 }
-
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+}
+.item{
+ background:#f1f5fa;
+ padding:11px;
+ border-radius:8px;
+}
+.label{font-size:12px;color:#718096;margin-bottom:5px}
+.value{font-size:14px;font-weight:600}
+.note{
+ background:#fff5dc;
+ padding:13px;
+ border-radius:9px;
+ font-size:14px;
+ line-height:1.7;
+ margin-top:12px;
+}
 footer{
  text-align:center;
  color:#8491a1;
- padding:25px;
+ padding:22px;
  font-size:12px;
 }
-
 @media(max-width:500px){
- main{padding:11px}
- .grid{grid-template-columns:1fr 1fr}
+ main{padding:10px}
  .legend-grid{grid-template-columns:1fr}
 }
 </style>
@@ -183,20 +134,18 @@ footer{
 <body>
 
 <header>
- <h1>🌏 WORLD GEO</h1>
+ <h1>🌏 世界地理マスター</h1>
  <p>世界地理を、地図から学ぶ。</p>
 </header>
 
 <main>
 
  <div class="panel">
-  <h2>🔍 国・地域を探す</h2>
-
+  <h2>🔍 国を探す</h2>
   <div class="search">
-   <input id="search" placeholder="国名を入力（例：Japan）">
+   <input id="search" placeholder="国名を英語で入力（例：Japan）">
    <button id="searchBtn">検索</button>
   </div>
-
   <p id="status">地図を読み込んでいます...</p>
  </div>
 
@@ -206,6 +155,12 @@ footer{
   <div class="mode-buttons">
    <button id="normalBtn" class="active">一般地図</button>
    <button id="climateBtn">気候区分</button>
+   <button disabled>地形</button>
+   <button disabled>降水量</button>
+   <button disabled>気温</button>
+   <button disabled>農業</button>
+   <button disabled>鉱山資源</button>
+   <button disabled>工業</button>
   </div>
 
   <svg id="map" viewBox="0 0 900 480"></svg>
@@ -218,7 +173,7 @@ footer{
    <div id="legendContent" class="legend-grid"></div>
   </div>
 
-  <p style="font-size:11px;color:#8491a1;margin-top:15px">
+  <p style="font-size:11px;color:#8491a1;margin-top:14px">
    気候データ：Beck et al. (2023)
   </p>
  </div>
@@ -230,149 +185,151 @@ footer{
 
 </main>
 
-<footer>
- WORLD GEO | 世界地理総合学習サイト
-</footer>
+<footer>世界地理マスター</footer>
 
 <script>
 
-const svg=d3.select("#map");
+// =====================================
+// 基本設定
+// =====================================
+
 const width=900;
 const height=480;
+
+const svg=d3.select("#map");
 
 const projection=d3.geoNaturalEarth1()
  .fitSize([width,height],{type:"Sphere"});
 
 const path=d3.geoPath(projection);
 
+const mapGroup=svg.append("g");
+const climateGroup=mapGroup.append("g");
+const countryGroup=mapGroup.append("g");
+
 let countries=[];
-let selected=null;
+let climateLoaded=false;
 let climateMode=false;
-let climateImage=null;
-let climateData=null;
+let selectedCountry=null;
+
 let climateLegend={};
 
-const data={
+const CLIMATE_TIFF=
+ "https://koppenmap.com/data/cogs/1991-2020.tif";
+
+const LEGEND_URL=
+ "https://koppenmap.com/data/zones.json";
+
+
+// =====================================
+// 国情報
+// =====================================
+
+const countryInfo={
 
  "Japan":{
-  capital:"東京",region:"東アジア",
+  capital:"東京",
+  region:"東アジア",
   climate:"温帯・亜寒帯など",
-  terrain:"山地が多く、平野は沿岸部に分布",
-  language:"日本語",
-  religion:"神道・仏教など",
   agriculture:"米・野菜・果実",
   industry:"自動車・機械・電子部品",
   export:"自動車・機械類",
   import:"原油・天然ガス・食料品",
-  note:"国土の約4分の3が山地。モンスーンの影響を受け、地域によって気候が異なる。"
+  note:"国土の約4分の3が山地。地域によって気候が異なる。"
  },
 
  "Brazil":{
-  capital:"ブラジリア",region:"南アメリカ",
+  capital:"ブラジリア",
+  region:"南アメリカ",
   climate:"熱帯・亜熱帯など",
-  terrain:"アマゾン盆地・ブラジル高原",
-  language:"ポルトガル語",
-  religion:"キリスト教が中心",
   agriculture:"大豆・コーヒー・サトウキビ",
   industry:"自動車・鉄鋼・食品加工",
   export:"大豆・鉄鉱石・原油",
   import:"機械類・化学製品",
-  note:"アマゾン川流域には熱帯雨林が広がる。大豆やコーヒーの生産が盛ん。"
+  note:"アマゾン川流域には熱帯雨林が広がる。"
  },
 
  "India":{
-  capital:"ニューデリー",region:"南アジア",
+  capital:"ニューデリー",
+  region:"南アジア",
   climate:"熱帯モンスーン気候など",
-  terrain:"ヒマラヤ山脈・ガンジス川流域",
-  language:"ヒンディー語・英語など",
-  religion:"ヒンドゥー教が中心",
   agriculture:"米・小麦・綿花・茶",
   industry:"IT・自動車・繊維",
   export:"医薬品・機械類・繊維製品",
   import:"原油・機械類・金",
-  note:"モンスーンによる季節風の影響が大きい。IT産業や綿花栽培が重要。"
+  note:"モンスーンによる季節風の影響が大きい。"
  },
 
  "China":{
-  capital:"北京",region:"東アジア",
+  capital:"北京",
+  region:"東アジア",
   climate:"温帯・亜寒帯・乾燥帯など",
-  terrain:"チベット高原・華北平原",
-  language:"中国語（標準語）",
-  religion:"仏教・道教など",
   agriculture:"米・小麦・トウモロコシ",
   industry:"機械・電子機器・鉄鋼",
   export:"電子機器・機械類",
   import:"原油・鉄鉱石・機械類",
-  note:"東部に人口や工業が集中。西部には高原や乾燥地域が広がる。"
+  note:"東部に人口や工業が集中し、西部には高原や乾燥地域が広がる。"
  },
 
  "United States of America":{
-  capital:"ワシントンD.C.",region:"北アメリカ",
+  capital:"ワシントンD.C.",
+  region:"北アメリカ",
   climate:"寒帯から亜熱帯まで多様",
-  terrain:"ロッキー山脈・中央平原・アパラチア山脈",
-  language:"英語が広く使用される",
-  religion:"キリスト教が中心",
   agriculture:"トウモロコシ・大豆・小麦",
   industry:"航空宇宙・IT・自動車",
   export:"航空機・機械・農産物",
   import:"機械類・自動車・消費財",
-  note:"中央平原では大規模な農業が行われ、地域によって農業の特色が異なる。"
+  note:"中央平原では大規模な農業が行われる。"
  },
 
  "France":{
-  capital:"パリ",region:"西ヨーロッパ",
+  capital:"パリ",
+  region:"西ヨーロッパ",
   climate:"西岸海洋性・地中海性など",
-  terrain:"アルプス山脈・パリ盆地",
-  language:"フランス語",
-  religion:"キリスト教など",
   agriculture:"小麦・ブドウ・酪農",
   industry:"航空機・自動車・食品",
   export:"航空機・医薬品・農産物",
   import:"エネルギー・機械類",
-  note:"ヨーロッパ有数の農業国。地中海沿岸ではブドウなどの栽培が盛ん。"
+  note:"ヨーロッパ有数の農業国。"
  },
 
  "Australia":{
-  capital:"キャンベラ",region:"オセアニア",
+  capital:"キャンベラ",
+  region:"オセアニア",
   climate:"乾燥帯・温帯・熱帯",
-  terrain:"グレートディバイディング山脈・中央低地",
-  language:"英語",
-  religion:"キリスト教など",
   agriculture:"小麦・羊毛・牛肉",
   industry:"鉱業・食品加工",
   export:"鉄鉱石・石炭・天然ガス",
   import:"機械類・自動車",
-  note:"内陸部は乾燥地域が広い。鉄鉱石や石炭などの鉱産資源が豊富。"
+  note:"内陸部は乾燥地域が広く、鉱産資源が豊富。"
  },
 
  "Egypt":{
-  capital:"カイロ",region:"北アフリカ",
+  capital:"カイロ",
+  region:"北アフリカ",
   climate:"砂漠気候",
-  terrain:"ナイル川・サハラ砂漠",
-  language:"アラビア語",
-  religion:"イスラム教が中心",
   agriculture:"綿花・小麦・米",
   industry:"石油化学・繊維",
   export:"石油・天然ガスなど",
   import:"機械類・穀物",
-  note:"ナイル川流域に人口や農業が集中する。国土の大部分は砂漠。"
+  note:"ナイル川流域に人口や農業が集中する。"
  }
 
 };
 
 
-// 国の情報を表示
+// =====================================
+// 国情報の表示
+// =====================================
+
 function showCountry(name){
 
- selected=name;
+ selectedCountry=name;
 
- const d=data[name];
+ countryGroup.selectAll("path")
+  .classed("selected",d=>d.properties.name===name);
 
- svg.selectAll(".country")
-  .classed("selected",c=>c.properties.name===name);
-
- document.getElementById("status").textContent=
-  "選択中："+name;
+ const d=countryInfo[name];
 
  let html=`<h2>🌍 ${name}</h2>`;
 
@@ -394,21 +351,6 @@ function showCountry(name){
    <div class="item">
     <div class="label">気候</div>
     <div class="value">${d.climate}</div>
-   </div>
-
-   <div class="item">
-    <div class="label">地形</div>
-    <div class="value">${d.terrain}</div>
-   </div>
-
-   <div class="item">
-    <div class="label">言語</div>
-    <div class="value">${d.language}</div>
-   </div>
-
-   <div class="item">
-    <div class="label">宗教</div>
-    <div class="value">${d.religion}</div>
    </div>
 
    <div class="item">
@@ -442,23 +384,27 @@ function showCountry(name){
 
   html+=`
   <div class="note">
-   この国の詳細データは今後追加予定です。
+   この国の詳細情報は今後追加予定です。
   </div>`;
 
  }
 
  document.getElementById("details").innerHTML=html;
+
 }
 
 
-// 気候区分の凡例
-async function loadLegend(){
+// =====================================
+// 凡例の読み込み
+// =====================================
 
- const response=await fetch(
-  "https://raw.githubusercontent.com/dropbop/koppen/main/public/data/zones.json"
- );
+async function loadClimateLegend(){
 
- if(!response.ok)throw new Error("凡例データを取得できません");
+ const response=await fetch(LEGEND_URL);
+
+ if(!response.ok){
+  throw new Error("気候区分の凡例を取得できません");
+ }
 
  climateLegend=await response.json();
 
@@ -468,14 +414,15 @@ async function loadLegend(){
 
  Object.values(climateLegend).forEach(item=>{
 
-  const color=`rgb(${item.rgb.join(",")})`;
-
   const div=document.createElement("div");
 
   div.className="legend-item";
 
+  const color=`rgb(${item.rgb.join(",")})`;
+
   div.innerHTML=`
-   <span class="legend-color" style="background:${color}"></span>
+   <span class="legend-color"
+    style="background:${color}"></span>
    <span><b>${item.code}</b>：${item.name}</span>
   `;
 
@@ -486,139 +433,173 @@ async function loadLegend(){
 }
 
 
-// 気候区分の地図を作成
-async function loadClimate(){
+// =====================================
+// 気候データの読み込み
+// =====================================
 
- if(climateImage)return;
+async function loadClimateData(){
+
+ if(climateLoaded)return;
 
  document.getElementById("status").textContent=
-  "気候区分データを読み込んでいます。少し待ってください...";
+  "気候データを読み込んでいます。少し待ってください...";
+
+ if(!window.GeoTIFF){
+  throw new Error("GeoTIFFライブラリを読み込めません");
+ }
+
+ await loadClimateLegend();
+
+ const tiff=await GeoTIFF.fromUrl(CLIMATE_TIFF);
+
+ const image=await tiff.getImage();
+
+ const bbox=image.getBoundingBox();
+
+ // 表示用に縮小して読み込む
+ const rasterWidth=1800;
+ const rasterHeight=900;
+
+ const rasterData=await image.readRasters({
+  width:rasterWidth,
+  height:rasterHeight,
+  resampleMethod:"nearest"
+ });
+
+ const raster=rasterData[0];
+
+ // 表示用キャンバス
+ const canvas=document.createElement("canvas");
+
+ canvas.width=width;
+ canvas.height=height;
+
+ const ctx=canvas.getContext("2d");
+
+ const output=ctx.createImageData(width,height);
+
+ const earthRadius=6378137;
+
+ for(let y=0;y<height;y++){
+
+  for(let x=0;x<width;x++){
+
+   const lonlat=projection.invert([x,y]);
+
+   if(!lonlat)continue;
+
+   const lon=lonlat[0];
+   const lat=lonlat[1];
+
+   // 緯度経度をWeb Mercatorに変換
+   const mx=earthRadius*lon*Math.PI/180;
+
+   const safeLat=Math.max(-85.0511,Math.min(85.0511,lat));
+
+   const my=earthRadius*Math.log(
+    Math.tan(Math.PI/4+safeLat*Math.PI/360)
+   );
+
+   const col=Math.floor(
+    (mx-bbox[0])/(bbox[2]-bbox[0])*rasterWidth
+   );
+
+   const row=Math.floor(
+    (bbox[3]-my)/(bbox[3]-bbox[1])*rasterHeight
+   );
+
+   if(
+    col<0 || col>=rasterWidth ||
+    row<0 || row>=rasterHeight
+   )continue;
+
+   const value=raster[row*rasterWidth+col];
+
+   const info=climateLegend[value];
+
+   if(!info)continue;
+
+   const index=(y*width+x)*4;
+
+   output.data[index]=info.rgb[0];
+   output.data[index+1]=info.rgb[1];
+   output.data[index+2]=info.rgb[2];
+   output.data[index+3]=255;
+
+  }
+
+ }
+
+ ctx.putImageData(output,0,0);
+
+ climateGroup.selectAll("*").remove();
+
+ climateGroup.append("image")
+  .attr("x",0)
+  .attr("y",0)
+  .attr("width",width)
+  .attr("height",height)
+  .attr("href",canvas.toDataURL("image/png"));
+
+ climateLoaded=true;
+
+}
+
+
+// =====================================
+// 気候区分表示
+// =====================================
+
+async function showClimate(){
+
+ document.getElementById("status").textContent=
+  "気候区分を準備しています...";
 
  try{
 
-  if(!window.GeoTIFF){
-   throw new Error("GeoTIFFライブラリを読み込めません");
-  }
+  await loadClimateData();
 
-  await loadLegend();
+  climateMode=true;
 
-  const tiff=await GeoTIFF.fromUrl(
-   "https://koppenmap.com/data/cogs/1991-2020.tif"
-  );
+  countryGroup.selectAll("path")
+   .style("fill","none")
+   .style("stroke","#ffffff")
+   .style("stroke-width",0.6);
 
-  const image=await tiff.getImage();
+  document.getElementById("legend").style.display="block";
 
-  const bbox=image.getBoundingBox();
-
-  const rasters=await image.readRasters({
-   width:900,
-   height:450,
-   resampleMethod:"nearest"
-  });
-
-  const raster=rasters[0];
-
-  const rasterWidth=900;
-  const rasterHeight=450;
-
-  const canvas=document.createElement("canvas");
-
-  canvas.width=width;
-  canvas.height=height;
-
-  const ctx=canvas.getContext("2d");
-
-  const output=ctx.createImageData(width,height);
-
-  const R=6378137;
-
-  for(let y=0;y<height;y++){
-
-   for(let x=0;x<width;x++){
-
-    const point=projection.invert([x,y]);
-
-    if(!point)continue;
-
-    const lon=point[0];
-    const lat=point[1];
-
-    if(lat<=-85 || lat>=85)continue;
-
-    const mx=R*lon*Math.PI/180;
-
-    const my=R*Math.log(
-     Math.tan(Math.PI/4+lat*Math.PI/360)
-    );
-
-    const col=Math.floor(
-     (mx-bbox[0])/(bbox[2]-bbox[0])*rasterWidth
-    );
-
-    const row=Math.floor(
-     (bbox[3]-my)/(bbox[3]-bbox[1])*rasterHeight
-    );
-
-    if(
-     col<0 || col>=rasterWidth ||
-     row<0 || row>=rasterHeight
-    )continue;
-
-    const value=raster[row*rasterWidth+col];
-
-    const info=climateLegend[value];
-
-    if(!info)continue;
-
-    const index=(y*width+x)*4;
-
-    output.data[index]=info.rgb[0];
-    output.data[index+1]=info.rgb[1];
-    output.data[index+2]=info.rgb[2];
-    output.data[index+3]=255;
-
-   }
-  }
-
-  ctx.putImageData(output,0,0);
-
-  climateImage=canvas.toDataURL("image/png");
-
-  svg.insert("image",":first-child")
-   .attr("class","climate-layer")
-   .attr("x",0)
-   .attr("y",0)
-   .attr("width",width)
-   .attr("height",height)
-   .attr("preserveAspectRatio","none")
-   .attr("href",climateImage);
+  document.getElementById("normalBtn").classList.remove("active");
+  document.getElementById("climateBtn").classList.add("active");
 
   document.getElementById("status").textContent=
-   "気候区分を表示しました！国をタップしてみよう。";
+   "気候区分を表示中です。地図を拡大してみよう。";
 
  }catch(error){
 
   console.error(error);
 
   document.getElementById("status").textContent=
-   "気候データの読み込みに失敗しました。時間をおいて再度お試しください。";
-
-  throw error;
+   "読み込みエラー："+error.message;
 
  }
 
 }
 
 
-// 一般地図に切り替え
+// =====================================
+// 一般地図表示
+// =====================================
+
 function showNormal(){
 
  climateMode=false;
 
- svg.select(".climate-layer").remove();
+ climateGroup.selectAll("*").remove();
 
- svg.selectAll(".country")
-  .style("fill","#a9c7df");
+ countryGroup.selectAll("path")
+  .style("fill","#a9c7df")
+  .style("stroke","#ffffff")
+  .style("stroke-width",0.6);
 
  document.getElementById("legend").style.display="none";
 
@@ -626,41 +607,15 @@ function showNormal(){
  document.getElementById("climateBtn").classList.remove("active");
 
  document.getElementById("status").textContent=
-  "一般地図を表示中です。国をタップしてみよう。";
+  "一般地図を表示中です。";
 
 }
 
 
-// 気候区分に切り替え
-async function showClimate(){
-
- climateMode=true;
-
- document.getElementById("normalBtn").classList.remove("active");
- document.getElementById("climateBtn").classList.add("active");
-
- try{
-
-  await loadClimate();
-
-  svg.selectAll(".country")
-   .style("fill","transparent");
-
-  document.getElementById("legend").style.display="block";
-
- }catch(error){
-
-  climateMode=false;
-
-  document.getElementById("normalBtn").classList.add("active");
-  document.getElementById("climateBtn").classList.remove("active");
-
- }
-
-}
-
-
+// =====================================
 // 世界地図の読み込み
+// =====================================
+
 async function init(){
 
  try{
@@ -669,29 +624,45 @@ async function init(){
    "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json"
   );
 
-  if(!response.ok)throw new Error("地図データを取得できません");
+  if(!response.ok){
+   throw new Error("世界地図を取得できません");
+  }
 
   const world=await response.json();
 
   countries=topojson.feature(
-   world,world.objects.countries
+   world,
+   world.objects.countries
   ).features;
 
-  svg.append("path")
-   .datum({type:"Sphere"})
-   .attr("d",path)
-   .attr("fill","#e9f3fa");
-
-  svg.selectAll(".country")
+  // 国境線
+  countryGroup.selectAll("path")
    .data(countries)
    .join("path")
    .attr("class","country")
    .attr("d",path)
+   .attr("fill","#a9c7df")
+   .attr("stroke","#ffffff")
+   .attr("stroke-width",0.6)
    .on("click",(event,d)=>{
 
     showCountry(d.properties.name);
 
    });
+
+  // 選択中の国の枠線
+  countryGroup.selectAll("path")
+   .append("title")
+   .text(d=>d.properties.name);
+
+  // 拡大・縮小・移動
+  const zoom=d3.zoom()
+   .scaleExtent([1,12])
+   .on("zoom",event=>{
+    mapGroup.attr("transform",event.transform);
+   });
+
+  svg.call(zoom);
 
   document.getElementById("status").textContent=
    "地図を読み込みました！国をタップしてみよう。";
@@ -701,15 +672,18 @@ async function init(){
   console.error(error);
 
   document.getElementById("status").textContent=
-   "地図の読み込みに失敗しました。通信環境を確認してください。";
+   "地図の読み込みに失敗しました："+error.message;
 
  }
 
 }
 
 
+// =====================================
 // 検索
-document.getElementById("searchBtn").addEventListener("click",()=>{
+// =====================================
+
+function searchCountry(){
 
  const value=document.getElementById("search").value.trim();
 
@@ -724,30 +698,31 @@ document.getElementById("searchBtn").addEventListener("click",()=>{
  }else{
 
   document.getElementById("status").textContent=
-   "国が見つかりません。英語の国名で検索してください。";
+   "国が見つかりません。英語の国名で入力してください。";
 
  }
 
-});
+}
 
-document.getElementById("search").addEventListener("keydown",e=>{
+document.getElementById("searchBtn")
+ .addEventListener("click",searchCountry);
 
- if(e.key==="Enter"){
-  document.getElementById("searchBtn").click();
- }
+document.getElementById("search")
+ .addEventListener("keydown",e=>{
+  if(e.key==="Enter")searchCountry();
+ });
 
-});
+document.getElementById("normalBtn")
+ .addEventListener("click",showNormal);
 
-document.getElementById("normalBtn").addEventListener(
- "click",showNormal
-);
+document.getElementById("climateBtn")
+ .addEventListener("click",showClimate);
 
-document.getElementById("climateBtn").addEventListener(
- "click",showClimate
-);
 
+// 起動
 init();
 
 </script>
+
 </body>
 </html>
