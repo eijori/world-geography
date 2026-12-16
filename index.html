@@ -531,12 +531,131 @@ async function makeClimateImage(image,bounds){
 
  setStatus("気候データを軽量化しています……");
 
+ /* =========================
+   気候画像を作成
+========================= */
+
+async function makeClimateImage(image,bounds){
+
+ const originalWidth=image.getWidth();
+ const originalHeight=image.getHeight();
+
+ // スマホ向けに縮小
+ const rasterWidth=1200;
+ const rasterHeight=Math.round(
+  rasterWidth*originalHeight/originalWidth
+ );
+
+ setStatus("気候データを軽量化しています……");
+
+ // 縦横のサイズを両方指定して読み込む
  const raster=await image.readRasters({
   width:rasterWidth,
   height:rasterHeight,
   resampleMethod:"nearest",
   samples:[0]
  });
+
+ const data=Array.isArray(raster)?raster[0]:raster;
+
+ const canvas=document.createElement("canvas");
+ canvas.width=width;
+ canvas.height=height;
+
+ const ctx=canvas.getContext("2d");
+ const imageData=ctx.createImageData(width,height);
+ const pixels=imageData.data;
+
+ const [minX,minY,maxX,maxY]=bounds;
+
+ let noData=null;
+
+ try{
+  noData=image.getGDALNoData();
+ }catch(e){}
+
+ // 一度に処理せず、少しずつ描画する
+ const rowsPerFrame=30;
+
+ for(let startY=0;startY<height;startY+=rowsPerFrame){
+
+  const endY=Math.min(startY+rowsPerFrame,height);
+
+  for(let y=startY;y<endY;y++){
+
+   for(let x=0;x<width;x++){
+
+    const lonlat=projection.invert([x,y]);
+
+    if(!lonlat)continue;
+
+    const [mx,my]=toMercator(
+     lonlat[0],
+     lonlat[1]
+    );
+
+    if(
+     mx<minX||mx>maxX||
+     my<minY||my>maxY
+    ){
+     continue;
+    }
+
+    const col=Math.floor(
+     (mx-minX)/(maxX-minX)*rasterWidth
+    );
+
+    const row=Math.floor(
+     (maxY-my)/(maxY-minY)*rasterHeight
+    );
+
+    if(
+     col<0||row<0||
+     col>=rasterWidth||
+     row>=rasterHeight
+    ){
+     continue;
+    }
+
+    const value=data[row*rasterWidth+col];
+
+    if(noData!==null&&value===noData)continue;
+
+    const color=getClimateColor(value);
+
+    if(!color)continue;
+
+    const index=(y*width+x)*4;
+    const hex=color.replace("#","");
+
+    pixels[index]=parseInt(hex.slice(0,2),16);
+    pixels[index+1]=parseInt(hex.slice(2,4),16);
+    pixels[index+2]=parseInt(hex.slice(4,6),16);
+    pixels[index+3]=230;
+   }
+  }
+
+  // 描画処理の合間に画面を更新
+  ctx.putImageData(
+   imageData,
+   0,
+   0,
+   0,
+   startY,
+   width,
+   endY-startY
+  );
+
+  setStatus(
+   "気候区分図を描画しています…… "+
+   Math.round(endY/height*100)+"%"
+  );
+
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+ }
+
+ return canvas.toDataURL("image/png");
+}
 
  const data=Array.isArray(raster)?raster[0]:raster;
 
