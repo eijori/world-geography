@@ -886,10 +886,11 @@ function drawWorld(){
    return classes;
   })
   .attr("d",path)
-  .on("click",(event,d)=>openCountry(d));
-
- addLabels(currentCountry);
-}
+ .on("click",(event,d)=>{
+  if(currentMode==="normal"){
+    openCountry(d);
+  }
+});
 
 
 /* =========================
