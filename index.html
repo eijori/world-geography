@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -34,7 +35,6 @@ h1 {
   font-size: 14px;
 }
 
-/* 地図モード選択 */
 #map-modes {
   padding: 12px;
   background: white;
@@ -160,7 +160,6 @@ button {
   地図上の国をタップして、世界の地理を学ぼう！
 </div>
 
-<!-- 地図モード -->
 <div id="map-modes">
   <h3>🗺️ 地図の種類を選ぶ</h3>
 
@@ -169,23 +168,31 @@ button {
   </button>
 
   <button class="mode-button" disabled>
-    🌡️ 気候区分図（準備中）
+    🌡️ ケッペンの気候区分図（準備中）
   </button>
 
   <button class="mode-button" disabled>
-    ⛰️ 地形の起伏図（準備中）
+    ⛰️ 地形・起伏図（準備中）
   </button>
 
   <button class="mode-button" disabled>
-    🌧️ 降水量図（準備中）
+    🌧️ 降水量分布図（準備中）
   </button>
 
   <button class="mode-button" disabled>
-    🌡️ 気温図（準備中）
+    🌡️ 気温分布図（準備中）
   </button>
 
   <button class="mode-button" disabled>
-    🌾 農業・産業図（準備中）
+    🌾 農産物の分布図（準備中）
+  </button>
+
+  <button class="mode-button" disabled>
+    ⛏️ 鉱山資源の分布図（準備中）
+  </button>
+
+  <button class="mode-button" disabled>
+    🏭 工業の分布図（準備中）
   </button>
 
   <p id="mode-message">
@@ -225,7 +232,6 @@ const mapGroup = svg.append("g");
 let worldData = [];
 let currentCountry = null;
 
-// 国名データ
 const countryNames = {
   392: "日本",
   76: "ブラジル",
@@ -291,7 +297,6 @@ const countryNames = {
   208: "デンマーク"
 };
 
-// 国の基本情報
 const countryInfo = {
   392: "首都：東京<br>特徴：東アジアに位置する島国。工業が発達し、機械や自動車などの生産が盛ん。",
   76: "首都：ブラジリア<br>特徴：南アメリカ最大の国。大豆やコーヒーの生産、鉄鉱石の輸出が盛ん。",
@@ -304,7 +309,6 @@ const countryInfo = {
   643: "首都：モスクワ<br>特徴：世界最大の面積を持つ国。ヨーロッパからアジアにまたがり、石油・天然ガスなどの資源が豊富。"
 };
 
-// 国ごとの表示範囲
 const focusAreas = {
   643: {
     west: 40,
@@ -335,7 +339,6 @@ const focusAreas = {
   }
 };
 
-// 地図の読み込み
 d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
 .then(data => {
 
@@ -354,7 +357,6 @@ d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
   console.error(error);
 });
 
-// 世界地図を描く
 function drawWorld() {
 
   mapGroup.selectAll("*").remove();
@@ -372,7 +374,6 @@ function drawWorld() {
   addLabels(null);
 }
 
-// 国名を表示
 function addLabels(selectedCountry) {
 
   mapGroup.selectAll("text").remove();
@@ -405,7 +406,6 @@ function addLabels(selectedCountry) {
     .text(d => countryNames[Number(d.id)]);
 }
 
-// 国ごとの表示範囲を取得
 function getFocusBounds(country) {
 
   const id = Number(country.id);
@@ -431,7 +431,6 @@ function getFocusBounds(country) {
   ];
 }
 
-// 国を選択したとき
 function openCountry(country) {
 
   currentCountry = country;
@@ -485,7 +484,6 @@ function openCountry(country) {
     .call(zoom.transform, transform);
 }
 
-// 拡大・縮小機能
 const zoom = d3.zoom()
   .scaleExtent([1, 18])
   .on("zoom", event => {
@@ -494,7 +492,6 @@ const zoom = d3.zoom()
 
 svg.call(zoom);
 
-// 世界地図に戻る
 function showWorld() {
 
   currentCountry = null;
@@ -514,21 +511,18 @@ function showWorld() {
     );
 }
 
-// 拡大
 function zoomIn() {
   svg.transition()
     .duration(300)
     .call(zoom.scaleBy, 1.4);
 }
 
-// 縮小
 function zoomOut() {
   svg.transition()
     .duration(300)
     .call(zoom.scaleBy, 0.7);
 }
 
-// 位置をリセット
 function resetZoom() {
 
   if (currentCountry) {
@@ -542,3 +536,4 @@ function resetZoom() {
 
 </body>
 </html>
+```
