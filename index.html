@@ -1645,7 +1645,8 @@ async function changeMode(mode){
   "terrain-legend",
   "currents-legend",
   "soil-legend",
-  "religion-legend"
+  "religion-legend",
+  "agriculture-legend"
  ];
 
  legends.forEach(id=>{
@@ -1732,6 +1733,12 @@ async function changeMode(mode){
   message.textContent="国ごとの主な宗教を色分けしています。";
  }
 
+   /* 農産物 */
+
+ else if(mode==="agriculture"){
+  document.getElementById("agriculture-legend").style.display="block";
+  message.textContent="一般地図の上に、米と小麦の主な生産地域を表示しています。マークをタップしてください。";
+ }
 
  /* 一般地図 */
 
