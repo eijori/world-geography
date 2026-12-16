@@ -34,20 +34,22 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 #info h2{margin-top:0;color:#245b43}
 .hidden{display:none}
 
-#climate-legend,#terrain-legend,#precipitation-legend{
+.legend-box{
  display:none;background:white;margin:12px;padding:14px;border-radius:10px
 }
-#climate-legend h3,#terrain-legend h3,#precipitation-legend h3{
- margin:0 0 10px;font-size:16px
-}
-.legend-group{margin-bottom:12px}
-.legend-group-title{font-weight:bold;font-size:14px;margin:8px 0}
-.legend-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.legend-box h3{margin:0 0 10px;font-size:16px}
+.legend-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .legend-item{display:flex;align-items:center;font-size:12px}
 .legend-color{width:17px;height:17px;margin-right:6px;border:1px solid #7775;flex-shrink:0}
-#climate-status{padding:10px;margin:10px;background:white;border-radius:8px;font-size:13px;text-align:center;display:none}
 .source-note{font-size:11px;color:#777;line-height:1.7;margin-top:12px}
-.precipitation-ranges{font-size:13px;line-height:1.9}
+#climate-status{padding:10px;margin:10px;background:white;border-radius:8px;font-size:13px;text-align:center;display:none}
+.current-label{
+ font-size:12px;font-weight:bold;fill:#263b32;
+ paint-order:stroke;stroke:white;stroke-width:3px;
+ stroke-linejoin:round;pointer-events:none;
+}
+.current-line{fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.region-shape{stroke:#ffffff80;stroke-width:.5;opacity:.78}
 </style>
 </head>
 
@@ -65,9 +67,10 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 <button class="mode-button active" data-mode="normal">🌍 一般地図</button>
 <button class="mode-button" data-mode="climate">🌡️ ケッペンの気候区分図</button>
 <button class="mode-button" data-mode="terrain">⛰️ 地形・起伏図</button>
-<button class="mode-button" data-mode="precipitation">🌧️ 降水量分布図</button>
+<button class="mode-button" data-mode="currents">🌊 海流の分布図</button>
+<button class="mode-button" data-mode="soil">🌱 土壌の分布図</button>
+<button class="mode-button" data-mode="religion">🕌 宗教の分布図</button>
 
-<button class="mode-button" disabled>🌡️ 気温分布図（準備中）</button>
 <button class="mode-button" disabled>🌾 農産物の分布図（準備中）</button>
 <button class="mode-button" disabled>⛏️ 鉱山資源の分布図（準備中）</button>
 <button class="mode-button" disabled>🏭 工業の分布図（準備中）</button>
@@ -94,69 +97,61 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 <svg id="map" viewBox="0 0 1000 500"></svg>
 </div>
 
-<div id="climate-legend">
+<div id="climate-legend" class="legend-box">
 <h3>🌡️ ケッペンの気候区分</h3>
 <div id="legend-content"></div>
-
 <div class="source-note">
 気候画像：Beck et al. (2023)<br>
 対象期間：1991〜2020年<br>
-画像出典：Wikimedia Commons<br>
+出典：Wikimedia Commons<br>
 ライセンス：CC BY 4.0<br>
-※地図画像も指定した14色に変換して表示しています。
+※地図画像を指定した14色に変換して表示しています。
 </div>
 </div>
 
-<div id="terrain-legend">
+<div id="terrain-legend" class="legend-box">
 <h3>⛰️ 世界の地形・起伏</h3>
-
 <p style="font-size:13px;line-height:1.7">
-世界の山脈・高原・平野・海底地形などを確認できます。<br>
-陸地の色の濃淡や陰影から、地形の特徴を読み取ってみましょう。
+世界の山脈・高原・平野・海底地形などを確認できます。
 </p>
-
 <div class="source-note">
 地図名：Equirectangular-projection-topographic-world.jpg<br>
-作者：Gundan<br>
-出典：Wikimedia Commons<br>
-ライセンス：Creative Commons Attribution-ShareAlike 4.0<br>
-<a href="https://commons.wikimedia.org/wiki/File:Equirectangular-projection-topographic-world.jpg" target="_blank" rel="noopener">
-画像の出典・詳細はこちら
-</a>
+出典：Wikimedia Commons
 </div>
 </div>
 
-<div id="precipitation-legend">
-<h3>🌧️ 世界の年間降水量</h3>
-
-<p style="font-size:13px;line-height:1.7">
-1年間に降る雨や雪などの量を表しています。<br>
-乾燥地域と多雨地域の分布を比べてみましょう。
+<div id="currents-legend" class="legend-box">
+<h3>🌊 世界の海流</h3>
+<div class="legend-items">
+<div class="legend-item">
+<span class="legend-color" style="background:#e34235"></span>暖流
+</div>
+<div class="legend-item">
+<span class="legend-color" style="background:#2678cf"></span>寒流
+</div>
+</div>
+<p style="font-size:12px;line-height:1.7">
+赤色の矢印は暖流、青色の矢印は寒流を表します。
+矢印は海流のおおよその流れる方向を示しています。
 </p>
-
-<div class="precipitation-ranges">
-<b>年間降水量の区分（陸地）</b><br>
-・0〜300 mm<br>
-・300〜500 mm<br>
-・500〜700 mm<br>
-・700〜1,000 mm<br>
-・1,000〜2,100 mm<br>
-・2,100〜4,200 mm<br>
-・4,200〜6,301 mm<br>
-・6,301〜8,401 mm<br>
-・8,401〜10,501 mm
 </div>
 
-<div class="source-note">
-地図名：World precip annual.png<br>
-作者：Jackaranga<br>
-出典：Wikimedia Commons<br>
-ライセンス：Creative Commons Attribution-ShareAlike 4.0<br>
-<a href="https://commons.wikimedia.org/wiki/File:World_precip_annual.png" target="_blank" rel="noopener">
-画像の出典・詳細はこちら
-</a><br>
-※陸地の年間降水量を示した地図です。
+<div id="soil-legend" class="legend-box">
+<h3>🌱 世界の土壌分布</h3>
+<div id="soil-items" class="legend-items"></div>
+<p class="source-note">
+※代表的な土壌の分布を学習用に概略表示しています。
+実際の土壌境界は複雑で、地域内にも異なる土壌が存在します。
+</p>
 </div>
+
+<div id="religion-legend" class="legend-box">
+<h3>🕌 世界の宗教分布</h3>
+<div id="religion-items" class="legend-items"></div>
+<p class="source-note">
+※地域ごとの主な宗教の分布を概略表示しています。
+同じ地域に複数の宗教が存在する場合があります。
+</p>
 </div>
 
 <div id="info" class="hidden">
@@ -165,14 +160,13 @@ button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59
 </div>
 
 <script>
-
 const width=1000;
 const height=500;
 const svg=d3.select("#map");
 
 const projection=d3.geoEquirectangular()
-.scale(width/(2*Math.PI))
-.translate([width/2,height/2]);
+ .scale(width/(2*Math.PI))
+ .translate([width/2,height/2]);
 
 const path=d3.geoPath().projection(projection);
 const mapGroup=svg.append("g");
@@ -199,22 +193,6 @@ const TERRAIN_IMAGE_URL=
 
 let terrainImageLoaded=false;
 let terrainImagePromise=null;
-
-
-/* 降水量分布図 */
-
-const PRECIPITATION_IMAGE_URL=
-"https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/World_precip_annual.png/1280px-World_precip_annual.png";
-
-let precipitationImageLoaded=false;
-let precipitationImagePromise=null;
-let precipitationImageDataURL=null;
-
-
-/* 降水量画像の地理的範囲 */
-
-const PRECIPITATION_NORTH=75;
-const PRECIPITATION_SOUTH=-75;
 
 
 /* 国名 */
@@ -289,10 +267,7 @@ EF:["EF：氷雪気候","#2468C9"]
 };
 
 
-/* 気候区分の凡例 */
-
 function createLegend(){
-
  const groups=[
   {title:"A：熱帯",ids:["Af","Am","Aw"]},
   {title:"B：乾燥帯",ids:["BW","BS"]},
@@ -305,12 +280,13 @@ function createLegend(){
  container.innerHTML="";
 
  groups.forEach(group=>{
-
   const section=document.createElement("div");
-  section.className="legend-group";
+  section.style.marginBottom="12px";
 
   const title=document.createElement("div");
-  title.className="legend-group-title";
+  title.style.fontWeight="bold";
+  title.style.fontSize="14px";
+  title.style.margin="8px 0";
   title.textContent=group.title;
   section.appendChild(title);
 
@@ -318,9 +294,7 @@ function createLegend(){
   items.className="legend-items";
 
   group.ids.forEach(id=>{
-
    const zone=climateGroups[id];
-
    const item=document.createElement("div");
    item.className="legend-item";
 
@@ -344,38 +318,18 @@ function createLegend(){
 /* 元画像の色と変換先 */
 
 const originalClimateColors=[
- ["#0000ff","Af"],
- ["#0078ff","Am"],
- ["#46aafa","Aw"],
- ["#ff0000","BW"],
- ["#ff9696","BW"],
- ["#f5a500","BS"],
- ["#ffdc64","BS"],
- ["#ffff00","Cs"],
- ["#c8c800","Cs"],
- ["#969600","Cs"],
- ["#96ff96","Cw"],
- ["#64c864","Cw"],
- ["#329632","Cw"],
- ["#c8ff50","Cfa"],
- ["#64ff50","Cfb"],
- ["#32c800","Cfc"],
- ["#ff00ff","Df"],
- ["#c800c8","Df"],
- ["#963296","Df"],
- ["#966496","Df"],
- ["#aaafff","Dw"],
- ["#5a78dc","Dw"],
- ["#4b50b4","Dw"],
- ["#320087","Dw"],
- ["#00ffff","Df"],
- ["#37c8ff","Df"],
- ["#007d7d","Df"],
- ["#00465f","Df"],
- ["#b2b2b2","ET"],
- ["#666666","EF"]
+ ["#0000ff","Af"],["#0078ff","Am"],["#46aafa","Aw"],
+ ["#ff0000","BW"],["#ff9696","BW"],
+ ["#f5a500","BS"],["#ffdc64","BS"],
+ ["#ffff00","Cs"],["#c8c800","Cs"],["#969600","Cs"],
+ ["#96ff96","Cw"],["#64c864","Cw"],["#329632","Cw"],
+ ["#c8ff50","Cfa"],["#64ff50","Cfb"],["#32c800","Cfc"],
+ ["#ff00ff","Df"],["#c800c8","Df"],["#963296","Df"],
+ ["#966496","Df"],["#aaafff","Dw"],["#5a78dc","Dw"],
+ ["#4b50b4","Dw"],["#320087","Dw"],
+ ["#00ffff","Df"],["#37c8ff","Df"],["#007d7d","Df"],
+ ["#00465f","Df"],["#b2b2b2","ET"],["#666666","EF"]
 ];
-
 
 function hexToRgb(hex){
  return [
@@ -386,24 +340,15 @@ function hexToRgb(hex){
 }
 
 
-/* 気候画像の色を指定色へ変換 */
-
 function recolorClimateImage(image){
-
  const canvas=document.createElement("canvas");
  canvas.width=image.naturalWidth;
  canvas.height=image.naturalHeight;
 
- const ctx=canvas.getContext("2d",{
-  willReadFrequently:true
- });
-
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});
  ctx.drawImage(image,0,0);
 
- const imageData=ctx.getImageData(
-  0,0,canvas.width,canvas.height
- );
-
+ const imageData=ctx.getImageData(0,0,canvas.width,canvas.height);
  const pixels=imageData.data;
 
  const palette=originalClimateColors.map(item=>({
@@ -411,25 +356,17 @@ function recolorClimateImage(image){
   target:hexToRgb(climateGroups[item[1]][1])
  }));
 
- let changedPixels=0;
-
  for(let i=0;i<pixels.length;i+=4){
-
   if(pixels[i+3]===0)continue;
 
-  const r=pixels[i];
-  const g=pixels[i+1];
-  const b=pixels[i+2];
-
+  const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
   let nearest=null;
   let nearestDistance=Infinity;
 
   for(const color of palette){
-
    const dr=r-color.original[0];
    const dg=g-color.original[1];
    const db=b-color.original[2];
-
    const distance=dr*dr+dg*dg+db*db;
 
    if(distance<nearestDistance){
@@ -438,65 +375,43 @@ function recolorClimateImage(image){
    }
   }
 
-  if(nearest && nearestDistance<85*85){
-
+  if(nearest&&nearestDistance<85*85){
    pixels[i]=nearest.target[0];
    pixels[i+1]=nearest.target[1];
    pixels[i+2]=nearest.target[2];
-
-   changedPixels++;
   }
  }
 
  ctx.putImageData(imageData,0,0);
-
- console.log("色を変更した画素数:",changedPixels);
-
  return canvas.toDataURL("image/png");
 }
 
 
-/* 気候区分画像を読み込む */
-
 function loadClimateImage(){
-
  if(climateImageLoaded)return Promise.resolve(true);
  if(climateImagePromise)return climateImagePromise;
 
  climateImagePromise=new Promise(resolve=>{
-
   setStatus("気候区分の画像を読み込んでいます……");
 
   const image=new Image();
   image.crossOrigin="anonymous";
 
   image.onload=()=>{
-
    try{
-
-    setStatus("気候区分の色を変更しています……");
-
     climateImageDataURL=recolorClimateImage(image);
     climateImageLoaded=true;
-
-    setStatus("指定した14色への変更が完了しました！");
-
+    setStatus("気候区分図の準備ができました！");
     resolve(true);
-
    }catch(error){
-
     console.error(error);
-
     setStatus("画像の色変更に失敗しました。");
-
     resolve(false);
    }
   };
 
   image.onerror=()=>{
-
    setStatus("気候区分の画像を読み込めませんでした。");
-
    resolve(false);
   };
 
@@ -507,32 +422,25 @@ function loadClimateImage(){
 }
 
 
-/* 地形画像を読み込む */
+/* 地形画像 */
 
 function loadTerrainImage(){
-
  if(terrainImageLoaded)return Promise.resolve(true);
  if(terrainImagePromise)return terrainImagePromise;
 
  terrainImagePromise=new Promise(resolve=>{
-
-  setStatus("世界の地形・起伏図を読み込んでいます……");
+  setStatus("地形図を読み込んでいます……");
 
   const image=new Image();
 
   image.onload=()=>{
-
    terrainImageLoaded=true;
-
-   setStatus("地形・起伏図の読み込みが完了しました！");
-
+   setStatus("地形図の読み込みが完了しました！");
    resolve(true);
   };
 
   image.onerror=()=>{
-
    setStatus("地形図を読み込めませんでした。");
-
    resolve(false);
   };
 
@@ -543,255 +451,355 @@ function loadTerrainImage(){
 }
 
 
-/* 降水量画像の白い海を透明にする */
+/* 海流データ */
 
-function processPrecipitationImage(image){
+const currents=[
+ {name:"黒潮",type:"warm",points:[[125,25],[130,28],[135,32],[140,35],[145,38],[150,40]]},
+ {name:"親潮",type:"cold",points:[[160,48],[155,45],[150,43],[145,42],[142,40]]},
+ {name:"メキシコ湾流",type:"warm",points:[[-80,25],[-75,32],[-70,38],[-60,43],[-50,48],[-40,50]]},
+ {name:"カナリア海流",type:"cold",points:[[-15,45],[-15,35],[-17,25],[-18,15]]},
+ {name:"ペルー海流",type:"cold",points:[[-78,-5],[-80,-15],[-82,-25],[-82,-38]]},
+ {name:"ブラジル海流",type:"warm",points:[[-45,-5],[-42,-15],[-40,-25],[-42,-35]]},
+ {name:"ベンゲラ海流",type:"cold",points:[[12,-5],[10,-15],[8,-25],[10,-35]]},
+ {name:"アガラス海流",type:"warm",points:[[35,-25],[33,-32],[28,-37]]},
+ {name:"西オーストラリア海流",type:"cold",points:[[110,-20],[108,-27],[112,-35]]},
+ {name:"東オーストラリア海流",type:"warm",points:[[155,-15],[155,-25],[153,-35]]},
+ {name:"北大西洋海流",type:"warm",points:[[-35,48],[-25,52],[-15,55],[-5,58],[5,60]]},
+ {name:"ラブラドル海流",type:"cold",points:[[-55,60],[-55,55],[-52,50],[-48,45]]},
+ {name:"カリフォルニア海流",type:"cold",points:[[-130,45],[-128,35],[-125,25]]},
+ {name:"北赤道海流",type:"warm",points:[[-150,15],[-130,15],[-110,15],[-90,15]]},
+ {name:"南赤道海流",type:"warm",points:[[-150,-12],[-130,-12],[-110,-12],[-90,-12]]},
+ {name:"南極環流",type:"cold",points:[[-160,-55],[-100,-55],[-40,-55],[20,-55],[100,-55],[160,-55]]}
+];
 
- const canvas=document.createElement("canvas");
 
- canvas.width=image.naturalWidth;
- canvas.height=image.naturalHeight;
+/* 土壌分布の色 */
 
- const ctx=canvas.getContext("2d",{
-  willReadFrequently:true
+const soilTypes={
+ latosol:["ラトソル（熱帯の赤色土）","#c94b35"],
+ podzol:["ポドゾル","#d4d8e8"],
+ chernozem:["チェルノーゼム","#493d25"],
+ chestnut:["栗色土","#a87842"],
+ desert:["砂漠土","#f1d77b"],
+ brown:["褐色森林土","#8b9d59"],
+ tundra:["ツンドラ土","#91c6d4"],
+ alluvial:["沖積土など","#66a7a0"]
+};
+
+
+/* 土壌の概略分布 */
+
+const soilAreas=[
+ ["latosol",-75,-45,-15,5],
+ ["latosol",-70,-45,-10,5],
+ ["latosol",10,30,-10,5],
+ ["latosol",95,150,-10,15],
+ ["latosol",110,155,-10,10],
+
+ ["podzol",-170,-50,55,70],
+ ["podzol",20,180,55,70],
+ ["podzol",5,35,50,60],
+
+ ["chernozem",20,60,45,55],
+ ["chernozem",25,45,40,50],
+ ["chernozem",25,45,45,52],
+
+ ["chestnut",45,75,35,48],
+ ["chestnut",35,60,35,45],
+ ["chestnut",65,90,35,45],
+
+ ["desert",-120,-100,25,40],
+ ["desert",-20,45,15,32],
+ ["desert",40,65,20,35],
+ ["desert",65,110,35,45],
+ ["desert",115,135,-30,-20],
+ ["desert",15,30,-30,-20],
+
+ ["brown",-10,35,35,55],
+ ["brown",-125,-100,35,50],
+ ["brown",110,155,-40,-20],
+ ["brown",130,150,30,45],
+
+ ["tundra",-170,-50,65,80],
+ ["tundra",30,180,65,80],
+ ["tundra",-60,-45,60,70],
+
+ ["alluvial",75,90,20,30],
+ ["alluvial",95,125,-5,15],
+ ["alluvial",25,35,-5,10],
+ ["alluvial",-60,-45,-10,5]
+];
+
+
+/* 宗教分布の色 */
+
+const religionTypes={
+ christian:["キリスト教","#e7b84b"],
+ islam:["イスラム教","#4b9c83"],
+ hindu:["ヒンドゥー教","#df7946"],
+ buddhist:["仏教","#d9c7ed"],
+ shinto:["神道など","#d9a4b5"],
+ traditional:["伝統宗教など","#91a5b9"],
+ jewish:["ユダヤ教","#7c8fd1"]
+};
+
+
+/* 宗教の地域分布 */
+
+const religionAreas=[
+ ["christian",-130,-60,15,55],
+ ["christian",-80,-35,-55,12],
+ ["christian",-10,40,35,70],
+ ["christian",10,40,-35,5],
+ ["christian",110,155,-45,-10],
+
+ ["islam",-17,45,5,37],
+ ["islam",25,65,12,40],
+ ["islam",45,65,25,40],
+ ["islam",60,90,5,40],
+ ["islam",90,125,-10,20],
+
+ ["hindu",68,90,5,30],
+
+ ["buddhist",90,110,5,25],
+ ["buddhist",95,125,20,45],
+ ["buddhist",95,110,5,25],
+ ["buddhist",80,100,25,35],
+
+ ["shinto",128,146,30,46],
+
+ ["traditional",10,35,-15,5],
+ ["traditional",10,30,-25,-10],
+ ["traditional",110,150,-10,5],
+
+ ["jewish",34,36,29,34]
+];
+
+
+/* 凡例を作る */
+
+function buildSimpleLegend(containerId,data){
+ const container=document.getElementById(containerId);
+ container.innerHTML="";
+
+ Object.values(data).forEach(item=>{
+  const row=document.createElement("div");
+  row.className="legend-item";
+
+  const color=document.createElement("span");
+  color.className="legend-color";
+  color.style.background=item[1];
+
+  const label=document.createElement("span");
+  label.textContent=item[0];
+
+  row.append(color,label);
+  container.appendChild(row);
  });
-
- ctx.drawImage(image,0,0);
-
- const imageData=ctx.getImageData(
-  0,0,canvas.width,canvas.height
- );
-
- const pixels=imageData.data;
-
- for(let i=0;i<pixels.length;i+=4){
-
-  const r=pixels[i];
-  const g=pixels[i+1];
-  const b=pixels[i+2];
-
-  if(r>245&&g>245&&b>245){
-   pixels[i+3]=0;
-  }
- }
-
- ctx.putImageData(imageData,0,0);
-
- return canvas.toDataURL("image/png");
 }
 
+buildSimpleLegend("soil-items",soilTypes);
+buildSimpleLegend("religion-items",religionTypes);
 
-/* 降水量画像を読み込む */
 
-function loadPrecipitationImage(){
+/* 矩形の地理データ */
 
- if(precipitationImageLoaded)return Promise.resolve(true);
- if(precipitationImagePromise)return precipitationImagePromise;
-
- precipitationImagePromise=new Promise(resolve=>{
-
-  setStatus("年間降水量の画像を読み込んでいます……");
-
-  const image=new Image();
-  image.crossOrigin="anonymous";
-
-  image.onload=()=>{
-
-   try{
-
-    setStatus("海の背景を透明にしています……");
-
-    precipitationImageDataURL=
-     processPrecipitationImage(image);
-
-    precipitationImageLoaded=true;
-
-    setStatus("年間降水量の画像を読み込みました！");
-
-    resolve(true);
-
-   }catch(error){
-
-    console.error(error);
-
-    setStatus("降水量画像の加工に失敗しました。");
-
-    resolve(false);
-   }
-  };
-
-  image.onerror=()=>{
-
-   setStatus("降水量画像を読み込めませんでした。");
-
-   resolve(false);
-  };
-
-  image.src=PRECIPITATION_IMAGE_URL;
- });
-
- return precipitationImagePromise;
+function rectangleFeature(west,east,south,north){
+ return {
+  type:"Feature",
+  geometry:{
+   type:"Polygon",
+   coordinates:[[
+    [west,south],
+    [east,south],
+    [east,north],
+    [west,north],
+    [west,south]
+   ]]
+  }
+ };
 }
 
 
 /* 読み込み状況 */
 
 function setStatus(message){
-
  const status=document.getElementById("climate-status");
-
  status.textContent=message;
  status.style.display="block";
 }
 
 
-/* 世界地図データを読み込む */
+/* 世界地図データ */
 
 d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
 .then(data=>{
-
- worldData=topojson.feature(
-  data,
-  data.objects.countries
- ).features;
-
+ worldData=topojson.feature(data,data.objects.countries).features;
  createSearchList();
  drawWorld();
-
 })
 .catch(error=>{
-
  console.error(error);
-
  document.getElementById("description").textContent=
  "地図を読み込めませんでした。ページを再読み込みしてください。";
 });
 
 
-/* 国名検索リスト */
-
 function createSearchList(){
-
  const list=document.getElementById("country-list");
 
  Object.values(countryNames).forEach(name=>{
-
   const option=document.createElement("option");
   option.value=name;
-
   list.appendChild(option);
  });
 }
 
 
-/* 国名検索 */
-
 function searchCountry(){
-
  const name=document.getElementById("country-search").value.trim();
 
  const entry=Object.entries(countryNames)
   .find(([id,countryName])=>countryName===name);
 
  if(!entry){
-
   alert("国名が見つかりませんでした。");
   return;
  }
 
- const id=Number(entry[0]);
-
- const country=worldData.find(d=>Number(d.id)===id);
-
+ const country=worldData.find(d=>Number(d.id)===Number(entry[0]));
  if(country)openCountry(country);
 }
 
 
-/* 降水量画像の配置範囲を投影法から計算 */
+/* 海流を描画 */
 
-function getPrecipitationImageBounds(){
+function drawCurrents(){
+ const defs=mapGroup.append("defs");
 
- const northPoint=projection([0,PRECIPITATION_NORTH]);
- const southPoint=projection([0,PRECIPITATION_SOUTH]);
+ defs.append("marker")
+  .attr("id","warm-arrow")
+  .attr("viewBox","0 0 10 10")
+  .attr("refX",8).attr("refY",5)
+  .attr("markerWidth",6).attr("markerHeight",6)
+  .attr("orient","auto")
+  .append("path")
+  .attr("d","M 0 0 L 10 5 L 0 10 z")
+  .attr("fill","#e34235");
 
- return {
-  x:0,
-  y:northPoint[1],
-  width:width,
-  height:southPoint[1]-northPoint[1]
- };
+ defs.append("marker")
+  .attr("id","cold-arrow")
+  .attr("viewBox","0 0 10 10")
+  .attr("refX",8).attr("refY",5)
+  .attr("markerWidth",6).attr("markerHeight",6)
+  .attr("orient","auto")
+  .append("path")
+  .attr("d","M 0 0 L 10 5 L 0 10 z")
+  .attr("fill","#2678cf");
+
+ currents.forEach(current=>{
+  const feature={
+   type:"Feature",
+   geometry:{
+    type:"LineString",
+    coordinates:current.points
+   }
+  };
+
+  const color=current.type==="warm"?"#e34235":"#2678cf";
+
+  mapGroup.append("path")
+   .datum(feature)
+   .attr("d",path)
+   .attr("class","current-line")
+   .attr("stroke",color)
+   .attr("marker-end",current.type==="warm"?
+    "url(#warm-arrow)":"url(#cold-arrow)");
+
+  const middle=current.points[Math.floor(current.points.length/2)];
+  const p=projection(middle);
+
+  mapGroup.append("text")
+   .attr("class","current-label")
+   .attr("x",p[0])
+   .attr("y",p[1]-7)
+   .attr("text-anchor","middle")
+   .text(current.name);
+ });
+}
+
+
+/* 土壌分布を描画 */
+
+function drawSoil(){
+ soilAreas.forEach(area=>{
+  const [type,west,east,south,north]=area;
+
+  mapGroup.append("path")
+   .datum(rectangleFeature(west,east,south,north))
+   .attr("d",path)
+   .attr("class","region-shape")
+   .attr("fill",soilTypes[type][1]);
+ });
+}
+
+
+/* 宗教分布を描画 */
+
+function drawReligion(){
+ religionAreas.forEach(area=>{
+  const [type,west,east,south,north]=area;
+
+  mapGroup.append("path")
+   .datum(rectangleFeature(west,east,south,north))
+   .attr("d",path)
+   .attr("class","region-shape")
+   .attr("fill",religionTypes[type][1]);
+ });
 }
 
 
 /* 地図を描画 */
 
 function drawWorld(){
-
  mapGroup.selectAll("*").remove();
 
-
- /* 気候区分画像 */
-
  if(currentMode==="climate"&&climateImageLoaded){
-
   mapGroup.append("image")
-   .attr("class","climate-layer")
    .attr("href",climateImageDataURL)
-   .attr("x",0)
-   .attr("y",0)
-   .attr("width",width)
-   .attr("height",height)
+   .attr("x",0).attr("y",0)
+   .attr("width",width).attr("height",height)
    .attr("preserveAspectRatio","none");
  }
-
-
- /* 地形画像 */
 
  if(currentMode==="terrain"&&terrainImageLoaded){
-
   mapGroup.append("image")
-   .attr("class","terrain-layer")
    .attr("href",TERRAIN_IMAGE_URL)
-   .attr("x",0)
-   .attr("y",0)
-   .attr("width",width)
-   .attr("height",height)
+   .attr("x",0).attr("y",0)
+   .attr("width",width).attr("height",height)
    .attr("preserveAspectRatio","none");
  }
 
-
- /* 降水量画像 */
-
- if(currentMode==="precipitation"&&precipitationImageLoaded){
-
-  const bounds=getPrecipitationImageBounds();
-
-  mapGroup.append("image")
-   .attr("class","precipitation-layer")
-   .attr("href",precipitationImageDataURL)
-   .attr("x",bounds.x)
-   .attr("y",bounds.y - 25)
-   .attr("width",bounds.width)
-   .attr("height",bounds.height)
-   .attr("preserveAspectRatio","none");
+ if(currentMode==="soil"){
+  drawSoil();
  }
 
+ if(currentMode==="religion"){
+  drawReligion();
+ }
 
- /* 国境線 */
+ if(currentMode==="currents"){
+  drawCurrents();
+ }
 
- mapGroup.selectAll("path")
+ mapGroup.selectAll(".country")
   .data(worldData)
   .enter()
   .append("path")
   .attr("class",d=>{
-
    let classes="country";
 
-   if(
-    currentMode==="climate"||
-    currentMode==="terrain"||
-    currentMode==="precipitation"
-   ){
+   if(currentMode==="climate"||currentMode==="terrain"){
     classes+=" image-country";
    }
 
@@ -804,7 +812,6 @@ function drawWorld(){
   .attr("d",path)
   .on("click",(event,d)=>openCountry(d));
 
-
  addLabels(currentCountry);
 }
 
@@ -812,26 +819,22 @@ function drawWorld(){
 /* 国名表示 */
 
 function addLabels(selectedCountry){
-
- mapGroup.selectAll("text").remove();
+ mapGroup.selectAll(".country-label").remove();
 
  const selectedId=selectedCountry?Number(selectedCountry.id):null;
 
  const labelData=worldData.filter(d=>{
-
   const id=Number(d.id);
-
   if(!countryNames[id])return false;
 
   const bounds=path.bounds(d);
-
   const w=bounds[1][0]-bounds[0][0];
   const h=bounds[1][1]-bounds[0][1];
 
   return id===selectedId||(w>18&&h>10);
  });
 
- mapGroup.selectAll("text")
+ mapGroup.selectAll(".country-label")
   .data(labelData)
   .enter()
   .append("text")
@@ -845,11 +848,9 @@ function addLabels(selectedCountry){
 /* 国別拡大範囲 */
 
 function getFocusBounds(country){
-
  const area=focusAreas[Number(country.id)];
 
  if(area){
-
   const points=[
    [area.west,area.south],
    [area.west,area.north],
@@ -873,32 +874,23 @@ function getFocusBounds(country){
 /* 国を選択 */
 
 function openCountry(country){
-
  currentCountry=country;
 
  const id=Number(country.id);
-
  const name=countryNames[id]||"国名データ準備中";
 
  document.getElementById("country-name").textContent=name;
-
  document.getElementById("country-description").innerHTML=
   countryInfo[id]||
   "この国の詳しい地理情報は、今後追加していきます。";
 
  document.getElementById("info").classList.remove("hidden");
 
-
- mapGroup.selectAll("path")
+ mapGroup.selectAll(".country")
   .attr("class",d=>{
-
    let classes="country";
 
-   if(
-    currentMode==="climate"||
-    currentMode==="terrain"||
-    currentMode==="precipitation"
-   ){
+   if(currentMode==="climate"||currentMode==="terrain"){
     classes+=" image-country";
    }
 
@@ -909,13 +901,10 @@ function openCountry(country){
    return classes;
   });
 
-
  const bounds=getFocusBounds(country);
 
- const minX=bounds[0][0];
- const minY=bounds[0][1];
- const maxX=bounds[1][0];
- const maxY=bounds[1][1];
+ const minX=bounds[0][0],minY=bounds[0][1];
+ const maxX=bounds[1][0],maxY=bounds[1][1];
 
  const centerX=(minX+maxX)/2;
  const centerY=(minY+maxY)/2;
@@ -930,10 +919,7 @@ function openCountry(country){
  );
 
  const transform=d3.zoomIdentity
-  .translate(
-   width/2-scale*centerX,
-   height/2-scale*centerY
-  )
+  .translate(width/2-scale*centerX,height/2-scale*centerY)
   .scale(scale);
 
  svg.transition()
@@ -954,11 +940,8 @@ svg.call(zoom);
 
 
 function showWorld(){
-
  currentCountry=null;
-
  document.getElementById("info").classList.add("hidden");
-
  drawWorld();
 
  svg.transition()
@@ -966,31 +949,18 @@ function showWorld(){
   .call(zoom.transform,d3.zoomIdentity);
 }
 
-
 function zoomIn(){
-
- svg.transition()
-  .duration(300)
-  .call(zoom.scaleBy,1.4);
+ svg.transition().duration(300).call(zoom.scaleBy,1.4);
 }
-
 
 function zoomOut(){
-
- svg.transition()
-  .duration(300)
-  .call(zoom.scaleBy,.7);
+ svg.transition().duration(300).call(zoom.scaleBy,.7);
 }
 
-
 function resetZoom(){
-
  if(currentCountry){
-
   openCountry(currentCountry);
-
  }else{
-
   showWorld();
  }
 }
@@ -1000,146 +970,74 @@ function resetZoom(){
 
 async function changeMode(mode){
 
- const climateLegend=document.getElementById("climate-legend");
- const terrainLegend=document.getElementById("terrain-legend");
- const precipitationLegend=document.getElementById("precipitation-legend");
+ const legends=[
+  "climate-legend",
+  "terrain-legend",
+  "currents-legend",
+  "soil-legend",
+  "religion-legend"
+ ];
+
+ legends.forEach(id=>{
+  document.getElementById(id).style.display="none";
+ });
+
  const status=document.getElementById("climate-status");
  const message=document.getElementById("mode-message");
 
-
- /* 気候区分図 */
+ status.style.display="none";
 
  if(mode==="climate"){
-
-  terrainLegend.style.display="none";
-  precipitationLegend.style.display="none";
-  climateLegend.style.display="block";
-
+  document.getElementById("climate-legend").style.display="block";
   createLegend();
 
   const success=await loadClimateImage();
 
   if(!success){
-
-   currentMode="normal";
-
-   climateLegend.style.display="none";
-
-   document.querySelectorAll(".mode-button").forEach(b=>{
-    b.classList.toggle("active",b.dataset.mode==="normal");
-   });
-
-   message.textContent=
-    "気候区分図を表示できませんでした。一般地図に戻りました。";
-
-   drawWorld();
-
-   return;
+   mode="normal";
+   message.textContent="気候区分図を表示できませんでした。";
+  }else{
+   message.textContent="ケッペンの気候区分図を表示しています。";
   }
-
-  currentMode="climate";
-
-  message.textContent=
-   "指定色に変換した気候区分図を表示しています。";
  }
 
-
- /* 地形・起伏図 */
-
  else if(mode==="terrain"){
-
-  climateLegend.style.display="none";
-  precipitationLegend.style.display="none";
-  terrainLegend.style.display="block";
+  document.getElementById("terrain-legend").style.display="block";
 
   const success=await loadTerrainImage();
 
   if(!success){
-
-   currentMode="normal";
-
-   terrainLegend.style.display="none";
-
-   document.querySelectorAll(".mode-button").forEach(b=>{
-    b.classList.toggle("active",b.dataset.mode==="normal");
-   });
-
-   message.textContent=
-    "地形図を表示できませんでした。一般地図に戻りました。";
-
-   drawWorld();
-
-   return;
+   mode="normal";
+   message.textContent="地形図を表示できませんでした。";
+  }else{
+   message.textContent="世界の地形・起伏図を表示しています。";
   }
-
-  currentMode="terrain";
-
-  message.textContent=
-   "世界の地形・起伏図を表示しています。";
  }
 
-
- /* 降水量分布図 */
-
- else if(mode==="precipitation"){
-
-  climateLegend.style.display="none";
-  terrainLegend.style.display="none";
-  precipitationLegend.style.display="block";
-
-  const success=await loadPrecipitationImage();
-
-  if(!success){
-
-   currentMode="normal";
-
-   precipitationLegend.style.display="none";
-
-   document.querySelectorAll(".mode-button").forEach(b=>{
-    b.classList.toggle("active",b.dataset.mode==="normal");
-   });
-
-   message.textContent=
-    "降水量分布図を表示できませんでした。一般地図に戻りました。";
-
-   drawWorld();
-
-   return;
-  }
-
-  currentMode="precipitation";
-
-  message.textContent=
-   "世界の年間降水量分布図を表示しています。";
+ else if(mode==="currents"){
+  document.getElementById("currents-legend").style.display="block";
+  message.textContent="暖流と寒流の流れを表示しています。";
  }
 
+ else if(mode==="soil"){
+  document.getElementById("soil-legend").style.display="block";
+  message.textContent="世界の土壌の分布を表示しています。";
+ }
 
- /* 一般地図 */
+ else if(mode==="religion"){
+  document.getElementById("religion-legend").style.display="block";
+  message.textContent="地域ごとの主な宗教の分布を表示しています。";
+ }
 
  else{
-
-  currentMode="normal";
-
-  climateLegend.style.display="none";
-  terrainLegend.style.display="none";
-  precipitationLegend.style.display="none";
-  status.style.display="none";
-
-  message.textContent=
-   "現在は一般地図を表示しています。";
+  message.textContent="現在は一般地図を表示しています。";
  }
 
+ currentMode=mode;
 
- /* 選択中ボタンの切り替え */
-
- document.querySelectorAll(".mode-button").forEach(b=>{
-
-  b.classList.toggle(
-   "active",
-   b.dataset.mode===currentMode
-  );
+ document.querySelectorAll(".mode-button").forEach(button=>{
+  button.classList.toggle("active",button.dataset.mode===currentMode);
  });
-
 
  drawWorld();
 }
@@ -1148,11 +1046,9 @@ async function changeMode(mode){
 /* ボタンの動作 */
 
 document.querySelectorAll(".mode-button[data-mode]").forEach(button=>{
-
  button.addEventListener("click",()=>{
   changeMode(button.dataset.mode);
  });
-
 });
 
 </script>
