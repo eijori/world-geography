@@ -26,8 +26,26 @@ svg{width:100%;height:auto;display:block;touch-action:none}
 .country{fill:#c6ddc9;stroke:white;stroke-width:.6px;cursor:pointer}
 .country:hover{fill:#8fbea0}
 .selected-country{fill:#65ad7c;stroke:#245b43;stroke-width:1.5px}
-.country.image-country{fill:transparent!important}
+.country.image-country{
+ fill:transparent!important;
+ stroke:#ffffff;
+ stroke-width:1.1px;
+ pointer-events:none;
+}
 .country-label{font-size:10px;fill:#52645a;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:white;stroke-width:2px;stroke-linejoin:round;opacity:.85}
+
+.current-map-label{
+ font-size:13px;
+ font-weight:bold;
+ fill:#172b3a;
+ text-anchor:middle;
+ paint-order:stroke;
+ stroke:white;
+ stroke-width:4px;
+ stroke-linejoin:round;
+ pointer-events:none;
+}
+
 button{padding:9px 14px;margin:5px;border:0;border-radius:7px;background:#397b59;color:white;font-size:14px}
 button:disabled{opacity:.4}
 #controls{text-align:center;padding:10px}
@@ -123,6 +141,7 @@ button:disabled{opacity:.4}
 </div>
 <p style="font-size:12px;line-height:1.7">
 赤色は暖流、青色は寒流を表します。矢印は海流の流れる方向を示しています。
+地図上には主要な海流名を表示しています。
 </p>
 <div class="source-note">
 出典：NOAA（アメリカ海洋大気庁）<br>
@@ -133,8 +152,8 @@ button:disabled{opacity:.4}
 <div id="soil-legend" class="legend-box">
 <h3>🌱 世界の土壌分布</h3>
 <p style="font-size:13px;line-height:1.7">
-世界の土壌の種類と分布を地図で確認できます。
-画像内の凡例も参考にしてください。
+土壌分布図に国境線を重ねて表示しています。<br>
+各国の位置と土壌の分布を比較できます。
 </p>
 <div class="source-note">
 出典：USDA Global Soil Orders Map<br>
@@ -145,8 +164,8 @@ button:disabled{opacity:.4}
 <div id="religion-legend" class="legend-box">
 <h3>🕌 世界の宗教分布</h3>
 <p style="font-size:13px;line-height:1.7">
-地域ごとに主に信仰されている宗教の分布を確認できます。
-同じ国や地域の中に複数の宗教が存在する場合もあります。
+宗教分布図に国境線を重ねて表示しています。<br>
+国ごとの主な宗教や地域的な広がりを確認できます。
 </p>
 <div class="source-note">
 出典：Wikimedia Commons<br>
@@ -180,23 +199,18 @@ let currentMode="normal";
    画像データ
 ========================= */
 
-/* 気候区分図 */
 const CLIMATE_IMAGE_URL=
 "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/K%C3%B6ppen-Geiger_Climate_Classification_Map_%281991%E2%80%932020%29_no_borders_%282023%29.png/1280px-K%C3%B6ppen-Geiger_Climate_Classification_Map_%281991%E2%80%932020%29_no_borders_%282023%29.png";
 
-/* 地形図 */
 const TERRAIN_IMAGE_URL=
 "https://commons.wikimedia.org/wiki/Special:FilePath/Equirectangular-projection-topographic-world.jpg?width=1280";
 
-/* 土壌分布図 */
 const SOIL_IMAGE_URL=
 "https://upload.wikimedia.org/wikipedia/commons/9/93/Global_Soil_Orders_Map.jpg";
 
-/* 宗教分布図 */
 const RELIGION_IMAGE_URL=
 "https://upload.wikimedia.org/wikipedia/commons/1/1d/Map_of_religions.png";
 
-/* NOAA 海流図 */
 const CURRENTS_BASE_URL=
 "https://www.noaa.gov/sites/default/files/2022-06/currents_basemap.jpg";
 
@@ -209,7 +223,6 @@ let climateImagePromise=null;
 let climateImageDataURL=null;
 
 let terrainImageLoaded=false;
-let terrainImagePromise=null;
 
 const imageCache={};
 
@@ -259,8 +272,6 @@ const countryInfo={
 643:"首都：モスクワ<br>特徴：世界最大の面積を持つ国。ヨーロッパからアジアにまたがり、石油・天然ガスなどの資源が豊富。"
 };
 
-
-/* 国別拡大範囲 */
 
 const focusAreas={
 643:{west:40,east:130,south:45,north:78},
@@ -600,6 +611,43 @@ function appendMapImage(url,aspect="contain"){
 
 
 /* =========================
+   海流名
+========================= */
+
+function drawCurrentLabels(){
+
+ const currentLabels=[
+  {name:"黒潮",pos:[145,34]},
+  {name:"親潮",pos:[155,44]},
+  {name:"メキシコ湾流",pos:[-65,37]},
+  {name:"カナリア海流",pos:[-18,25]},
+  {name:"ペルー海流",pos:[-80,-22]},
+  {name:"ブラジル海流",pos:[-38,-23]},
+  {name:"ベンゲラ海流",pos:[9,-25]},
+  {name:"アガラス海流",pos:[36,-35]},
+  {name:"西オーストラリア海流",pos:[105,-30]},
+  {name:"東オーストラリア海流",pos:[155,-27]},
+  {name:"北大西洋海流",pos:[-25,55]},
+  {name:"ラブラドル海流",pos:[-55,52]},
+  {name:"カリフォルニア海流",pos:[-127,32]},
+  {name:"北赤道海流",pos:[-130,15]},
+  {name:"南赤道海流",pos:[-120,-12]},
+  {name:"南極環流",pos:[0,-57]}
+ ];
+
+ currentLabels.forEach(item=>{
+  const p=projection(item.pos);
+
+  mapGroup.append("text")
+   .attr("class","current-map-label")
+   .attr("x",p[0])
+   .attr("y",p[1])
+   .text(item.name);
+ });
+}
+
+
+/* =========================
    地図描画
 ========================= */
 
@@ -608,30 +656,30 @@ function drawWorld(){
 
  /* 土壌分布図 */
  if(currentMode==="soil"){
-  appendMapImage(SOIL_IMAGE_URL,"contain");
-  return;
+  appendMapImage(SOIL_IMAGE_URL,"stretch");
  }
 
  /* 宗教分布図 */
- if(currentMode==="religion"){
-  appendMapImage(RELIGION_IMAGE_URL,"contain");
-  return;
+ else if(currentMode==="religion"){
+  appendMapImage(RELIGION_IMAGE_URL,"stretch");
  }
 
  /* 海流分布図 */
- if(currentMode==="currents"){
+ else if(currentMode==="currents"){
   appendMapImage(CURRENTS_BASE_URL,"stretch");
   appendMapImage(CURRENTS_OVERLAY_URL,"stretch");
+
+  drawCurrentLabels();
   return;
  }
 
  /* 気候区分図 */
- if(currentMode==="climate"&&climateImageLoaded){
+ else if(currentMode==="climate"&&climateImageLoaded){
   appendMapImage(climateImageDataURL,"stretch");
  }
 
  /* 地形図 */
- if(currentMode==="terrain"&&terrainImageLoaded){
+ else if(currentMode==="terrain"&&terrainImageLoaded){
   appendMapImage(TERRAIN_IMAGE_URL,"stretch");
  }
 
@@ -643,7 +691,12 @@ function drawWorld(){
   .attr("class",d=>{
    let classes="country";
 
-   if(currentMode==="climate"||currentMode==="terrain"){
+   if(
+    currentMode==="climate"||
+    currentMode==="terrain"||
+    currentMode==="soil"||
+    currentMode==="religion"
+   ){
     classes+=" image-country";
    }
 
@@ -887,7 +940,7 @@ async function changeMode(mode){
    mode="normal";
    message.textContent="海流図を表示できませんでした。";
   }else{
-   message.textContent="NOAAの海流図を表示しています。画像内の矢印で流れを確認できます。";
+   message.textContent="NOAAの海流図と主要な海流名を表示しています。";
   }
  }
 
@@ -900,7 +953,7 @@ async function changeMode(mode){
    mode="normal";
    message.textContent="土壌分布図を表示できませんでした。";
   }else{
-   message.textContent="世界の土壌分布図を表示しています。";
+   message.textContent="世界の土壌分布図に国境線を重ねて表示しています。";
   }
  }
 
@@ -913,7 +966,7 @@ async function changeMode(mode){
    mode="normal";
    message.textContent="宗教分布図を表示できませんでした。";
   }else{
-   message.textContent="世界の宗教分布図を表示しています。";
+   message.textContent="世界の宗教分布図に国境線を重ねて表示しています。";
   }
  }
 
@@ -927,7 +980,6 @@ async function changeMode(mode){
   button.classList.toggle("active",button.dataset.mode===currentMode);
  });
 
- /* 画像モードでは国名検索を一時停止 */
  const imageMode=isImageMode();
 
  document.getElementById("country-search").disabled=imageMode;
