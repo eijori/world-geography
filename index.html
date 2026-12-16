@@ -314,6 +314,28 @@ button:disabled{opacity:.4}
 <svg id="map" viewBox="0 0 1000 500"></svg>
 </div>
 
+<!-- 分布図画像表示エリア -->
+
+<div id="distribution-view">
+
+ <h2 id="distribution-title"></h2>
+
+ <div id="distribution-image-wrap">
+  <img id="distribution-image" alt="分布図">
+
+  <div id="region-hotspots"></div>
+ </div>
+
+ <p id="distribution-status">
+ 地図上の地域をタップすると、詳しい分布図を表示します。
+ </p>
+
+ <button id="distribution-back" onclick="showDistributionWorld()">
+ 🌍 世界全体に戻る
+ </button>
+
+</div>
+ 
 <div id="climate-legend" class="legend-box">
 <h3>🌡️ ケッペンの気候区分</h3>
 <div id="legend-content"></div>
