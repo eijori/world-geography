@@ -1593,6 +1593,192 @@ function resetZoom(){
  }
 }
 
+ /* =========================
+分布図画像の設定
+========================= */
+
+const distributionData={
+
+ agriculture:{
+  title:"🌾 世界の農業分布",
+  world:"agriculture-world.png",
+  regions:{
+   europe:"agriculture-europe.png",
+   asia:"agriculture-asia.png",
+   africa:"agriculture-africa.png",
+   northAmerica:"agriculture-north-america.png",
+   southAmerica:"agriculture-south-america.png",
+   oceania:"agriculture-oceania.png"
+  }
+ },
+
+ mining:{
+  title:"⛏️ 世界の鉱山資源分布",
+  world:"mining-world.png",
+  regions:{
+   europe:"mining-europe.png",
+   asia:"mining-asia.png",
+   africa:"mining-africa.png",
+   northAmerica:"mining-north-america.png",
+   southAmerica:"mining-south-america.png",
+   oceania:"mining-oceania.png"
+  }
+ },
+
+ industry:{
+  title:"🏭 世界の工業分布",
+  world:"industry-world.png",
+  regions:{
+   europe:"industry-europe.png",
+   asia:"industry-asia.png",
+   africa:"industry-africa.png",
+   northAmerica:"industry-north-america.png",
+   southAmerica:"industry-south-america.png",
+   oceania:"industry-oceania.png"
+  }
+ }
+
+};
+
+
+/* =========================
+地域ボタンの位置
+世界地図画像上の割合（%）
+========================= */
+
+const regionPositions=[
+ {id:"northAmerica",name:"北アメリカ",x:22,y:36},
+ {id:"southAmerica",name:"南アメリカ",x:32,y:68},
+ {id:"europe",name:"ヨーロッパ",x:52,y:32},
+ {id:"africa",name:"アフリカ",x:51,y:59},
+ {id:"asia",name:"アジア",x:73,y:37},
+ {id:"oceania",name:"オセアニア",x:83,y:76}
+];
+
+let currentDistribution=null;
+
+
+/* =========================
+分布図を表示
+========================= */
+
+function showDistribution(mode){
+
+ currentDistribution=mode;
+
+ const data=distributionData[mode];
+
+ document.getElementById("map-container").style.display="none";
+ document.getElementById("controls").style.display="none";
+ document.getElementById("search-area").style.display="none";
+ document.getElementById("climate-status").style.display="none";
+
+ document.getElementById("distribution-view").style.display="block";
+
+ document.getElementById("distribution-title").textContent=data.title;
+
+ showDistributionWorld();
+}
+
+
+/* =========================
+世界全体の分布図
+========================= */
+
+function showDistributionWorld(){
+
+ if(!currentDistribution)return;
+
+ const data=distributionData[currentDistribution];
+
+ const image=document.getElementById("distribution-image");
+ const hotspots=document.getElementById("region-hotspots");
+ const status=document.getElementById("distribution-status");
+
+ hotspots.innerHTML="";
+
+ image.onerror=()=>{
+  status.textContent=
+   "画像が見つかりません。画像ファイルをHTMLと同じフォルダに配置してください。";
+ };
+
+ image.onload=()=>{
+  status.textContent=
+   "地域をタップすると、その地域の詳しい分布図を表示します。";
+ };
+
+ image.src=data.world;
+
+ regionPositions.forEach(region=>{
+
+  const button=document.createElement("button");
+
+  button.className="region-hotspot";
+  button.textContent=region.name;
+
+  button.style.left=region.x+"%";
+  button.style.top=region.y+"%";
+
+  button.onclick=()=>{
+   showDistributionRegion(region.id,region.name);
+  };
+
+  hotspots.appendChild(button);
+
+ });
+
+ document.getElementById("distribution-back").style.display="none";
+}
+
+
+/* =========================
+地域別の詳細分布図
+========================= */
+
+function showDistributionRegion(regionId,regionName){
+
+ const data=distributionData[currentDistribution];
+
+ const image=document.getElementById("distribution-image");
+ const hotspots=document.getElementById("region-hotspots");
+ const status=document.getElementById("distribution-status");
+
+ hotspots.innerHTML="";
+
+ document.getElementById("distribution-title").textContent=
+  data.title+"｜"+regionName;
+
+ image.onerror=()=>{
+  status.textContent=
+   regionName+"の詳細画像はまだ用意されていません。";
+ };
+
+ image.onload=()=>{
+  status.textContent=
+   regionName+"の詳しい分布図を表示しています。";
+ };
+
+ image.src=data.regions[regionId];
+
+ document.getElementById("distribution-back").style.display="block";
+}
+
+
+/* =========================
+通常の地図に戻る
+========================= */
+
+function closeDistribution(){
+
+ currentDistribution=null;
+
+ document.getElementById("distribution-view").style.display="none";
+ document.getElementById("map-container").style.display="block";
+ document.getElementById("controls").style.display="block";
+ document.getElementById("search-area").style.display="block";
+
+}
+
 
 /* =========================
 地図の種類変更
