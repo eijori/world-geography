@@ -206,6 +206,7 @@ button {
   font-size: 13px;
   text-align: center;
   display: none;
+  overflow-wrap: anywhere;
 }
 
 .source-note {
@@ -214,7 +215,6 @@ button {
   line-height: 1.6;
   margin-top: 12px;
 }
-
 </style>
 </head>
 
@@ -239,33 +239,14 @@ button {
     🌡️ ケッペンの気候区分図
   </button>
 
-  <button class="mode-button" disabled>
-    ⛰️ 地形・起伏図（準備中）
-  </button>
+  <button class="mode-button" disabled>⛰️ 地形・起伏図（準備中）</button>
+  <button class="mode-button" disabled>🌧️ 降水量分布図（準備中）</button>
+  <button class="mode-button" disabled>🌡️ 気温分布図（準備中）</button>
+  <button class="mode-button" disabled>🌾 農産物の分布図（準備中）</button>
+  <button class="mode-button" disabled>⛏️ 鉱山資源の分布図（準備中）</button>
+  <button class="mode-button" disabled>🏭 工業の分布図（準備中）</button>
 
-  <button class="mode-button" disabled>
-    🌧️ 降水量分布図（準備中）
-  </button>
-
-  <button class="mode-button" disabled>
-    🌡️ 気温分布図（準備中）
-  </button>
-
-  <button class="mode-button" disabled>
-    🌾 農産物の分布図（準備中）
-  </button>
-
-  <button class="mode-button" disabled>
-    ⛏️ 鉱山資源の分布図（準備中）
-  </button>
-
-  <button class="mode-button" disabled>
-    🏭 工業の分布図（準備中）
-  </button>
-
-  <p id="mode-message">
-    現在は一般地図を表示しています。
-  </p>
+  <p id="mode-message">現在は一般地図を表示しています。</p>
 </div>
 
 <div id="climate-status"></div>
@@ -300,7 +281,6 @@ button {
 </div>
 
 <script>
-
 /* =====================================
    基本設定
 ===================================== */
@@ -324,11 +304,6 @@ let currentMode = "normal";
 let climateImageURL = null;
 let climateLoadingPromise = null;
 
-
-/* =====================================
-   気候データのURL
-===================================== */
-
 const CLIMATE_URL =
 "https://data.naturalcapitalalliance.stanford.edu/download/global/koppen_geiger_climatezones/koppen_geiger_climatezones_1991_2020_1km.tif";
 
@@ -338,68 +313,27 @@ const CLIMATE_URL =
 ===================================== */
 
 const countryNames = {
-  392: "日本",
-  76: "ブラジル",
-  356: "インド",
-  156: "中国",
-  840: "アメリカ",
-  250: "フランス",
-  36: "オーストラリア",
-  818: "エジプト",
-  643: "ロシア",
-  276: "ドイツ",
-  724: "スペイン",
-  380: "イタリア",
-  826: "イギリス",
-  410: "韓国",
-  408: "北朝鮮",
-  360: "インドネシア",
-  764: "タイ",
-  704: "ベトナム",
-  458: "マレーシア",
-  608: "フィリピン",
-  124: "カナダ",
-  484: "メキシコ",
-  32: "アルゼンチン",
-  152: "チリ",
-  566: "ナイジェリア",
-  710: "南アフリカ",
-  504: "モロッコ",
-  12: "アルジェリア",
-  682: "サウジアラビア",
-  792: "トルコ",
-  364: "イラン",
-  586: "パキスタン",
-  50: "バングラデシュ",
-  524: "ネパール",
-  144: "スリランカ",
-  554: "ニュージーランド",
-  752: "スウェーデン",
-  578: "ノルウェー",
-  246: "フィンランド",
-  616: "ポーランド",
-  804: "ウクライナ",
-  300: "ギリシャ",
-  56: "ベルギー",
-  528: "オランダ",
-  756: "スイス",
-  40: "オーストリア",
-  203: "チェコ",
-  642: "ルーマニア",
-  100: "ブルガリア",
-  398: "カザフスタン",
-  496: "モンゴル",
-  418: "ラオス",
-  116: "カンボジア",
-  104: "ミャンマー",
-  72: "ボツワナ",
-  404: "ケニア",
-  834: "タンザニア",
-  231: "エチオピア",
-  288: "ガーナ",
-  384: "コートジボワール",
-  180: "コンゴ民主共和国",
-  208: "デンマーク"
+  392:"日本", 76:"ブラジル", 356:"インド", 156:"中国",
+  840:"アメリカ", 250:"フランス", 36:"オーストラリア",
+  818:"エジプト", 643:"ロシア", 276:"ドイツ",
+  724:"スペイン", 380:"イタリア", 826:"イギリス",
+  410:"韓国", 408:"北朝鮮", 360:"インドネシア",
+  764:"タイ", 704:"ベトナム", 458:"マレーシア",
+  608:"フィリピン", 124:"カナダ", 484:"メキシコ",
+  32:"アルゼンチン", 152:"チリ", 566:"ナイジェリア",
+  710:"南アフリカ", 504:"モロッコ", 12:"アルジェリア",
+  682:"サウジアラビア", 792:"トルコ", 364:"イラン",
+  586:"パキスタン", 50:"バングラデシュ", 524:"ネパール",
+  144:"スリランカ", 554:"ニュージーランド",
+  752:"スウェーデン", 578:"ノルウェー", 246:"フィンランド",
+  616:"ポーランド", 804:"ウクライナ", 300:"ギリシャ",
+  56:"ベルギー", 528:"オランダ", 756:"スイス",
+  40:"オーストリア", 203:"チェコ", 642:"ルーマニア",
+  100:"ブルガリア", 398:"カザフスタン", 496:"モンゴル",
+  418:"ラオス", 116:"カンボジア", 104:"ミャンマー",
+  72:"ボツワナ", 404:"ケニア", 834:"タンザニア",
+  231:"エチオピア", 288:"ガーナ", 384:"コートジボワール",
+  180:"コンゴ民主共和国", 208:"デンマーク"
 };
 
 
@@ -408,15 +342,15 @@ const countryNames = {
 ===================================== */
 
 const countryInfo = {
-  392: "首都：東京<br>特徴：東アジアに位置する島国。工業が発達し、機械や自動車などの生産が盛ん。",
-  76: "首都：ブラジリア<br>特徴：南アメリカ最大の国。大豆やコーヒーの生産、鉄鉱石の輸出が盛ん。",
-  356: "首都：ニューデリー<br>特徴：南アジアに位置する人口の多い国。米や小麦の生産、IT産業が発達。",
-  156: "首都：北京<br>特徴：東アジアに位置する大国。工業が発達し、世界有数の製造業を持つ。",
-  840: "首都：ワシントンD.C.<br>特徴：北アメリカに位置する大国。小麦・とうもろこしの生産や先端技術産業が盛ん。",
-  250: "首都：パリ<br>特徴：西ヨーロッパに位置する国。小麦の生産や航空機産業、観光業が盛ん。",
-  36: "首都：キャンベラ<br>特徴：オセアニアに位置する国。鉄鉱石や石炭の輸出、牧羊が盛ん。",
-  818: "首都：カイロ<br>特徴：北アフリカに位置する国。ナイル川流域で農業が行われる。",
-  643: "首都：モスクワ<br>特徴：世界最大の面積を持つ国。ヨーロッパからアジアにまたがり、石油・天然ガスなどの資源が豊富。"
+  392:"首都：東京<br>特徴：東アジアに位置する島国。工業が発達し、機械や自動車などの生産が盛ん。",
+  76:"首都：ブラジリア<br>特徴：南アメリカ最大の国。大豆やコーヒーの生産、鉄鉱石の輸出が盛ん。",
+  356:"首都：ニューデリー<br>特徴：南アジアに位置する人口の多い国。米や小麦の生産、IT産業が発達。",
+  156:"首都：北京<br>特徴：東アジアに位置する大国。工業が発達し、世界有数の製造業を持つ。",
+  840:"首都：ワシントンD.C.<br>特徴：北アメリカに位置する大国。小麦・とうもろこしの生産や先端技術産業が盛ん。",
+  250:"首都：パリ<br>特徴：西ヨーロッパに位置する国。小麦の生産や航空機産業、観光業が盛ん。",
+  36:"首都：キャンベラ<br>特徴：オセアニアに位置する国。鉄鉱石や石炭の輸出、牧羊が盛ん。",
+  818:"首都：カイロ<br>特徴：北アフリカに位置する国。ナイル川流域で農業が行われる。",
+  643:"首都：モスクワ<br>特徴：世界最大の面積を持つ国。ヨーロッパからアジアにまたがり、石油・天然ガスなどの資源が豊富。"
 };
 
 
@@ -425,35 +359,10 @@ const countryInfo = {
 ===================================== */
 
 const focusAreas = {
-
-  643: {
-    west: 40,
-    east: 130,
-    south: 45,
-    north: 78
-  },
-
-  840: {
-    west: -125,
-    east: -66,
-    south: 24,
-    north: 50
-  },
-
-  250: {
-    west: -5,
-    east: 9,
-    south: 41,
-    north: 52
-  },
-
-  208: {
-    west: 7,
-    east: 16,
-    south: 54,
-    north: 58
-  }
-
+  643:{west:40,east:130,south:45,north:78},
+  840:{west:-125,east:-66,south:24,north:50},
+  250:{west:-5,east:9,south:41,north:52},
+  208:{west:7,east:16,south:54,north:58}
 };
 
 
@@ -462,46 +371,44 @@ const focusAreas = {
 ===================================== */
 
 const climateZones = {
+  1:["Af","熱帯雨林気候","#0000ff"],
+  2:["Am","熱帯モンスーン気候","#0078ff"],
+  3:["Aw","サバナ気候","#46aafa"],
 
-  1: ["Af", "熱帯雨林気候", "#0000ff"],
-  2: ["Am", "熱帯モンスーン気候", "#0078ff"],
-  3: ["Aw", "サバナ気候", "#46aafa"],
+  4:["BWh","砂漠気候（高温）","#ff0000"],
+  5:["BWk","砂漠気候（低温）","#ff9696"],
+  6:["BSh","ステップ気候（高温）","#f5a500"],
+  7:["BSk","ステップ気候（低温）","#ffdc64"],
 
-  4: ["BWh", "砂漠気候（高温）", "#ff0000"],
-  5: ["BWk", "砂漠気候（低温）", "#ff9696"],
-  6: ["BSh", "ステップ気候（高温）", "#f5a500"],
-  7: ["BSk", "ステップ気候（低温）", "#ffdc64"],
+  8:["Csa","地中海性気候（暑夏）","#ffff00"],
+  9:["Csb","地中海性気候（温暖夏）","#c8c800"],
+  10:["Csc","地中海性気候（冷涼夏）","#969600"],
 
-  8: ["Csa", "地中海性気候（暑夏）", "#ffff00"],
-  9: ["Csb", "地中海性気候（温暖夏）", "#c8c800"],
-  10: ["Csc", "地中海性気候（冷涼夏）", "#969600"],
+  11:["Cwa","温暖冬季少雨気候（暑夏）","#96ff96"],
+  12:["Cwb","温暖冬季少雨気候（温暖夏）","#64c864"],
+  13:["Cwc","温暖冬季少雨気候（冷涼夏）","#329632"],
 
-  11: ["Cwa", "温暖冬季少雨気候（暑夏）", "#96ff96"],
-  12: ["Cwb", "温暖冬季少雨気候（温暖夏）", "#64c864"],
-  13: ["Cwc", "温暖冬季少雨気候（冷涼夏）", "#329632"],
+  14:["Cfa","温暖湿潤気候","#c8ff50"],
+  15:["Cfb","西岸海洋性気候","#64ff50"],
+  16:["Cfc","亜寒帯海洋性気候","#32c800"],
 
-  14: ["Cfa", "温暖湿潤気候", "#c8ff50"],
-  15: ["Cfb", "西岸海洋性気候", "#64ff50"],
-  16: ["Cfc", "亜寒帯海洋性気候", "#32c800"],
+  17:["Dsa","冷帯夏季乾燥気候（暑夏）","#ff00ff"],
+  18:["Dsb","冷帯夏季乾燥気候（温暖夏）","#c800c8"],
+  19:["Dsc","冷帯夏季乾燥気候（冷涼夏）","#963296"],
+  20:["Dsd","冷帯夏季乾燥気候（極寒冬）","#966496"],
 
-  17: ["Dsa", "冷帯夏季乾燥気候（暑夏）", "#ff00ff"],
-  18: ["Dsb", "冷帯夏季乾燥気候（温暖夏）", "#c800c8"],
-  19: ["Dsc", "冷帯夏季乾燥気候（冷涼夏）", "#963296"],
-  20: ["Dsd", "冷帯夏季乾燥気候（極寒冬）", "#966496"],
+  21:["Dwa","冷帯冬季乾燥気候（暑夏）","#aaafff"],
+  22:["Dwb","冷帯冬季乾燥気候（温暖夏）","#5a78dc"],
+  23:["Dwc","冷帯冬季乾燥気候（冷涼夏）","#4b50b4"],
+  24:["Dwd","冷帯冬季乾燥気候（極寒冬）","#320087"],
 
-  21: ["Dwa", "冷帯冬季乾燥気候（暑夏）", "#aaafff"],
-  22: ["Dwb", "冷帯冬季乾燥気候（温暖夏）", "#5a78dc"],
-  23: ["Dwc", "冷帯冬季乾燥気候（冷涼夏）", "#4b50b4"],
-  24: ["Dwd", "冷帯冬季乾燥気候（極寒冬）", "#320087"],
+  25:["Dfa","冷帯湿潤気候（暑夏）","#00ffff"],
+  26:["Dfb","冷帯湿潤気候（温暖夏）","#37c8ff"],
+  27:["Dfc","亜寒帯気候","#007d7d"],
+  28:["Dfd","亜寒帯気候（極寒冬）","#00465f"],
 
-  25: ["Dfa", "冷帯湿潤気候（暑夏）", "#00ffff"],
-  26: ["Dfb", "冷帯湿潤気候（温暖夏）", "#37c8ff"],
-  27: ["Dfc", "亜寒帯気候", "#007d7d"],
-  28: ["Dfd", "亜寒帯気候（極寒冬）", "#00465f"],
-
-  29: ["ET", "ツンドラ気候", "#b2b2b2"],
-  30: ["EF", "氷雪気候", "#666666"]
-
+  29:["ET","ツンドラ気候","#b2b2b2"],
+  30:["EF","氷雪気候","#666666"]
 };
 
 
@@ -510,83 +417,50 @@ const climateZones = {
 ===================================== */
 
 function createLegend() {
-
   const groups = [
-
-    {name:"A：熱帯", ids:[1,2,3]},
-
-    {name:"B：乾燥帯", ids:[4,5,6,7]},
-
-    {
-      name:"C：温帯",
-      ids:[8,9,10,11,12,13,14,15,16]
-    },
-
-    {
-      name:"D：冷帯・亜寒帯",
-      ids:[17,18,19,20,21,22,23,24,25,26,27,28]
-    },
-
-    {name:"E：寒帯", ids:[29,30]}
-
+    {name:"A：熱帯",ids:[1,2,3]},
+    {name:"B：乾燥帯",ids:[4,5,6,7]},
+    {name:"C：温帯",ids:[8,9,10,11,12,13,14,15,16]},
+    {name:"D：冷帯・亜寒帯",ids:[17,18,19,20,21,22,23,24,25,26,27,28]},
+    {name:"E：寒帯",ids:[29,30]}
   ];
 
-  const container =
-    document.getElementById("legend-content");
-
+  const container = document.getElementById("legend-content");
   container.innerHTML = "";
 
   groups.forEach(group => {
-
     const section = document.createElement("div");
-
     section.className = "legend-group";
 
     const title = document.createElement("div");
-
     title.className = "legend-group-title";
-
     title.textContent = group.name;
-
     section.appendChild(title);
 
     const items = document.createElement("div");
-
     items.className = "legend-items";
 
     group.ids.forEach(id => {
-
       const zone = climateZones[id];
 
       const item = document.createElement("div");
-
       item.className = "legend-item";
 
       const color = document.createElement("span");
-
       color.className = "legend-color";
-
       color.style.background = zone[2];
 
       const label = document.createElement("span");
-
-      label.textContent =
-        zone[0] + "： " + zone[1];
+      label.textContent = zone[0] + "： " + zone[1];
 
       item.appendChild(color);
-
       item.appendChild(label);
-
       items.appendChild(item);
-
     });
 
     section.appendChild(items);
-
     container.appendChild(section);
-
   });
-
 }
 
 
@@ -595,14 +469,29 @@ function createLegend() {
 ===================================== */
 
 function setStatus(message) {
-
-  const status =
-    document.getElementById("climate-status");
-
+  const status = document.getElementById("climate-status");
   status.textContent = message;
-
   status.style.display = "block";
+}
 
+
+/* =====================================
+   エラー表示用
+===================================== */
+
+function showClimateError(error) {
+  console.error("Climate data error:", error);
+
+  let detail = "原因を特定できませんでした。";
+
+  if (error && error.message) {
+    detail = error.message;
+  }
+
+  setStatus(
+    "気候データの読み込みに失敗しました。\n" +
+    "詳細：" + detail
+  );
 }
 
 
@@ -611,7 +500,6 @@ function setStatus(message) {
 ===================================== */
 
 async function loadClimateData() {
-
   if (climateImageURL) {
     return true;
   }
@@ -621,54 +509,80 @@ async function loadClimateData() {
   }
 
   climateLoadingPromise = (async () => {
-
     setStatus("気候区分データを読み込んでいます……");
 
     try {
+      if (typeof GeoTIFF === "undefined") {
+        throw new Error(
+          "GeoTIFFライブラリを読み込めませんでした。"
+        );
+      }
 
-      /*
-       * StanfordのGeoTIFFを読み込む
-       */
-
+      // GeoTIFFを読み込む
       const tiff = await GeoTIFF.fromUrl(CLIMATE_URL);
-
       const image = await tiff.getImage();
 
-      /*
-       * 元の巨大なデータをそのまま読み込まず、
-       * 表示用に縮小して読み込む
-       */
+      // 元データの大きさ
+      const originalWidth = image.getWidth();
+      const originalHeight = image.getHeight();
 
-      const rasterWidth = 1800;
-      const rasterHeight = 900;
+      if (!originalWidth || !originalHeight) {
+        throw new Error("GeoTIFFの画像サイズを取得できません。");
+      }
 
-      const raster = await image.readRasters({
+      // 座標系の確認
+      const geoKeys = image.getGeoKeys();
+      console.log("GeoTIFF GeoKeys:", geoKeys);
 
-        width: rasterWidth,
+      const geographicCode =
+        geoKeys && geoKeys.GeographicTypeGeoKey;
 
-        height: rasterHeight,
+      const projectedCode =
+        geoKeys && geoKeys.ProjectedCSTypeGeoKey;
 
-        resampleMethod: "nearest"
+      console.log("Geographic code:", geographicCode);
+      console.log("Projected code:", projectedCode);
 
-      });
+      // 今回の描画は経度・緯度の座標系を前提にする
+      if (projectedCode && projectedCode !== 0) {
+        throw new Error(
+          "この気候データは投影座標系です。座標変換が必要です。"
+        );
+      }
 
-      const data = raster[0];
+      if (
+        geographicCode &&
+        ![4326, 4269, 4258, 4047].includes(geographicCode)
+      ) {
+        throw new Error(
+          "想定していない地理座標系です。コード：" +
+          geographicCode
+        );
+      }
 
-      /*
-       * GeoTIFFの実際の範囲を取得する
-       */
-
+      // データの地理的な範囲
       const bounds = image.getBoundingBox();
+
+      if (!bounds || bounds.length < 4) {
+        throw new Error("GeoTIFFの地理的な範囲を取得できません。");
+      }
 
       const minLon = bounds[0];
       const minLat = bounds[1];
       const maxLon = bounds[2];
       const maxLat = bounds[3];
 
-      /*
-       * この表示処理は経緯度座標のデータを対象とする。
-       * 想定外の座標系なら誤表示せずエラーにする。
-       */
+      console.log("GeoTIFF bounds:", bounds);
+      console.log("Original size:", originalWidth, originalHeight);
+
+      if (
+        !Number.isFinite(minLon) ||
+        !Number.isFinite(minLat) ||
+        !Number.isFinite(maxLon) ||
+        !Number.isFinite(maxLat)
+      ) {
+        throw new Error("GeoTIFFの座標情報が正しくありません。");
+      }
 
       if (
         minLon < -181 ||
@@ -676,19 +590,39 @@ async function loadClimateData() {
         minLat < -91 ||
         maxLat > 91
       ) {
-
         throw new Error(
-          "気候データの座標範囲が想定と異なります。"
+          "座標範囲が経度・緯度ではありません。取得範囲：" +
+          bounds.join(", ")
         );
-
       }
 
-      /*
-       * 地図に重ねる画像を作る
-       */
+      // 縮小して読み込む
+      // COGの内部縮小画像を利用し、読み込み量を減らす
+      const rasterWidth = 1200;
+      const rasterHeight = Math.round(
+        rasterWidth * originalHeight / originalWidth
+      );
 
+      setStatus("気候データを展開しています……");
+
+      const raster = await image.readRasters({
+        width: rasterWidth,
+        height: rasterHeight,
+        resampleMethod: "nearest",
+        samples: [0]
+      });
+
+      const data = Array.isArray(raster) ? raster[0] : raster;
+
+      if (!data || data.length === 0) {
+        throw new Error("気候区分の画素データが空です。");
+      }
+
+      console.log("Raster size:", rasterWidth, rasterHeight);
+      console.log("Raster values:", data.length);
+
+      // キャンバス作成
       const canvas = document.createElement("canvas");
-
       canvas.width = width;
       canvas.height = height;
 
@@ -696,20 +630,21 @@ async function loadClimateData() {
         willReadFrequently: true
       });
 
-      const imageData =
-        context.createImageData(width, height);
-
+      const imageData = context.createImageData(width, height);
       const pixels = imageData.data;
 
-      /*
-       * 地図の各画素について、
-       * 緯度・経度から気候区分を調べる
-       */
+      // GeoTIFFのNoData値
+      let noData = null;
 
+      try {
+        noData = image.getGDALNoData();
+      } catch (e) {
+        noData = null;
+      }
+
+      // 地図の各画素について気候区分を取得
       for (let y = 0; y < height; y++) {
-
         for (let x = 0; x < width; x++) {
-
           const lonLat = projection.invert([x, y]);
 
           if (!lonLat) continue;
@@ -726,20 +661,14 @@ async function loadClimateData() {
             continue;
           }
 
-          /*
-           * GeoTIFFの範囲から
-           * 対応する画素位置を計算
-           */
-
+          // 経度・緯度からラスタの列・行を計算
           const col = Math.floor(
-            (lon - minLon) /
-            (maxLon - minLon) *
+            ((lon - minLon) / (maxLon - minLon)) *
             rasterWidth
           );
 
           const row = Math.floor(
-            (maxLat - lat) /
-            (maxLat - minLat) *
+            ((maxLat - lat) / (maxLat - minLat)) *
             rasterHeight
           );
 
@@ -752,36 +681,32 @@ async function loadClimateData() {
             continue;
           }
 
-          const value =
-            data[row * rasterWidth + col];
+          const value = data[row * rasterWidth + col];
+
+          if (
+            noData !== null &&
+            value === noData
+          ) {
+            continue;
+          }
 
           const zone = climateZones[value];
 
           if (!zone) continue;
 
-          const hex = zone[2].replace("#", "");
-
+          const hex = zone[2].substring(1);
           const index = (y * width + x) * 4;
 
-          pixels[index] =
-            parseInt(hex.substring(0, 2), 16);
-
-          pixels[index + 1] =
-            parseInt(hex.substring(2, 4), 16);
-
-          pixels[index + 2] =
-            parseInt(hex.substring(4, 6), 16);
-
+          pixels[index] = parseInt(hex.substring(0, 2), 16);
+          pixels[index + 1] = parseInt(hex.substring(2, 4), 16);
+          pixels[index + 2] = parseInt(hex.substring(4, 6), 16);
           pixels[index + 3] = 220;
-
         }
-
       }
 
       context.putImageData(imageData, 0, 0);
 
-      climateImageURL =
-        canvas.toDataURL("image/png");
+      climateImageURL = canvas.toDataURL("image/png");
 
       setStatus(
         "気候区分データの読み込みが完了しました。"
@@ -789,54 +714,16 @@ async function loadClimateData() {
 
       return true;
 
-    } catch(error) {
-
-      console.error("Climate data error:", error);
-
-      let message =
-        "気候データの読み込みに失敗しました。";
-
-      if (
-        error.message &&
-        error.message.includes("座標範囲")
-      ) {
-
-        message =
-          "気候データの座標情報が想定と異なります。";
-
-      } else if (
-        error.message &&
-        (
-          error.message.includes("fetch") ||
-          error.message.includes("CORS") ||
-          error.message.includes("network")
-        )
-      ) {
-
-        message =
-          "データサーバーに接続できません。時間をおいて再度お試しください。";
-
-      } else {
-
-        message +=
-          "通信環境やデータサーバーを確認してください。";
-
-      }
-
-      setStatus(message);
-
+    } catch (error) {
+      showClimateError(error);
       return false;
-
     }
-
   })();
 
   const result = await climateLoadingPromise;
-
   climateLoadingPromise = null;
 
   return result;
-
 }
 
 
@@ -847,25 +734,19 @@ async function loadClimateData() {
 d3.json(
   "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json"
 )
-
 .then(data => {
-
   worldData = topojson.feature(
     data,
     data.objects.countries
   ).features;
 
   drawWorld();
-
 })
-
 .catch(error => {
-
   document.getElementById("description").textContent =
     "地図を読み込めませんでした。ページを再読み込みしてください。";
 
-  console.error(error);
-
+  console.error("World map error:", error);
 });
 
 
@@ -874,48 +755,28 @@ d3.json(
 ===================================== */
 
 function drawWorld() {
-
   mapGroup.selectAll("*").remove();
 
-  /*
-   * 気候区分画像を先に描画する
-   */
-
+  // 気候区分画像
   if (
     currentMode === "climate" &&
     climateImageURL
   ) {
-
     mapGroup.append("image")
-
       .attr("href", climateImageURL)
-
       .attr("x", 0)
-
       .attr("y", 0)
-
       .attr("width", width)
-
       .attr("height", height)
-
       .attr("preserveAspectRatio", "none");
-
   }
 
-  /*
-   * 国境線を上から重ねる
-   */
-
+  // 国境線
   mapGroup.selectAll("path")
-
     .data(worldData)
-
     .enter()
-
     .append("path")
-
     .attr("class", d => {
-
       let classes = "country";
 
       if (currentMode === "climate") {
@@ -930,19 +791,13 @@ function drawWorld() {
       }
 
       return classes;
-
     })
-
     .attr("d", path)
-
     .on("click", (event, d) => {
-
       openCountry(d);
-
     });
 
   addLabels(currentCountry);
-
 }
 
 
@@ -951,7 +806,6 @@ function drawWorld() {
 ===================================== */
 
 function addLabels(selectedCountry) {
-
   mapGroup.selectAll("text").remove();
 
   const selectedId = selectedCountry
@@ -959,42 +813,29 @@ function addLabels(selectedCountry) {
     : null;
 
   const labelData = worldData.filter(d => {
-
     const id = Number(d.id);
 
     if (!countryNames[id]) return false;
 
     const bounds = path.bounds(d);
 
-    const w =
-      bounds[1][0] - bounds[0][0];
-
-    const h =
-      bounds[1][1] - bounds[0][1];
+    const w = bounds[1][0] - bounds[0][0];
+    const h = bounds[1][1] - bounds[0][1];
 
     return (
       id === selectedId ||
       (w > 18 && h > 10)
     );
-
   });
 
   mapGroup.selectAll("text")
-
     .data(labelData)
-
     .enter()
-
     .append("text")
-
     .attr("class", "country-label")
-
     .attr("x", d => path.centroid(d)[0])
-
     .attr("y", d => path.centroid(d)[1])
-
     .text(d => countryNames[Number(d.id)]);
-
 }
 
 
@@ -1003,9 +844,7 @@ function addLabels(selectedCountry) {
 ===================================== */
 
 function getFocusBounds(country) {
-
   const id = Number(country.id);
-
   const area = focusAreas[id];
 
   if (!area) {
@@ -1013,35 +852,19 @@ function getFocusBounds(country) {
   }
 
   const points = [
-
     projection([area.west, area.south]),
-
     projection([area.west, area.north]),
-
     projection([area.east, area.south]),
-
     projection([area.east, area.north])
-
   ];
 
   const xs = points.map(p => p[0]);
-
   const ys = points.map(p => p[1]);
 
   return [
-
-    [
-      Math.min(...xs),
-      Math.min(...ys)
-    ],
-
-    [
-      Math.max(...xs),
-      Math.max(...ys)
-    ]
-
+    [Math.min(...xs), Math.min(...ys)],
+    [Math.max(...xs), Math.max(...ys)]
   ];
-
 }
 
 
@@ -1050,16 +873,12 @@ function getFocusBounds(country) {
 ===================================== */
 
 function openCountry(country) {
-
   currentCountry = country;
 
   const id = Number(country.id);
+  const name = countryNames[id] || "国名データ準備中";
 
-  const name =
-    countryNames[id] || "国名データ準備中";
-
-  document.getElementById("country-name").textContent =
-    name;
+  document.getElementById("country-name").textContent = name;
 
   document.getElementById("country-description").innerHTML =
     countryInfo[id] ||
@@ -1068,14 +887,8 @@ function openCountry(country) {
   document.getElementById("info")
     .classList.remove("hidden");
 
-  /*
-   * 選択した国の色を更新
-   */
-
   mapGroup.selectAll("path")
-
     .attr("class", d => {
-
       let classes = "country";
 
       if (currentMode === "climate") {
@@ -1087,16 +900,12 @@ function openCountry(country) {
       }
 
       return classes;
-
     });
 
   const bounds = getFocusBounds(country);
 
-  const centerX =
-    (bounds[0][0] + bounds[1][0]) / 2;
-
-  const centerY =
-    (bounds[0][1] + bounds[1][1]) / 2;
+  const centerX = (bounds[0][0] + bounds[1][0]) / 2;
+  const centerY = (bounds[0][1] + bounds[1][1]) / 2;
 
   const countryWidth = Math.max(
     bounds[1][0] - bounds[0][0],
@@ -1108,33 +917,21 @@ function openCountry(country) {
     1
   );
 
-  const scaleX =
-    width * 0.72 / countryWidth;
+  const scaleX = width * 0.72 / countryWidth;
+  const scaleY = height * 0.72 / countryHeight;
 
-  const scaleY =
-    height * 0.72 / countryHeight;
-
-  const scale = Math.min(
-    12,
-    scaleX,
-    scaleY
-  );
+  const scale = Math.min(12, scaleX, scaleY);
 
   const transform = d3.zoomIdentity
-
     .translate(
       width / 2 - scale * centerX,
       height / 2 - scale * centerY
     )
-
     .scale(scale);
 
   svg.transition()
-
     .duration(750)
-
     .call(zoom.transform, transform);
-
 }
 
 
@@ -1143,23 +940,14 @@ function openCountry(country) {
 ===================================== */
 
 const zoom = d3.zoom()
-
   .scaleExtent([1, 18])
-
   .on("zoom", event => {
-
-    mapGroup.attr(
-      "transform",
-      event.transform
-    );
-
+    mapGroup.attr("transform", event.transform);
   });
 
 svg.call(zoom);
 
-
 function showWorld() {
-
   currentCountry = null;
 
   document.getElementById("info")
@@ -1168,51 +956,28 @@ function showWorld() {
   drawWorld();
 
   svg.transition()
-
     .duration(750)
-
-    .call(
-      zoom.transform,
-      d3.zoomIdentity
-    );
-
+    .call(zoom.transform, d3.zoomIdentity);
 }
-
 
 function zoomIn() {
-
   svg.transition()
-
     .duration(300)
-
     .call(zoom.scaleBy, 1.4);
-
 }
-
 
 function zoomOut() {
-
   svg.transition()
-
     .duration(300)
-
     .call(zoom.scaleBy, 0.7);
-
 }
 
-
 function resetZoom() {
-
   if (currentCountry) {
-
     openCountry(currentCountry);
-
   } else {
-
     showWorld();
-
   }
-
 }
 
 
@@ -1221,14 +986,7 @@ function resetZoom() {
 ===================================== */
 
 async function changeMode(mode) {
-
   if (mode === "climate") {
-
-    /*
-     * 気候データの読み込みが成功するまで
-     * 一般地図の表示状態を維持する
-     */
-
     document.getElementById("mode-message").textContent =
       "気候区分データを準備しています……";
 
@@ -1240,17 +998,14 @@ async function changeMode(mode) {
     const success = await loadClimateData();
 
     if (!success) {
-
       currentMode = "normal";
 
       document.querySelectorAll(".mode-button")
         .forEach(button => {
-
           button.classList.toggle(
             "active",
             button.dataset.mode === "normal"
           );
-
         });
 
       document.getElementById("climate-legend")
@@ -1258,22 +1013,19 @@ async function changeMode(mode) {
 
       document.getElementById("mode-message")
         .textContent =
-          "気候区分図を表示できませんでした。一般地図に戻りました。";
+        "気候区分図を表示できませんでした。一般地図に戻りました。";
 
       drawWorld();
-
       return;
-
     }
 
     currentMode = "climate";
 
     document.getElementById("mode-message")
       .textContent =
-        "ケッペンの気候区分図を表示しています。";
+      "ケッペンの気候区分図を表示しています。";
 
   } else {
-
     currentMode = "normal";
 
     document.getElementById("climate-legend")
@@ -1284,22 +1036,18 @@ async function changeMode(mode) {
 
     document.getElementById("mode-message")
       .textContent =
-        "現在は一般地図を表示しています。";
-
+      "現在は一般地図を表示しています。";
   }
 
   document.querySelectorAll(".mode-button")
     .forEach(button => {
-
       button.classList.toggle(
         "active",
         button.dataset.mode === currentMode
       );
-
     });
 
   drawWorld();
-
 }
 
 
@@ -1310,15 +1058,10 @@ async function changeMode(mode) {
 document.querySelectorAll(
   ".mode-button[data-mode]"
 ).forEach(button => {
-
   button.addEventListener("click", () => {
-
     changeMode(button.dataset.mode);
-
   });
-
 });
-
 
 </script>
 
