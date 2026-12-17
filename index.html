@@ -302,11 +302,11 @@ button:disabled{opacity:.4}
 }
 #return-world-button.visible{display:block}
 .distribution-marker{cursor:pointer}
-.distribution-marker circle{stroke:#ffffff;stroke-width:2.2px;filter:drop-shadow(0 1px 1px #0005)}
-.distribution-marker text.marker-code{font-size:10px;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#fff;pointer-events:none}
-.distribution-marker text.marker-emoji{font-size:17px;pointer-events:none}
+.distribution-marker circle{stroke:#ffffff;stroke-width:1.5px;filter:drop-shadow(0 1px 1px #0005)}
+.distribution-marker text.marker-code{font-size:6px;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#fff;pointer-events:none}
+.distribution-marker text.marker-emoji{font-size:10px;pointer-events:none}
 .distribution-marker:focus{outline:none}
-.distribution-marker:focus circle{stroke:#172b3a;stroke-width:4px}
+.distribution-marker:focus circle{stroke:#172b3a;stroke-width:2.5px}
 
 </style>
 </head>
@@ -464,6 +464,9 @@ let worldData=[];
 let currentCountry=null;
 let currentMode="normal";
 let currentDistributionRegion="world";
+
+/* 現在の拡大率（マークの大きさを一定に保つために使う） */
+let currentZoomK=1;
 
 /* 州・地域ごとの表示範囲（経度・緯度） */
 const distributionRegions={
@@ -1575,7 +1578,18 @@ function openCountry(country){
   selectedName.textContent="選択中："+name;
   selectedName.classList.add("visible");
  }
- document.getElementById("info").classList.add("hidden");
+
+ /* 一般地図のときだけ、国名と国の説明を表示する。
+    テーマ別モードでは説明を表示しない。 */
+ const infoBox=document.getElementById("info");
+ if(currentMode==="normal"){
+  document.getElementById("country-description").innerHTML=
+   countryInfo[id]||"この国の詳しい説明は準備中です。";
+  infoBox.classList.remove("hidden");
+  infoBox.scrollIntoView({behavior:"smooth",block:"nearest"});
+ }else{
+  infoBox.classList.add("hidden");
+ }
 
  mapGroup.selectAll(".country")
   .classed("selected-country",d=>Number(d.id)===id);
@@ -1618,6 +1632,8 @@ const zoom=d3.zoom()
  .scaleExtent([1,18])
  .on("zoom",event=>{
   mapGroup.attr("transform",event.transform);
+  currentZoomK=event.transform.k;
+  updateMarkerScale();
   addLabels(currentCountry,event.transform.k);
  });
 
@@ -1922,6 +1938,13 @@ function createDistributionLegend(mode){
  box.style.display="block";
 }
 
+/* 地図を拡大してもマークの見た目の大きさが変わらないようにする */
+function updateMarkerScale(){
+ const k=currentZoomK||1;
+ mapGroup.selectAll(".distribution-marker")
+  .attr("transform",d=>"translate("+d.xy[0]+","+d.xy[1]+") scale("+(1/k)+")");
+}
+
 function drawDistributionMarkers(mode){
  const data=distributionModes[mode];
  if(!data){
@@ -1933,14 +1956,11 @@ function drawDistributionMarkers(mode){
  const markers=layer.selectAll("g")
   .data(data.points
    .filter(point=>pointInDistributionRegion(point,currentDistributionRegion))
-   .map(point=>({point,category:categoryByKey[point[2]]}))
+   .map(point=>({point,category:categoryByKey[point[2]],xy:projection([point[0],point[1]])}))
    .filter(d=>d.category))
   .enter().append("g")
   .attr("class","distribution-marker")
-  .attr("transform",d=>{
-   const xy=projection([d.point[0],d.point[1]]);
-   return "translate("+xy[0]+","+xy[1]+")";
-  })
+  .attr("transform",d=>"translate("+d.xy[0]+","+d.xy[1]+") scale("+(1/(currentZoomK||1))+")")
   .attr("role","button")
   .attr("tabindex",0)
   .attr("aria-label",d=>d.point[3]+"："+d.category.name)
@@ -1956,16 +1976,16 @@ function drawDistributionMarkers(mode){
    }
   });
  markers.append("circle")
-  .attr("r",13)
+  .attr("r",7)
   .attr("fill","#ffffff")
   .attr("stroke",d=>d.category.color)
-  .attr("stroke-width",2.5);
+  .attr("stroke-width",1.5);
 
  markers.append("text")
   .attr("class","marker-emoji")
   .attr("text-anchor","middle")
   .attr("dominant-baseline","central")
-  .attr("font-size","17px")
+  .attr("font-size","10px")
   .text(d=>d.category.emoji||"📍");
 
  markers.append("title").text(d=>d.point[3]+"："+d.category.name+"。タップして説明を見る");
