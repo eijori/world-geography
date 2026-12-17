@@ -56,6 +56,32 @@ h1{margin:0;font-size:23px}
  margin:8px 0 0;
 }
 
+/* 世界地図上で州を選べる枠 */
+.region-map-area{cursor:pointer;}
+.region-map-area rect{
+ fill:rgba(255,255,255,.035);
+ stroke:#245b43;
+ stroke-width:1.6;
+ stroke-dasharray:5 4;
+ vector-effect:non-scaling-stroke;
+}
+.region-map-area text{
+ fill:#173f2c;
+ font-size:13px;
+ font-weight:700;
+ text-anchor:middle;
+ paint-order:stroke;
+ stroke:#fff;
+ stroke-width:3px;
+ stroke-linejoin:round;
+ pointer-events:none;
+}
+.region-map-area:focus rect,.region-map-area:hover rect{
+ fill:rgba(255,220,90,.20);
+ stroke:#b36b00;
+ stroke-width:2.5;
+}
+
 #region-selector{
  display:none;
  margin:12px auto 4px;
@@ -1400,6 +1426,10 @@ function drawWorld(){
   .attr("fill",d=>getCountryFill(d))
   .on("click",(event,d)=>openCountry(d));
 
+ /* 分布図モードでは、世界地図上の州の枠からも選択できる */
+ if(isDistributionMode(currentMode) && currentDistributionRegion==="world"){
+  drawRegionSelectionOverlay();
+ }
 
  /* 海流 */
 
@@ -1742,6 +1772,34 @@ function drawDistributionMarkers(mode){
  markers.append("title").text(d=>d.point[3]+"："+d.category.name+"。タップして説明を見る");
 }
 
+function drawRegionSelectionOverlay(){
+ const layer=mapGroup.append("g").attr("class","region-selection-layer");
+ Object.entries(distributionRegions).forEach(([key,region])=>{
+  if(key==="world")return;
+  const [[minLon,minLat],[maxLon,maxLat]]=region.bounds;
+  const a=projection([minLon,maxLat]);
+  const b=projection([maxLon,minLat]);
+  const x=Math.min(a[0],b[0]);
+  const y=Math.min(a[1],b[1]);
+  const w=Math.abs(b[0]-a[0]);
+  const h=Math.abs(b[1]-a[1]);
+  const group=layer.append("g")
+   .attr("class","region-map-area")
+   .attr("role","button")
+   .attr("tabindex",0)
+   .attr("aria-label",region.name+"を拡大")
+   .on("click",()=>selectDistributionRegion(key))
+   .on("keydown",event=>{
+    if(event.key==="Enter"||event.key===" "){
+     event.preventDefault();
+     selectDistributionRegion(key);
+    }
+   });
+  group.append("rect").attr("x",x).attr("y",y).attr("width",w).attr("height",h).attr("rx",7);
+  group.append("text").attr("x",x+w/2).attr("y",y+h/2).text(region.name);
+ });
+}
+
 function pointInDistributionRegion(point,regionKey){
  if(!regionKey||regionKey==="world")return true;
  const region=distributionRegions[regionKey];
@@ -1903,7 +1961,7 @@ async function changeMode(mode){
  else if(isDistributionMode(mode)){
   createDistributionLegend(mode);
   regionSelector.classList.add("visible");
-  message.textContent="まず州・地域を選んでください。選択した地域に地図が拡大され、主な分布が記号で表示されます。";
+  message.textContent="世界地図の点線の枠、または下の州ボタンを押してください。選んだ州に拡大して分布を表示します。";
  }
 
 
