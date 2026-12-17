@@ -55,6 +55,37 @@ h1{margin:0;font-size:23px}
  color:#777;
  margin:8px 0 0;
 }
+
+#region-selector{
+ display:none;
+ margin:12px auto 4px;
+ padding:10px;
+ max-width:900px;
+ border:1px solid #d7e5dc;
+ border-radius:10px;
+ background:#f7fbf8;
+}
+#region-selector.visible{display:block}
+#region-selector h4{
+ margin:0 0 8px;
+ font-size:14px;
+ color:#245b43;
+}
+.region-button{
+ padding:9px 12px;
+ margin:4px;
+ border:1px solid #8aab96;
+ border-radius:8px;
+ background:white;
+ color:#245b43;
+ font-size:13px;
+}
+.region-button.active{
+ background:#245b43;
+ color:white;
+ border-color:#245b43;
+}
+
 #search-area{
  background:white;
  padding:10px;
@@ -237,6 +268,17 @@ button:disabled{opacity:.4}
 <button class="mode-button" data-mode="mining" onclick="changeMode('mining')">⛏️ 鉱産資源の分布図</button>
 <button class="mode-button" data-mode="industry" onclick="changeMode('industry')">🏭 工業の分布図</button>
 
+<div id="region-selector">
+ <h4>🧭 表示する州・地域を選択</h4>
+ <button class="region-button" data-region="asia" onclick="selectDistributionRegion('asia')">アジア州</button>
+ <button class="region-button" data-region="europe" onclick="selectDistributionRegion('europe')">ヨーロッパ州</button>
+ <button class="region-button" data-region="africa" onclick="selectDistributionRegion('africa')">アフリカ州</button>
+ <button class="region-button" data-region="northAmerica" onclick="selectDistributionRegion('northAmerica')">北アメリカ州</button>
+ <button class="region-button" data-region="southAmerica" onclick="selectDistributionRegion('southAmerica')">南アメリカ州</button>
+ <button class="region-button" data-region="oceania" onclick="selectDistributionRegion('oceania')">オセアニア州</button>
+ <button class="region-button" data-region="world" onclick="selectDistributionRegion('world')">世界全体に戻す</button>
+</div>
+
 <p id="mode-message">現在は一般地図を表示しています。</p>
 </div>
 
@@ -352,6 +394,18 @@ const path=d3.geoPath().projection(projection);
 let worldData=[];
 let currentCountry=null;
 let currentMode="normal";
+let currentDistributionRegion="world";
+
+/* 州・地域ごとの表示範囲（経度・緯度） */
+const distributionRegions={
+ asia:{name:"アジア州",bounds:[[25,-12],[180,82]]},
+ europe:{name:"ヨーロッパ州",bounds:[[-25,34],[62,72]]},
+ africa:{name:"アフリカ州",bounds:[[-20,-38],[55,38]]},
+ northAmerica:{name:"北アメリカ州",bounds:[[-170,5],[-50,85]]},
+ southAmerica:{name:"南アメリカ州",bounds:[[-82,-56],[-34,13]]},
+ oceania:{name:"オセアニア州",bounds:[[110,-48],[180,0]]},
+ world:{name:"世界全体",bounds:[[-180,-80],[180,85]]}
+};
 
 /* 農業・鉱業・工業モードを明示的に判定 */
 const DISTRIBUTION_MODE_KEYS=["agriculture","mining","industry"];
@@ -1659,7 +1713,10 @@ function drawDistributionMarkers(mode){
  const categoryByKey=Object.fromEntries(data.categories.map(c=>[c.key,c]));
  const layer=mapGroup.append("g").attr("class","distribution-layer");
  const markers=layer.selectAll("g")
-  .data(data.points.map(point=>({point,category:categoryByKey[point[2]]})).filter(d=>d.category))
+  .data(data.points
+   .filter(point=>pointInDistributionRegion(point,currentDistributionRegion))
+   .map(point=>({point,category:categoryByKey[point[2]]}))
+   .filter(d=>d.category))
   .enter().append("g")
   .attr("class","distribution-marker")
   .attr("transform",d=>{
@@ -1683,6 +1740,48 @@ function drawDistributionMarkers(mode){
  markers.append("circle").attr("r",11).attr("fill",d=>d.category.color);
  markers.append("text").attr("class","marker-code").attr("y",.5).text(d=>d.category.code);
  markers.append("title").text(d=>d.point[3]+"："+d.category.name+"。タップして説明を見る");
+}
+
+function pointInDistributionRegion(point,regionKey){
+ if(!regionKey||regionKey==="world")return true;
+ const region=distributionRegions[regionKey];
+ if(!region)return true;
+ const [[minLon,minLat],[maxLon,maxLat]]=region.bounds;
+ return point[0]>=minLon&&point[0]<=maxLon&&point[1]>=minLat&&point[1]<=maxLat;
+}
+
+function selectDistributionRegion(regionKey){
+ if(!isDistributionMode(currentMode))return;
+ if(!distributionRegions[regionKey])return;
+
+ currentDistributionRegion=regionKey;
+ document.querySelectorAll(".region-button").forEach(button=>{
+  button.classList.toggle("active",button.dataset.region===regionKey);
+ });
+
+ const region=distributionRegions[regionKey];
+ document.getElementById("mode-message").textContent=
+  regionKey==="world"
+   ? "世界全体の分布を表示しています。"
+   : region.name+"を拡大して、主な分布を表示しています。";
+
+ document.getElementById("info").classList.add("hidden");
+ drawWorld();
+
+ const [[minLon,minLat],[maxLon,maxLat]]=region.bounds;
+ const a=projection([minLon,maxLat]);
+ const b=projection([maxLon,minLat]);
+ const boxWidth=Math.abs(b[0]-a[0]);
+ const boxHeight=Math.abs(b[1]-a[1]);
+ const scale=regionKey==="world" ? 1 :
+  Math.max(1,Math.min(5.2,(width-110)/boxWidth,(height-90)/boxHeight));
+ const centerX=(a[0]+b[0])/2;
+ const centerY=(a[1]+b[1])/2;
+ const transform=d3.zoomIdentity
+  .translate(width/2-centerX*scale,height/2-centerY*scale)
+  .scale(scale);
+
+ svg.transition().duration(650).call(zoom.transform,transform);
 }
 
 function showDistributionInfo(point,category){
@@ -1721,6 +1820,12 @@ async function changeMode(mode){
  document.getElementById("info").classList.add("hidden");
 
  const message=document.getElementById("mode-message");
+ const regionSelector=document.getElementById("region-selector");
+ regionSelector.classList.remove("visible");
+ currentDistributionRegion="world";
+ document.querySelectorAll(".region-button").forEach(button=>{
+  button.classList.toggle("active",button.dataset.region==="world");
+ });
 
  let success=true;
 
@@ -1797,7 +1902,8 @@ async function changeMode(mode){
  /* 農業・鉱業・工業 */
  else if(isDistributionMode(mode)){
   createDistributionLegend(mode);
-  message.textContent="一般地図の上に主な分布を記号で表示しています。記号をタップすると詳しい説明が出ます。";
+  regionSelector.classList.add("visible");
+  message.textContent="まず州・地域を選んでください。選択した地域に地図が拡大され、主な分布が記号で表示されます。";
  }
 
 
