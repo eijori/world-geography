@@ -2699,6 +2699,19 @@ function atlasPie(parts){const valid=parts.filter(p=>Number.isFinite(p[1])&&p[1]
 function atlasTrend(points){const a=points.filter(x=>Number.isFinite(x.value)).sort((x,y)=>+x.date-+y.date);if(a.length<2)return '<p>人口推移データなし</p>';const lo=Math.min(...a.map(x=>x.value)),hi=Math.max(...a.map(x=>x.value));const coords=a.map((x,i)=>`${10+i*300/(a.length-1)},${95-80*(x.value-lo)/(hi-lo||1)}`).join(' ');return `<svg viewBox="0 0 320 115" style="width:100%;height:auto;touch-action:auto" role="img" aria-label="人口推移グラフ"><polyline points="${coords}" fill="none" stroke="#287d61" stroke-width="3"/><text x="8" y="111" font-size="11">${a[0].date}年</text><text x="310" y="111" font-size="11" text-anchor="end">${a[a.length-1].date}年</text></svg><small>${atlasNum(a[0].value,'人')} → ${atlasNum(a[a.length-1].value,'人')}</small>`;}
 async function atlasFetch(url){const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
 async function atlasWb(id,code,years=3){try{const a=await atlasFetch(`https://api.worldbank.org/v2/country/${id}/indicator/${code}?format=json&per_page=70&date=1960:2030`);const rows=Array.isArray(a)&&Array.isArray(a[1])?a[1].filter(x=>Number.isFinite(x.value)):[];return rows.slice(0,years);}catch(e){return [];}}
+/* 主要国のオフライン統計。人口・GDPは2024年の世界銀行WDI公表値。
+出典: https://www.worldofthemaps.com/atlas/population-total
+https://visualecon.com/explore/top-10-economies
+数値は取得時点のスナップショットであり、後日の改訂は自動反映されません。 */
+const atlasOffline={392:{iso:"JPN",pop:123975371,gdp:4190008188358.57,capital:"東京",lang:"日本語",flag:"🇯🇵"},840:{iso:"USA",pop:340110988,gdp:29298013000000,capital:"ワシントンD.C.",lang:"英語（連邦レベルの指定に注意）",flag:"🇺🇸"},156:{iso:"CHN",pop:1408975000,gdp:18729668435848,capital:"北京",lang:"中国語（普通話）",flag:"🇨🇳"},356:{iso:"IND",pop:1450935791,gdp:3760813470500.86,capital:"ニューデリー",lang:"ヒンディー語・英語など",flag:"🇮🇳"},76:{iso:"BRA",pop:211998573,gdp:2185821610689.31,capital:"ブラジリア",lang:"ポルトガル語",flag:"🇧🇷"},276:{iso:"DEU",pop:83516593,gdp:4685592577804.69,capital:"ベルリン",lang:"ドイツ語",flag:"🇩🇪"},826:{iso:"GBR",pop:69226000,gdp:3695539513534.15,capital:"ロンドン",lang:"英語",flag:"🇬🇧"},250:{iso:"FRA",pop:68551653,gdp:3160442622465.08,capital:"パリ",lang:"フランス語",flag:"🇫🇷"},643:{iso:"RUS",pop:143533851,gdp:2186462268813.08,capital:"モスクワ",lang:"ロシア語",flag:"🇷🇺"},124:{iso:"CAN",pop:41288599,gdp:2270076189683.46,capital:"オタワ",lang:"英語・フランス語",flag:"🇨🇦"},36:{iso:"AUS",pop:27196812,gdp:1757022451652.83,capital:"キャンベラ",lang:"英語（事実上）",flag:"🇦🇺"},410:{iso:"KOR",pop:51751065,gdp:1875388209406.8,capital:"ソウル",lang:"韓国語",flag:"🇰🇷"},360:{iso:"IDN",pop:283487931,gdp:1396301788461.69,capital:"ジャカルタ",lang:"インドネシア語",flag:"🇮🇩"},484:{iso:"MEX",pop:130861007,gdp:1830489311088.89,capital:"メキシコシティ",lang:"スペイン語など",flag:"🇲🇽"},710:{iso:"ZAF",pop:64007187,gdp:null,capital:"プレトリア（行政）",lang:"ズールー語・コサ語・英語など",flag:"🇿🇦"}};
+function atlasOfflinePack(id){
+ const o=atlasOffline[id];if(!o)return null;
+ const entries=[['pop',{value:o.pop,date:'2024'}]];
+ if(o.gdp!==null){entries.push(['gdp',{value:o.gdp,date:'2024'}],['gdpPc',{value:o.gdp/o.pop,date:'2024（GDP÷人口の参考計算）'}]);}
+ const rc={cca3:o.iso,capital:[o.capital],languages:{main:o.lang},flag:o.flag,unMember:true};
+ return {rc,entries,trend:[],offline:true};
+}
+
 const atlasCache=new Map();
 async function atlasRender(id){
  const target=document.getElementById('country-description');
@@ -2707,7 +2720,9 @@ async function atlasRender(id){
  const code=String(id).padStart(3,'0');
  target.innerHTML=`<p>${original}</p><div class="atlas-note">国別統計を取得しています。取得できた項目から表示します。</div>`;
  let rc=null,entries=[],trend=[];
- if(atlasCache.has(code)){
+ if(atlasOffline[id]){
+  ({rc,entries,trend}=atlasOfflinePack(id));
+ }else if(atlasCache.has(code)){
   ({rc,entries,trend}=atlasCache.get(code));
  }else{
   try{
@@ -2730,13 +2745,13 @@ async function atlasRender(id){
   if(rc || entries.length)atlasCache.set(code,{rc,entries,trend});
  }
  if(atlasPending.token!==token||currentMode!=='normal'||!currentCountry||Number(currentCountry.id)!==Number(id))return;
- const d=Object.fromEntries(entries), flag=rc?.flags?.svg?`<img src="${atlasEsc(rc.flags.svg)}" alt="国旗" style="width:100px;max-width:30%;border:1px solid #ddd;border-radius:4px">`:'';
+ const d=Object.fromEntries(entries), flag=rc?.flag?`<span style="font-size:48px">${rc.flag}</span>`:rc?.flags?.svg?`<img src="${atlasEsc(rc.flags.svg)}" alt="国旗" style="width:100px;max-width:30%;border:1px solid #ddd;border-radius:4px">`:'';
  const capital=(rc?.capital||[]).join('・');const langs=rc?.languages?Object.values(rc.languages).join('・'):'';
  const orgs=[rc?.unMember?'国際連合（UN）':'',...(rc?.continents||[])].filter(Boolean).join('・');
  const emp=['agri','industry','service'].map((k,i)=>[['第一次産業','第二次産業','第三次産業'][i],d[k]?.value]);
  const placeholder=['人口ピラミッド','使用言語内訳','宗教内訳','民族・人種構成','発電方法内訳','主要生産物内訳','輸出品上位','輸入品上位','輸出相手国','輸入相手国','主要都市','独立年','旧宗主国','先住民','政治体制','雨温図（代表都市別）','世界遺産の例'];
  const missing=placeholder.map(x=>atlasRow(x,'未収録（資料確認後に追加）')).join('');
- target.innerHTML=`<div class="atlas-note">統計は取得できた最新年を表示。未収録項目は推測せず明示しています。</div><div class="atlas-grid">
+ target.innerHTML=`<div class="atlas-note">主要15か国は保存済み2024年統計を即時表示します。その他の国はオンライン取得を試みます。未収録項目は推測しません。</div><div class="atlas-grid">
  ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(countryNames[id]||rc?.name?.common||''))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'未収録')}</div></div>`)}
  ${atlasCard('👥 人口・人口動態',atlasMetric(d,'pop','人')+atlasMetric(d,'growth','%')+atlasMetric(d,'density','人/km²')+atlasMetric(d,'fertility','人')+atlasMetric(d,'infant','‰')+atlasTrend(trend))}
  ${atlasCard('💰 経済',atlasMetric(d,'gni','US$')+atlasMetric(d,'gniPc','US$')+atlasMetric(d,'gdp','US$')+atlasMetric(d,'gdpPc','US$'))}
