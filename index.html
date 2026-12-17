@@ -342,6 +342,20 @@ button:disabled{opacity:.4}
 .atlas-note{font-size:13px;line-height:1.8;padding:9px 12px;background:#eef6f1;border-radius:9px}
 .atlas-card p{font-size:15px;line-height:1.85}
 @media(max-width:600px){.atlas-grid{grid-template-columns:minmax(0,1fr)}.atlas-card{padding:15px}.atlas-row{display:block}.atlas-row span{display:block;font-size:13px;margin-bottom:3px}.atlas-row strong{display:block;font-size:16px}}
+
+/* Compact country encyclopedia: tap a heading to expand */
+.atlas-grid{gap:8px;margin-top:10px}
+.atlas-card{padding:0;border-radius:11px;overflow:hidden}
+.atlas-card summary{cursor:pointer;list-style:none;font-size:16px;font-weight:700;line-height:1.4;color:#174b38;padding:12px 15px;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.atlas-card summary::-webkit-details-marker{display:none}
+.atlas-card summary:after{content:'＋';font-size:19px;color:#327d61;flex-shrink:0}
+.atlas-card[open] summary:after{content:'−'}
+.atlas-card[open] summary{background:#eff7f1;border-bottom:1px solid #dbe8df}
+.atlas-card-body{padding:9px 15px 14px}
+.atlas-row{padding:7px 0;font-size:14px}
+.atlas-row strong{font-size:14px}
+.atlas-note{font-size:12px;padding:6px 10px}
+@media(max-width:600px){.atlas-card{padding:0}.atlas-card summary{font-size:16px;padding:11px 13px}.atlas-card-body{padding:7px 13px 12px}.atlas-row{padding:6px 0}.atlas-row strong{font-size:15px}}
 </style>
 </head>
 
@@ -2703,7 +2717,7 @@ const atlasIndicators={
 };
 const atlasPending={};
 function atlasEsc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function atlasCard(title,body){return `<section class="atlas-card"><h3>${title}</h3>${body}</section>`;}
+function atlasCard(title,body){const open=/基本情報|人口・人口動態/.test(title)?' open':'';return `<details class="atlas-card"${open}><summary>${title}</summary><div class="atlas-card-body">${body}</div></details>`;}
 function atlasRow(name,value){return `<div class="atlas-row"><span>${name}</span><strong>${value||'未収録'}</strong></div>`;}
 function atlasNum(n,unit=''){return Number.isFinite(n)?Number(n).toLocaleString('ja-JP',{maximumFractionDigits:unit==='人'||unit==='US$'?0:2})+unit:'未収録';}
 function atlasMetric(d,key,unit=''){const a=d[key];return atlasRow(atlasIndicators[key][0],a?atlasNum(a.value,unit)+` <small>(${a.date}年)</small>`:'未収録（確認済みの数値なし）');}
@@ -2797,7 +2811,7 @@ async function atlasRender(id){
  const emp=['agri','industry','service'].map((k,i)=>[['第一次産業','第二次産業','第三次産業'][i],d[k]?.value]);
  const placeholder=['人口ピラミッド','使用言語内訳','宗教内訳','民族・人種構成','発電方法内訳','主要生産物内訳','輸出品上位','輸入品上位','輸出相手国','輸入相手国','世界遺産の例'];
  const missing=placeholder.map(x=>atlasRow(x,'未収録（資料確認後に追加）')).join('');
- target.innerHTML=`<div class="atlas-note">主要15か国は保存済み2024年統計を表示します。さらに50か国は首都・言語・国旗を保存済みです。その他の国は既存の国別説明を表示します。未収録項目は推測しません。</div><div class="atlas-grid">
+ target.innerHTML=`<div class="atlas-note">見出しをタップすると詳細が開きます。保存済み情報を表示し、未収録の数値は推測しません。</div><div class="atlas-grid">
  ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(countryNames[id]||rc?.name?.common||''))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'未収録')}</div></div>`)}
  ${atlasCard('👥 人口・人口動態',atlasMetric(d,'pop','人')+atlasMetric(d,'growth','%')+atlasMetric(d,'density','人/km²')+atlasMetric(d,'fertility','人')+atlasMetric(d,'infant','‰')+atlasTrend(trend))}
  ${atlasCard('💰 経済',atlasMetric(d,'gni','US$')+atlasMetric(d,'gniPc','US$')+atlasMetric(d,'gdp','US$')+atlasMetric(d,'gdpPc','US$'))}
