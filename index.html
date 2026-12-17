@@ -372,6 +372,19 @@ button:disabled{opacity:.4}
 #country-description .atlas-note{background:#242426;color:#c4c4c9}
 #country-description .atlas-card p,#country-description .atlas-card small{color:#e1e1e4}
 #country-description .atlas-card[hidden]{display:none}
+
+/* White country information theme: overrides old dark tab styles. */
+#country-description:has(.atlas-tabs){background:#ffffff!important;color:#172b25!important}
+#country-description .atlas-tabs{background:#ffffff!important}
+#country-description .atlas-tab{background:#edf2ef!important;color:#273e35!important;border:1px solid #dbe5df!important}
+#country-description .atlas-tab.active{background:#09996a!important;color:#ffffff!important;border-color:#09996a!important}
+#country-description .atlas-card{background:#f7f9f8!important;color:#172b25!important;border:1px solid #e2eae5!important}
+#country-description .atlas-card summary{color:#164c38!important}
+#country-description .atlas-card[open] summary{background:#edf7f0!important;border-color:#dce9e0!important}
+#country-description .atlas-card-body,#country-description .atlas-row,#country-description .atlas-row strong{color:#1e302a!important}
+#country-description .atlas-note{background:#edf7f1!important;color:#425c4e!important}
+#country-description .atlas-card p,#country-description .atlas-card small{color:#53665b!important}
+
 </style>
 </head>
 
@@ -2808,6 +2821,14 @@ const atlasCache=new Map();
 // Pew Research Center, Religious Composition by Country 2010-2020, 2020 estimates.
 // Percentages below are published rounded percentages; <1% categories are not fabricated.
 const atlasReligionVerified={
+  392:[['無宗教', 57.5], ['仏教', 37.2], ['その他の宗教', 2.9], ['キリスト教', 2.2]],
+  840:[['キリスト教', 64], ['無宗教', 29.7], ['ユダヤ教', 1.7], ['仏教', 1.3], ['イスラム教', 1.2], ['その他の宗教', 1.2]],
+  156:[['無宗教', 89.6], ['仏教', 3.7], ['その他の宗教', 3], ['キリスト教', 1.8], ['イスラム教', 1.8]],
+  356:[['ヒンドゥー教', 79.4], ['イスラム教', 15.2], ['その他の宗教', 2.5], ['キリスト教', 2.2]],
+  76:[['キリスト教', 80.7], ['無宗教', 13.5], ['その他の宗教', 5.7]],
+  276:[['キリスト教', 56.2], ['無宗教', 36.1], ['イスラム教', 6.5]],
+  826:[['キリスト教', 49.4], ['無宗教', 40.2], ['イスラム教', 6.4], ['ヒンドゥー教', 1.7], ['その他の宗教', 1.4]],
+  360:[['イスラム教', 87], ['キリスト教', 10.3], ['ヒンドゥー教', 1.6]],
   8:[['キリスト教',88.5],['無宗教',9.2],['その他の宗教',1]],
   12:[['キリスト教',17.8],['イスラム教',74.5],['無宗教',7.7]],
   24:[['キリスト教',93],['無宗教',6.1]],
@@ -2821,7 +2842,7 @@ function atlasVerifiedBars(parts){
  return parts.slice().sort((a,b)=>b[1]-a[1]).map(([label,n])=>
  `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:10px"><span>${atlasEsc(label)}</span><b>${n.toFixed(1)}%</b></div><div style="background:#e8edf0;height:13px;border-radius:9px;overflow:hidden"><div style="height:100%;width:${Math.min(100,n)}%;background:#179b74;border-radius:9px"></div></div></div>`).join('');
 }
-function atlasReligionCard(id){const a=atlasReligionVerified[Number(id)];return atlasVerifiedBars(a)+(a?'<small>2020年推計。出典：Pew Research Center（2025年公表）。1%未満の分類は省略しているため合計が100%にならない場合があります。</small>':'');}
+function atlasReligionCard(id){const a=atlasReligionVerified[Number(id)];return atlasVerifiedBars(a)+(a?'<small>2020年推計。出典：Pew Research Center（2025年公表）。1%未満など一部の分類は省略しているため合計が100%にならない場合があります。</small>':'');}
 
 async function atlasRender(id){
  const target=document.getElementById('country-description');
@@ -2860,12 +2881,12 @@ async function atlasRender(id){
  ${atlasCard('📋 今後の詳細データ',missing)}
  </div><p class="atlas-note">出典：世界銀行 World Development Indicators、REST Countries。保存済みデータはオフラインで表示できます。各統計の年は項目ごとに異なります。</p>`;
  // Categories filter existing cards; the details remain individually expandable.
- const groups=[['概要',[0,9]],['人口',[1]],['経済',[2,3,4]],['宗教',[5]],['社会',[6,7]],['気候',[8]],['未収録',[10]]];
+ const groups=[['概要',[0,5,9]],['人口',[1]],['経済',[2,3,4]],['宗教',[5]],['社会',[6,7]],['気候',[8]],['未収録',[10]]];
  const tabs=document.createElement('nav');tabs.className='atlas-tabs';tabs.setAttribute('aria-label','国別情報の分類');
  const cards=[...target.querySelectorAll('.atlas-grid > .atlas-card')];
  groups.forEach(([label,indices],i)=>{const b=document.createElement('button');b.type='button';b.className='atlas-tab'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');cards.forEach((c,j)=>{c.hidden=!indices.includes(j)});};tabs.appendChild(b)});
  target.insertBefore(tabs,target.querySelector('.atlas-grid'));
- cards.forEach((c,j)=>{c.hidden=![0,9].includes(j)});
+ cards.forEach((c,j)=>{c.hidden=![0,5,9].includes(j)});
 
 }
 
