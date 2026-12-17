@@ -12,12 +12,12 @@
 body{
  margin:0;
  font-family:sans-serif;
- background:#f3f7f5;
- color:#263b32;
+ background:#f4f7f5;
+ color:#24382f;
 }
 header{
  padding:15px;
- background:#245b43;
+ background:#255c44;
  color:white;
  text-align:center;
 }
@@ -102,7 +102,7 @@ h1{margin:0;font-size:23px}
 #map-container{
  width:100%;
  overflow:hidden;
- background:#dceef2;
+ background:#dfeff4;
 }
 svg{
  width:100%;
@@ -111,11 +111,11 @@ svg{
  touch-action:none;
 }
 .country{
- stroke:white;
- stroke-width:.6px;
+ stroke:#ffffff;
+ stroke-width:.65px;
  cursor:pointer;
 }
-.country:hover{filter:brightness(.9)}
+.country:hover{filter:brightness(.94)}
 .selected-country{
  stroke:#163d29!important;
  stroke-width:2px!important;
@@ -434,7 +434,7 @@ button:disabled{opacity:.4}
 <button id="return-world-button" onclick="selectDistributionRegion('world')">🌍 世界地図に戻る</button>
 <h3 id="distribution-legend-title">分布図の凡例</h3>
 <div id="distribution-legend-content" class="legend-items"></div>
-<p class="source-note">色は農業地域の区分、絵文字は作物などの主な産地です。色分けは学習用の概略です。</p>
+<p class="source-note">色は農業地域の区分、絵文字は作物や資源・工業の主な産地です。色分けは学習用の概略です。</p>
 </div>
 
 <div id="info" class="hidden">
@@ -848,13 +848,13 @@ function setStatus(message){
 
 
 /* =========================
-土壌分類
+土壌分類（パステル・落ち着いたトーン）
 ========================= */
 
 const soilTypes={
  tropical:{
   name:"熱帯の赤色土・ラトソル",
-  color:"#C45A47",
+  color:"#E8998D",
   ids:[
    76,170,218,68,862,32,600,604,152,
    180,178,24,120,266,834,404,800,646,
@@ -867,7 +867,7 @@ const soilTypes={
  },
  desert:{
   name:"砂漠土",
-  color:"#ECC45A",
+  color:"#F7DC88",
   ids:[
    12,504,434,788,818,682,784,634,414,512,
    887,760,368,364,4,586,398,860,795,762,
@@ -876,7 +876,7 @@ const soilTypes={
  },
  grassland:{
   name:"草原土・黒土",
-  color:"#957752",
+  color:"#C4AA8A",
   ids:[
    643,398,496,804,112,616,642,100,348,
    703,203,756,40,276,840,124,32,
@@ -885,7 +885,7 @@ const soilTypes={
  },
  temperate:{
   name:"温帯の森林土壌",
-  color:"#6DA376",
+  color:"#9ECBA5",
   ids:[
    392,410,408,156,276,250,724,380,826,
    528,56,208,752,578,246,616,804,300,
@@ -896,7 +896,7 @@ const soilTypes={
  },
  podzol:{
   name:"ポドゾル（冷帯の土壌）",
-  color:"#8F96BD",
+  color:"#B4B9DC",
   ids:[
    643,752,578,246,124,840,276,208,233,
    428,440,112,616,804,398
@@ -904,7 +904,7 @@ const soilTypes={
  },
  volcanic:{
   name:"火山灰土など",
-  color:"#589E8E",
+  color:"#8AC8B8",
   ids:[
    392,360,608,458,764,704,104,116,418,
    36,554,242,548,90,598,76,152,68,604
@@ -914,13 +914,13 @@ const soilTypes={
 
 
 /* =========================
-宗教分類
+宗教分類（パステル・落ち着いたトーン）
 ========================= */
 
 const religionTypes={
  christian:{
   name:"キリスト教",
-  color:"#E7BE5A",
+  color:"#F4D58D",
   ids:[
    840,124,36,554,76,32,152,858,862,170,
    218,68,600,604,188,591,214,332,340,
@@ -936,7 +936,7 @@ const religionTypes={
  },
  islam:{
   name:"イスラム教",
-  color:"#3A9E6E",
+  color:"#84C7A6",
   ids:[
    682,784,634,414,512,887,760,368,364,4,
    586,50,360,12,504,434,788,818,729,706,
@@ -948,12 +948,12 @@ const religionTypes={
  },
  hindu:{
   name:"ヒンドゥー教",
-  color:"#E38243",
+  color:"#F3AE82",
   ids:[356,524,64,50]
  },
  buddhist:{
   name:"仏教",
-  color:"#D4729F",
+  color:"#E8A6C4",
   ids:[
    392,156,496,764,104,116,418,704,144,
    410,408,360,458,626,64,524,50
@@ -961,12 +961,12 @@ const religionTypes={
  },
  judaism:{
   name:"ユダヤ教",
-  color:"#5D8FD1",
+  color:"#9BBCE8",
   ids:[376]
  },
  mixed:{
   name:"多宗教・伝統宗教など",
-  color:"#818C9C",
+  color:"#B4BECB",
   ids:[
    566,710,404,834,800,646,108,231,288,384,
    324,270,686,430,694,562,854,768,204,120,
@@ -976,7 +976,7 @@ const religionTypes={
  },
  nonreligious:{
   name:"無宗教・その他",
-  color:"#B0BFC9",
+  color:"#CFD8DF",
   ids:[156,408,643,203,233,428,440,112,804,496]
  }
 };
@@ -1098,7 +1098,7 @@ function createSimpleLegend(containerId,typeData,includeNoData=false){
   const item=document.createElement("span");
   item.className="legend-item";
   item.innerHTML=
-   `<span class="legend-color" style="background:#D5D5D0"></span>データなし・未分類`;
+   `<span class="legend-color" style="background:#DFE3E0"></span>データなし・未分類`;
   container.appendChild(item);
  }
 }
@@ -1380,7 +1380,7 @@ function getSoilColor(countryId){
 
  const category=soilCountryMap[countryId];
 
- if(!category)return "#D5D5D0";
+ if(!category)return "#DFE3E0";
 
  return soilTypes[category].color;
 }
@@ -1389,7 +1389,7 @@ function getReligionColor(countryId){
 
  const category=religionCountryMap[countryId];
 
- if(!category)return "#D5D5D0";
+ if(!category)return "#DFE3E0";
 
  return religionTypes[category].color;
 }
@@ -1416,12 +1416,12 @@ function getCountryFill(d){
   return "rgba(255,255,255,0)";
  }
 
- /* アフリカ以外の州の農業地域の色分けを見せるときは、色のない陸地をうすいベージュにする */
+ /* アフリカ以外の州の農業地域の色分けを見せるときは、色のない陸地をやさしいベージュにする */
  if(currentMode==="agriculture"&&currentDistributionRegion!=="world"&&agriRegionZones[currentDistributionRegion]){
-  return "#ebe8e0";
+  return "#EFECE4";
  }
 
- return "#c6ddc9";
+ return "#CBE0CE";
 }
 
 
@@ -1440,7 +1440,7 @@ function drawWorld(){
   .attr("y",0)
   .attr("width",width)
   .attr("height",height)
-  .attr("fill","#dceef2");
+  .attr("fill","#dfeff4");
 
 
  /* 気候図 */
@@ -1693,7 +1693,7 @@ function resetZoom(){
 
 const distributionModes={
  agriculture:{
-  title:"🌾 農業の主な分布",
+  title:"🌾 農業・林業の主な分布",
   categories:[
    {key:"rice",name:"稲作",code:"米",emoji:"🍚",color:"#218c45"},
    {key:"wheat",name:"小麦",code:"小",emoji:"🌾",color:"#c49a32"},
@@ -1713,7 +1713,8 @@ const distributionModes={
    {key:"tea",name:"茶",code:"茶",emoji:"🍵",color:"#5a9b55"},
    {key:"rubber",name:"天然ゴム",code:"ゴ",emoji:"🛞",color:"#8b6bb0"},
    {key:"livestock",name:"牧畜・酪農",code:"牧",emoji:"🐑",color:"#4c91b8"},
-   {key:"sugar",name:"さとうきび",code:"糖",emoji:"🍬",color:"#62a83b"}
+   {key:"sugar",name:"さとうきび",code:"糖",emoji:"🍬",color:"#62a83b"},
+   {key:"forestry",name:"林業",code:"林",emoji:"🌲",color:"#3c7a57"}
   ],
   points:[
    [-100,40,"wheat","アメリカ・グレートプレーンズ","小麦の大規模な企業的穀物農業"],
@@ -1819,7 +1820,14 @@ const distributionModes={
    [-86,15,"banana","ホンジュラス","バナナの輸出"],
    [-84,10,"banana","コスタリカ","バナナ・コーヒーの栽培"],
    [-79,22,"sugar","キューバ","さとうきびの栽培"],
-   [105,5,"plantation","東南アジア島しょ部","天然ゴム・油やしなどのプランテーション"]
+   [105,5,"plantation","東南アジア島しょ部","天然ゴム・油やしなどのプランテーション"],
+   /* 林業の追加プロット */
+   [-123,50,"forestry","カナダ西岸（ブリティッシュコロンビア）","針葉樹林の林業・製材がさかん"],
+   [-75,49,"forestry","カナダ東部・ケベック","針葉樹林の林業・パルプ・製紙"],
+   [16,62,"forestry","スウェーデン・フィンランド","針葉樹林（タイガ）を利用した林業・木材パルプ"],
+   [85,60,"forestry","ロシア・シベリア","広大な針葉樹林（タイガ）の林業"],
+   [-60,-5,"forestry","アマゾン川流域周辺","熱帯林の木材・林産資源"],
+   [114,-1,"forestry","ボルネオ島・スマトラ島","熱帯林・木材資源"]
   ]
  },
  mining:{
@@ -1831,6 +1839,7 @@ const distributionModes={
    {key:"copper",name:"銅",code:"銅",emoji:"🟠",color:"#c77a32"},
    {key:"bauxite",name:"ボーキサイト",code:"ボ",emoji:"🪨",color:"#d94d32"},
    {key:"gold",name:"金",code:"金",emoji:"🥇",color:"#d6a900"},
+   {key:"silver",name:"銀",code:"銀",emoji:"🥈",color:"#8e99a4"},
    {key:"uranium",name:"ウラン",code:"ウ",emoji:"☢️",color:"#8a69b5"},
    {key:"tin",name:"すず",code:"錫",emoji:"🔩",color:"#73899b"},
    {key:"diamond",name:"ダイヤモンド",code:"D",emoji:"💎",color:"#39a9c9"}
@@ -1887,7 +1896,6 @@ const distributionModes={
    [-80,47,"gold","カナダ・カナダ楯状地","金・ニッケルなど"],
    [-67,9,"oil","ベネズエラ","石油"],
    [-77,18,"bauxite","ジャマイカ","ボーキサイト"],
-   /* 追加プロット（鉱産資源） */
    [118,-22,"iron","オーストラリア・ピルバラ","鉄鉱石の世界的な輸出産地"],
    [142,-12,"bauxite","オーストラリア・ヨーク岬半島","ボーキサイト（ウェイパなど）"],
    [114,-2,"oil","インドネシア・カリマンタン／スマトラ","石油・天然ガス"],
@@ -1900,7 +1908,12 @@ const distributionModes={
    [112,40,"coal","中国・華北（山西省など）","石炭の主要産地"],
    [-77,-12,"copper","ペルー・アンデス","銅・銀などの鉱産資源"],
    [-15,24,"iron","モーリタニア","鉄鉱石"],
-   [10,-8,"diamond","アンゴラ","ダイヤモンド"]
+   [10,-8,"diamond","アンゴラ","ダイヤモンド"],
+   /* 銀の追加プロット */
+   [-103,23,"silver","メキシコ中央高原","銀の世界的な主要産地"],
+   [-76,-11,"silver","ペルー・アンデス高地","銀・銅・亜鉛などの産出"],
+   [-66,-19,"silver","ボリビア・ポトシ周辺","銀・すずなどの鉱山地域"],
+   [-116,44,"silver","アメリカ西部・ロッキー周辺","銀・金・銅などの産出"]
   ]
  },
  industry:{
@@ -1911,7 +1924,11 @@ const distributionModes={
    {key:"electronics",name:"電子・半導体工業",code:"電",emoji:"💻",color:"#7a58b5"},
    {key:"petro",name:"石油化学工業",code:"石",emoji:"🛢️",color:"#d58b2a"},
    {key:"textile",name:"繊維工業",code:"繊",emoji:"🧵",color:"#d45c91"},
-   {key:"machinery",name:"機械工業",code:"機",emoji:"⚙️",color:"#348d70"}
+   {key:"machinery",name:"機械工業",code:"機",emoji:"⚙️",color:"#348d70"},
+   {key:"shipbuilding",name:"造船業",code:"船",emoji:"🚢",color:"#1f7a8c"},
+   {key:"aerospace",name:"航空機産業",code:"空",emoji:"✈️",color:"#4c6ef5"},
+   {key:"aluminum",name:"アルミニウム精錬業",code:"ア",emoji:"⚡",color:"#6b8cae"},
+   {key:"space",name:"宇宙産業",code:"宇",emoji:"🚀",color:"#5f3dc4"}
   ],
   points:[
    [-85,42,"auto","アメリカ五大湖周辺","自動車・機械工業"],
@@ -1957,7 +1974,6 @@ const distributionModes={
    [-81,35,"textile","アメリカ南東部","繊維工業"],
    [-80,43,"auto","カナダ・オンタリオ州","自動車工業"],
    [-99,19,"auto","メキシコシティ周辺","自動車・機械工業"],
-   /* 追加プロット（工業） */
    [-74,41,"machinery","アメリカ北東部メガロポリス","多様な機械・化学・金融など"],
    [9,48,"auto","ドイツ南西部","自動車・精密機械工業"],
    [9,45.5,"textile","イタリア北部（ミラノ・トリノ周辺）","繊維・ファッション・機械工業"],
@@ -1965,16 +1981,34 @@ const distributionModes={
    [124,42,"steel","中国東北部","重工業・鉄鋼・機械工業"],
    [101,14,"auto","タイ（バンコク周辺）","自動車・電機工業"],
    [107,-6,"textile","インドネシア（ジャワ島）","繊維・軽工業"],
-   [77,28,"electronics","インド（デリー・バンガロール周辺）","IT・ソフトウェア・機械工業"]
+   [77,28,"electronics","インド（デリー・バンガロール周辺）","IT・ソフトウェア・機械工業"],
+   /* 造船業の追加プロット */
+   [129.3,35.1,"shipbuilding","韓国南東部（釜山・蔚山周辺）","大型船・タンカーなどの造船業が世界有数"],
+   [121.5,31.2,"shipbuilding","中国・長江河口／沿岸","造船生産が拡大している地域"],
+   [133,34.4,"shipbuilding","日本・瀬戸内沿岸","造船・船舶関連産業"],
+   [9,53.5,"shipbuilding","ドイツ北部・北欧沿岸","船舶・海洋関連工業"],
+   /* 航空機産業の追加プロット */
+   [-122.3,47.6,"aerospace","アメリカ・シアトル周辺","航空機製造の代表的な拠点"],
+   [1.4,43.6,"aerospace","フランス・トゥールーズ周辺","航空機製造（エアバス関連）の拠点"],
+   [9.9,53.5,"aerospace","ドイツ・ハンブルク周辺","航空機関連の製造拠点"],
+   [136.8,35.1,"aerospace","日本・中京周辺","航空機部品・機械工業"],
+   /* アルミニウム精錬業の追加プロット */
+   [7,59.5,"aluminum","ノルウェー","豊富な水力発電を生かしたアルミニウム精錬（電力多消費型）"],
+   [-21.9,64.1,"aluminum","アイスランド","水力・地熱発電を生かしたアルミニウム精錬"],
+   [-73,48.5,"aluminum","カナダ・ケベック州","豊富な水力発電を利用したアルミニウム精錬"],
+   [116,36.5,"aluminum","中国・華北周辺","アルミニウム精錬・生産"],
+   /* 宇宙産業の追加プロット */
+   [-80.6,28.5,"space","アメリカ・フロリダ（ケネディ宇宙センター周辺）","ロケット打ち上げ・宇宙開発の拠点"],
+   [-95.1,29.5,"space","アメリカ・テキサス（ヒューストン周辺）","有人宇宙飛行・航空宇宙関連の拠点"],
+   [131,30.4,"space","日本・種子島周辺","ロケット打ち上げ場・宇宙開発"],
+   [-52.8,5.2,"space","仏領ギアナ（クールー宇宙センター）","赤道に近いロケット打ち上げ場"]
   ]
  }
 };
 
 
 /* =========================
-アフリカ州・農業地域の色分け画像レイヤー
-地図画像としてSVGを生成し、世界地図の上に重ねて表示する。
-色の境界は高校地理の学習用に簡略化した模式図。
+アフリカ州・農業地域の色分けレイヤー（パステル・見やすさ重視）
 ========================= */
 
 function drawAfricaAgricultureImage(){
@@ -2001,17 +2035,17 @@ function drawAfricaAgricultureImage(){
 
  const zones=[
   /* 地中海式農業：北アフリカ沿岸 */
-  {color:"#3E9C7B",opacity:.9,coords:[
+  {color:"#84C7AE",opacity:.88,coords:[
    [-10,34],[-5,35],[2,36],[10,36],[18,34],[25,33],[32,31],[34,30],
    [31,34],[23,35],[15,37],[6,37],[-2,36],[-9,35],[-10,34]
   ]},
   /* 自給的農業（乾燥地域）：サヘル〜東アフリカ乾燥側 */
-  {color:"#E0B038",opacity:.84,coords:[
+  {color:"#F5D57A",opacity:.84,coords:[
    [-16,18],[-10,16],[-2,15],[6,14],[14,13],[22,12],[30,10],[38,8],[44,5],
    [43,1],[36,3],[28,5],[20,7],[12,8],[4,9],[-4,11],[-12,13],[-16,18]
   ]},
   /* 自給的農業（湿潤地域）：ギニア湾岸・コンゴ盆地周辺 */
-  {color:"#8EC45A",opacity:.84,coords:[
+  {color:"#B7DE8C",opacity:.84,coords:[
    [-12,10],[-5,8],[2,6],[8,5],[14,4],[20,2],[25,0],[28,-5],
    [25,-9],[18,-8],[12,-7],[6,-5],[0,-3],[-5,0],[-10,4],[-12,10]
   ]}
@@ -2031,7 +2065,7 @@ function drawAfricaAgricultureImage(){
  layer.append("path")
   .attr("d",d3.line().curve(d3.curveCatmullRom)(nile.map(projection)))
   .attr("fill","none")
-  .attr("stroke","#9564B8")
+  .attr("stroke","#C39CE0")
   .attr("stroke-width",6)
   .attr("stroke-linecap","round")
   .attr("opacity",.95);
@@ -2039,24 +2073,23 @@ function drawAfricaAgricultureImage(){
 
 /* =========================
 州ごとの農業地域の色分け（アフリカ以外）
-見やすさを重視して色相・明るさのバランスを整えた配色。
-[種類, 地域名, 経度緯度の点の並び] の順。あとに書いたものが上に重なる。
+パステル〜やわらかいトーンで隣り合う地域を見分けやすく調整。
 ========================= */
 
 const agriZoneTypes={
- mediterranean:{name:"地中海式農業",color:"#3E9C7B",note:"夏は乾燥・冬は雨。オリーブ・ぶどう・柑橘類"},
- irrigation:{name:"灌漑農業",color:"#9564B8",note:"河川や地下水を引いて行う農業"},
- subsistDry:{name:"自給的農業（乾燥・畑作）",color:"#E0B038",note:"雨が少なめの地域の畑作・牧畜"},
- subsistWet:{name:"自給的農業（湿潤・焼畑など）",color:"#8EC45A",note:"熱帯の焼畑・いも類などの栽培"},
- paddyRice:{name:"アジア式稲作農業",color:"#3498C8",note:"モンスーンの雨を利用した稲作"},
- grain:{name:"企業的穀物農業",color:"#F3DF6B",note:"大型機械で小麦・とうもろこしを大規模に栽培"},
- mixed:{name:"混合農業",color:"#E89E72",note:"穀物栽培と家畜の飼育を組み合わせる"},
- dairy:{name:"酪農・園芸農業",color:"#A6D5F2",note:"乳牛の飼育と乳製品・野菜・花の生産"},
- ranching:{name:"企業的牧畜",color:"#B86B43",note:"広い土地で牛・羊を大規模に放牧"},
- plantation:{name:"プランテーション農業",color:"#D96482",note:"熱帯で輸出用の商品作物を大規模に栽培"},
- commercial:{name:"商業的農業（綿花・タバコ・米など）",color:"#E67E35",note:"市場向けの作物を栽培"},
- nomad:{name:"遊牧・オアシス農業",color:"#CBBBA0",note:"乾燥地域で家畜を連れて移動／水のある所で農業"},
- cold:{name:"寒冷地（農業がほとんど行われない）",color:"#CFD8DC",note:"タイガ・ツンドラ・氷雪地帯"}
+ mediterranean:{name:"地中海式農業",color:"#84C7AE",note:"夏は乾燥・冬は雨。オリーブ・ぶどう・柑橘類"},
+ irrigation:{name:"灌漑農業",color:"#C39CE0",note:"河川や地下水を引いて行う農業"},
+ subsistDry:{name:"自給的農業（乾燥・畑作）",color:"#F5D57A",note:"雨が少なめの地域の畑作・牧畜"},
+ subsistWet:{name:"自給的農業（湿潤・焼畑など）",color:"#B7DE8C",note:"熱帯の焼畑・いも類などの栽培"},
+ paddyRice:{name:"アジア式稲作農業",color:"#8EC9E8",note:"モンスーンの雨を利用した稲作"},
+ grain:{name:"企業的穀物農業",color:"#F9EC9E",note:"大型機械で小麦・とうもろこしを大規模に栽培"},
+ mixed:{name:"混合農業",color:"#F5C29B",note:"穀物栽培と家畜の飼育を組み合わせる"},
+ dairy:{name:"酪農・園芸農業",color:"#CBE6F8",note:"乳牛の飼育と乳製品・野菜・花の生産"},
+ ranching:{name:"企業的牧畜",color:"#DFA382",note:"広い土地で牛・羊を大規模に放牧"},
+ plantation:{name:"プランテーション農業",color:"#F2A3B8",note:"熱帯で輸出用の商品作物を大規模に栽培"},
+ commercial:{name:"商業的農業（綿花・タバコ・米など）",color:"#F6B37E",note:"市場向けの作物を栽培"},
+ nomad:{name:"遊牧・オアシス農業",color:"#E3D8C3",note:"乾燥地域で家畜を連れて移動／水のある所で農業"},
+ cold:{name:"寒冷地（農業がほとんど行われない）",color:"#DCE3E6",note:"タイガ・ツンドラ・氷雪地帯"}
 };
 
 const agriRegionZones={
@@ -2193,10 +2226,10 @@ function createDistributionLegend(mode){
   zoneHeading.textContent="■ 背景色：農業地域の区分";
   content.appendChild(zoneHeading);
   const zoneItems=[
-   ["#3E9C7B","地中海式農業","夏は乾燥・冬は雨。北アフリカ沿岸"],
-   ["#9564B8","灌漑農業","ナイル川などの水を利用"],
-   ["#E0B038","自給的農業（乾燥地域）","サヘルなど。乾燥に強い作物・牧畜"],
-   ["#8EC45A","自給的農業（湿潤地域）","ギニア湾岸・コンゴ盆地周辺"]
+   ["#84C7AE","地中海式農業","夏は乾燥・冬は雨。北アフリカ沿岸"],
+   ["#C39CE0","灌漑農業","ナイル川などの水を利用"],
+   ["#F5D57A","自給的農業（乾燥地域）","サヘルなど。乾燥に強い作物・牧畜"],
+   ["#B7DE8C","自給的農業（湿潤地域）","ギニア湾岸・コンゴ盆地周辺"]
   ];
   zoneItems.forEach(([color,name,explanation])=>{
    const item=document.createElement("div");
@@ -2231,14 +2264,14 @@ function createDistributionLegend(mode){
 
   const noneItem=document.createElement("div");
   noneItem.className="legend-item";
-  noneItem.innerHTML='<span class="legend-color" style="background:#ebe8e0"></span><span><strong>色なし</strong><small class="legend-explanation">砂漠・山地など、農業の中心ではない地域</small></span>';
+  noneItem.innerHTML='<span class="legend-color" style="background:#EFECE4"></span><span><strong>色なし</strong><small class="legend-explanation">砂漠・山地など、農業の中心ではない地域</small></span>';
   content.appendChild(noneItem);
  }
 
  if(mode==="agriculture"&&(currentDistributionRegion==="africa"||agriRegionZones[currentDistributionRegion])){
   const markerHeading=document.createElement("div");
   markerHeading.className="legend-section-heading";
-  markerHeading.textContent="● 記号：農産物・商品作物";
+  markerHeading.textContent="● 記号：農産物・商品作物・林業";
   content.appendChild(markerHeading);
  }
  data.categories.forEach(category=>{
