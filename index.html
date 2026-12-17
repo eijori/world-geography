@@ -330,6 +330,18 @@ button:disabled{opacity:.4}
 .atlas-note{font-size:12px;color:#546b60;line-height:1.6}
 .atlas-pie-wrap{display:flex;gap:15px;align-items:center;flex-wrap:wrap;font-size:12px}
 .atlas-pie{width:140px;height:140px;border-radius:50%;flex-shrink:0;border:2px solid white;box-shadow:0 0 0 1px #ccc}
+
+/* iPhone readability: country cards only; map and markers unchanged */
+.atlas-grid{gap:16px;margin-top:16px}
+.atlas-card{background:#fff;border:1px solid #d6e3dc;border-left:4px solid #39846b;border-radius:14px;padding:17px;box-shadow:0 2px 9px rgba(21,57,43,.07);line-height:1.7}
+.atlas-card h3{font-size:18px;line-height:1.5;color:#174b38;margin-bottom:12px}
+.atlas-row{font-size:15px;line-height:1.55;gap:12px;padding:11px 0;align-items:flex-start}
+.atlas-row span{flex:0 0 42%;color:#43564b}
+.atlas-row strong{flex:1;max-width:none;text-align:left;color:#173c2c;font-size:15px;word-break:break-word}
+.atlas-row small{font-size:12px}
+.atlas-note{font-size:13px;line-height:1.8;padding:9px 12px;background:#eef6f1;border-radius:9px}
+.atlas-card p{font-size:15px;line-height:1.85}
+@media(max-width:600px){.atlas-grid{grid-template-columns:minmax(0,1fr)}.atlas-card{padding:15px}.atlas-row{display:block}.atlas-row span{display:block;font-size:13px;margin-bottom:3px}.atlas-row strong{display:block;font-size:16px}}
 </style>
 </head>
 
