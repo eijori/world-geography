@@ -302,11 +302,11 @@ button:disabled{opacity:.4}
 }
 #return-world-button.visible{display:block}
 .distribution-marker{cursor:pointer}
-.distribution-marker circle{stroke:#ffffff;stroke-width:1.5px;filter:drop-shadow(0 1px 1px #0005)}
+.distribution-marker circle{stroke:#ffffff;stroke-width:2px;filter:drop-shadow(0 1px 1px #0005)}
 .distribution-marker text.marker-code{font-size:6px;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#fff;pointer-events:none}
-.distribution-marker text.marker-emoji{font-size:10px;pointer-events:none}
+.distribution-marker text.marker-emoji{font-size:18px;pointer-events:none}
 .distribution-marker:focus{outline:none}
-.distribution-marker:focus circle{stroke:#172b3a;stroke-width:2.5px}
+.distribution-marker:focus circle{stroke:#172b3a;stroke-width:3.5px}
 
 </style>
 </head>
@@ -1416,6 +1416,11 @@ function getCountryFill(d){
   return "rgba(255,255,255,0)";
  }
 
+ /* アフリカ以外の州の農業地域の色分けを見せるときは、色のない陸地をうすいベージュにする */
+ if(currentMode==="agriculture"&&currentDistributionRegion!=="world"&&agriRegionZones[currentDistributionRegion]){
+  return "#ebe8e0";
+ }
+
  return "#c6ddc9";
 }
 
@@ -1491,6 +1496,11 @@ function drawWorld(){
  /* アフリカ州の農業色分け画像（地図の上に重ねる） */
  if(currentMode==="agriculture"&&currentDistributionRegion==="africa"){
   drawAfricaAgricultureImage();
+ }
+
+ /* アフリカ以外の州の農業地域の色分け（地図の上に重ねる） */
+ if(currentMode==="agriculture"&&currentDistributionRegion!=="world"&&currentDistributionRegion!=="africa"&&agriRegionZones[currentDistributionRegion]){
+  drawRegionAgricultureImage(currentDistributionRegion);
  }
 
 
@@ -1787,6 +1797,33 @@ const distributionModes={
    [145,-25,"livestock","オーストラリア内陸部","乾燥地域の牧羊・牧牛"],
    [150,-25,"sugar","オーストラリア東岸","さとうきびの栽培"],
    [173,-41,"livestock","ニュージーランド","酪農・牧羊"],
+   [-98,38,"wheat","アメリカ・カンザス州","冬小麦の大産地"],
+   [-100,47,"wheat","アメリカ・ノースダコタ州","春小麦の栽培"],
+   [-97,41,"corn","アメリカ・ネブラスカ州","とうもろこしの栽培"],
+   [-88,40,"corn","アメリカ・イリノイ州","とうもろこしの栽培"],
+   [-96,45,"soybean","アメリカ・ミネソタ州","大豆の栽培"],
+   [-90,44,"livestock","アメリカ・ウィスコンシン州","酪農がさかん"],
+   [-101,33,"cotton","アメリカ・テキサス州","綿花の大産地"],
+   [-90,33,"cotton","アメリカ・ミシシッピ川下流","綿花の栽培"],
+   [-91,34,"rice","アメリカ・アーカンソー州","灌漑による稲作"],
+   [-121,39,"rice","アメリカ・カリフォルニア州","灌漑による稲作"],
+   [-120,36,"fruit","アメリカ・カリフォルニア州","果樹・野菜の灌漑農業"],
+   [-121,46,"fruit","アメリカ北西部","りんごなどの果樹栽培"],
+   [-91,30,"sugar","アメリカ・ルイジアナ州","さとうきびの栽培"],
+   [-84,32,"peanut","アメリカ・ジョージア州","落花生の栽培"],
+   [-85,37,"tobacco","アメリカ・ケンタッキー州","タバコの栽培"],
+   [-100,32,"livestock","アメリカ・テキサス州","肉牛の大規模放牧"],
+   [-108,44,"livestock","アメリカ西部","肉牛・牧羊の放牧"],
+   [-113,52,"livestock","カナダ・アルバータ州","肉牛の牧畜"],
+   [-100,50,"wheat","カナダ・マニトバ州","小麦の栽培"],
+   [-80,43,"livestock","カナダ・オンタリオ州","酪農・混合農業"],
+   [-102,20,"corn","メキシコ中央部","とうもろこし（主食）の栽培"],
+   [-92,16,"coffee","メキシコ南部","コーヒーの栽培"],
+   [-96,19,"sugar","メキシコ・ベラクルス","さとうきびの栽培"],
+   [-90,15,"coffee","グアテマラ","コーヒーの栽培"],
+   [-86,15,"banana","ホンジュラス","バナナの輸出"],
+   [-84,10,"banana","コスタリカ","バナナ・コーヒーの栽培"],
+   [-79,22,"sugar","キューバ","さとうきびの栽培"],
    [105,5,"plantation","東南アジア島しょ部","天然ゴム・油やしなどのプランテーション"]
   ]
  },
@@ -1804,7 +1841,8 @@ const distributionModes={
    {key:"diamond",name:"ダイヤモンド",code:"D",emoji:"💎",color:"#39a9c9"}
   ],
   points:[
-   [-110,60,"oil","アラスカ","石油・天然ガス"],[-100,31,"oil","メキシコ湾岸","石油・天然ガス"],[-105,53,"coal","カナダ","石炭"],[-112,40,"copper","アメリカ西部","銅"],[-75,-10,"copper","チリ・アンデス","銅の重要な産地"],[-70,-25,"copper","チリ北部","銅"],[-65,-17,"tin","ボリビア","すず"],[-50,-10,"iron","ブラジル","鉄鉱石"],[-60,-5,"bauxite","ブラジル北部","ボーキサイト"],[-68,-35,"oil","アルゼンチン","石油・天然ガス"],[-5,57,"oil","北海","石油・天然ガス"],[30,55,"coal","東ヨーロッパ","石炭"],[35,50,"iron","ウクライナ","鉄鉱石"],[45,60,"oil","ロシア","石油・天然ガス"],[60,58,"coal","ロシア","石炭"],[50,28,"oil","ペルシア湾岸","石油"],[55,25,"oil","サウジアラビア","石油"],[52,32,"oil","イラン","石油・天然ガス"],[47,30,"oil","イラク","石油"],[70,42,"oil","カスピ海沿岸","石油・天然ガス"],[80,22,"coal","インド","石炭"],[85,23,"iron","インド","鉄鉱石"],[90,25,"bauxite","インド","ボーキサイト"],[105,35,"coal","中国","石炭"],[115,30,"iron","中国","鉄鉱石"],[120,45,"coal","中国東北部","石炭"],[135,38,"coal","日本","石炭（かつて主要産地）"],[105,5,"oil","東南アジア","石油・天然ガス"],[115,-3,"oil","インドネシア","石油・天然ガス"],[25,0,"copper","コンゴ民主共和国","銅・コバルト"],[29,-12,"copper","ザンビア","銅"],[25,-29,"gold","南アフリカ","金・白金"],[20,-22,"diamond","ボツワナ","ダイヤモンド"],[135,-25,"iron","オーストラリア","鉄鉱石"],[120,-30,"gold","オーストラリア","金"],[145,-20,"bauxite","オーストラリア","ボーキサイト"],[134,-25,"uranium","オーストラリア","ウラン"],[150,-5,"copper","パプアニューギニア","銅・金"],[9,17,"uranium","ニジェール","ウラン"]
+   [-110,60,"oil","アラスカ","石油・天然ガス"],[-100,31,"oil","メキシコ湾岸","石油・天然ガス"],[-105,53,"coal","カナダ","石炭"],[-112,40,"copper","アメリカ西部","銅"],[-75,-10,"copper","チリ・アンデス","銅の重要な産地"],[-70,-25,"copper","チリ北部","銅"],[-65,-17,"tin","ボリビア","すず"],[-50,-10,"iron","ブラジル","鉄鉱石"],[-60,-5,"bauxite","ブラジル北部","ボーキサイト"],[-68,-35,"oil","アルゼンチン","石油・天然ガス"],[-5,57,"oil","北海","石油・天然ガス"],[30,55,"coal","東ヨーロッパ","石炭"],[35,50,"iron","ウクライナ","鉄鉱石"],[45,60,"oil","ロシア","石油・天然ガス"],[60,58,"coal","ロシア","石炭"],[50,28,"oil","ペルシア湾岸","石油"],[55,25,"oil","サウジアラビア","石油"],[52,32,"oil","イラン","石油・天然ガス"],[47,30,"oil","イラク","石油"],[70,42,"oil","カスピ海沿岸","石油・天然ガス"],[80,22,"coal","インド","石炭"],[85,23,"iron","インド","鉄鉱石"],[90,25,"bauxite","インド","ボーキサイト"],[105,35,"coal","中国","石炭"],[115,30,"iron","中国","鉄鉱石"],[120,45,"coal","中国東北部","石炭"],[135,38,"coal","日本","石炭（かつて主要産地）"],[105,5,"oil","東南アジア","石油・天然ガス"],[115,-3,"oil","インドネシア","石油・天然ガス"],[25,0,"copper","コンゴ民主共和国","銅・コバルト"],[29,-12,"copper","ザンビア","銅"],[25,-29,"gold","南アフリカ","金・白金"],[20,-22,"diamond","ボツワナ","ダイヤモンド"],[135,-25,"iron","オーストラリア","鉄鉱石"],[120,-30,"gold","オーストラリア","金"],[145,-20,"bauxite","オーストラリア","ボーキサイト"],[134,-25,"uranium","オーストラリア","ウラン"],[150,-5,"copper","パプアニューギニア","銅・金"],[9,17,"uranium","ニジェール","ウラン"],
+   [-101,32,"oil","アメリカ・テキサス州","石油・天然ガス（パーミアン盆地）"],[-81,38,"coal","アメリカ・アパラチア","石炭"],[-106,44,"coal","アメリカ・ワイオミング州","露天掘りの石炭"],[-93,47,"iron","アメリカ・ミネソタ州","鉄鉱石（メサビ鉄山）"],[-111,33,"copper","アメリカ・アリゾナ州","銅"],[-117,40,"gold","アメリカ・ネバダ州","金"],[-108,37,"uranium","アメリカ・コロラド高原","ウラン"],[-112,57,"oil","カナダ・アルバータ州","石油（オイルサンド）"],[-67,54,"iron","カナダ・ラブラドル","鉄鉱石"],[-80,47,"gold","カナダ・カナダ楯状地","金・ニッケルなど"],[-67,9,"oil","ベネズエラ","石油"],[-77,18,"bauxite","ジャマイカ","ボーキサイト"]
   ]
  },
  industry:{
@@ -1818,7 +1856,8 @@ const distributionModes={
    {key:"machinery",name:"機械工業",code:"機",emoji:"⚙️",color:"#348d70"}
   ],
   points:[
-   [-85,42,"auto","アメリカ五大湖周辺","自動車・機械工業"],[-83,35,"auto","アメリカ南東部","自動車工業"],[-75,40,"electronics","アメリカ北東部・西海岸","先端技術・電子工業"],[-122,38,"electronics","シリコンバレー","半導体・IT関連産業"],[-95,30,"petro","アメリカ南部","石油化学工業"],[-80,45,"steel","五大湖周辺","鉄鋼業"],[-100,20,"auto","メキシコ","自動車工業"],[-46,-23,"auto","ブラジル南東部","自動車工業"],[-47,-23,"steel","ブラジル","鉄鋼業"],[-3,52,"machinery","イギリス","機械・化学工業"],[2,49,"auto","フランス","自動車工業"],[10,51,"auto","ドイツ","自動車工業"],[8,50,"steel","ドイツ・ルール地方","鉄鋼・重化学工業"],[12,46,"machinery","イタリア北部","機械工業"],[25,60,"electronics","北欧","電子・機械工業"],[30,55,"steel","ロシア西部","鉄鋼・機械工業"],[38,56,"auto","ロシア","自動車・機械工業"],[3,6,"petro","ナイジェリア","石油関連工業"],[31,30,"textile","エジプト","繊維工業"],[72,19,"textile","インド西部","綿工業・繊維工業"],[88,23,"textile","インド東部・バングラデシュ","繊維・衣料工業"],[116,40,"auto","中国・華北","自動車・機械工業"],[121,31,"electronics","中国・上海周辺","電子・機械工業"],[113,23,"electronics","中国・珠江デルタ","電子・電気機器工業"],[120,36,"steel","中国・華北","鉄鋼業"],[127,37,"auto","韓国","自動車・造船・電子工業"],[139,36,"auto","日本・太平洋ベルト","自動車・機械工業"],[136,35,"electronics","日本・中京","自動車・電子部品"],[135,34,"steel","日本・瀬戸内","鉄鋼・石油化学"],[140,36,"electronics","日本・関東","電子・精密機械"],[106,11,"textile","ベトナム","繊維・衣料工業"],[104,1,"electronics","シンガポール","電子・石油化学工業"],[101,4,"electronics","マレーシア","電子・電気機器工業"],[151,-34,"machinery","オーストラリア東岸","食品加工・機械など"]
+   [-85,42,"auto","アメリカ五大湖周辺","自動車・機械工業"],[-83,35,"auto","アメリカ南東部","自動車工業"],[-75,40,"electronics","アメリカ北東部・西海岸","先端技術・電子工業"],[-122,38,"electronics","シリコンバレー","半導体・IT関連産業"],[-95,30,"petro","アメリカ南部","石油化学工業"],[-80,45,"steel","五大湖周辺","鉄鋼業"],[-100,20,"auto","メキシコ","自動車工業"],[-46,-23,"auto","ブラジル南東部","自動車工業"],[-47,-23,"steel","ブラジル","鉄鋼業"],[-3,52,"machinery","イギリス","機械・化学工業"],[2,49,"auto","フランス","自動車工業"],[10,51,"auto","ドイツ","自動車工業"],[8,50,"steel","ドイツ・ルール地方","鉄鋼・重化学工業"],[12,46,"machinery","イタリア北部","機械工業"],[25,60,"electronics","北欧","電子・機械工業"],[30,55,"steel","ロシア西部","鉄鋼・機械工業"],[38,56,"auto","ロシア","自動車・機械工業"],[3,6,"petro","ナイジェリア","石油関連工業"],[31,30,"textile","エジプト","繊維工業"],[72,19,"textile","インド西部","綿工業・繊維工業"],[88,23,"textile","インド東部・バングラデシュ","繊維・衣料工業"],[116,40,"auto","中国・華北","自動車・機械工業"],[121,31,"electronics","中国・上海周辺","電子・機械工業"],[113,23,"electronics","中国・珠江デルタ","電子・電気機器工業"],[120,36,"steel","中国・華北","鉄鋼業"],[127,37,"auto","韓国","自動車・造船・電子工業"],[139,36,"auto","日本・太平洋ベルト","自動車・機械工業"],[136,35,"electronics","日本・中京","自動車・電子部品"],[135,34,"steel","日本・瀬戸内","鉄鋼・石油化学"],[140,36,"electronics","日本・関東","電子・精密機械"],[106,11,"textile","ベトナム","繊維・衣料工業"],[104,1,"electronics","シンガポール","電子・石油化学工業"],[101,4,"electronics","マレーシア","電子・電気機器工業"],[151,-34,"machinery","オーストラリア東岸","食品加工・機械など"],
+   [-80,40,"steel","アメリカ・ピッツバーグ","鉄鋼業（かつての中心）"],[-88,42,"machinery","アメリカ・シカゴ","機械・食品工業"],[-98,30,"electronics","アメリカ・オースティン","半導体・IT産業"],[-122,47,"machinery","アメリカ・シアトル","航空機工業"],[-118,34,"machinery","アメリカ・ロサンゼルス","航空宇宙・機械工業"],[-71,42,"electronics","アメリカ・ボストン周辺","先端技術産業"],[-81,35,"textile","アメリカ南東部","繊維工業"],[-80,43,"auto","カナダ・オンタリオ州","自動車工業"],[-99,19,"auto","メキシコシティ周辺","自動車・機械工業"]
   ]
  }
 };
@@ -1893,6 +1932,146 @@ function drawAfricaAgricultureImage(){
 
 }
 
+/* =========================
+州ごとの農業地域の色分け（アフリカ以外）
+色の境界は高校地理の学習用に簡略化した模式図。
+[種類, 地域名, 経度緯度の点の並び] の順。あとに書いたものが上に重なる。
+========================= */
+
+const agriZoneTypes={
+ mediterranean:{name:"地中海式農業",color:"#4f9475",note:"夏は乾燥・冬は雨。オリーブ・ぶどう・柑橘類"},
+ irrigation:{name:"灌漑農業",color:"#9b6bb0",note:"河川や地下水を引いて行う農業"},
+ subsistDry:{name:"自給的農業（乾燥・畑作）",color:"#d9a52f",note:"雨が少なめの地域の畑作・牧畜"},
+ subsistWet:{name:"自給的農業（湿潤・焼畑など）",color:"#9bbd58",note:"熱帯の焼畑・いも類などの栽培"},
+ paddyRice:{name:"アジア式稲作農業",color:"#2f8fbf",note:"モンスーンの雨を利用した稲作"},
+ grain:{name:"企業的穀物農業",color:"#f2e06b",note:"大型機械で小麦・とうもろこしを大規模に栽培"},
+ mixed:{name:"混合農業",color:"#e59f7a",note:"穀物栽培と家畜の飼育を組み合わせる"},
+ dairy:{name:"酪農・園芸農業",color:"#a9d3f0",note:"乳牛の飼育と乳製品・野菜・花の生産"},
+ ranching:{name:"企業的牧畜",color:"#b5673f",note:"広い土地で牛・羊を大規模に放牧"},
+ plantation:{name:"プランテーション農業",color:"#d65a7a",note:"熱帯で輸出用の商品作物を大規模に栽培"},
+ commercial:{name:"商業的農業（綿花・タバコ・米など）",color:"#e8762b",note:"市場向けの作物を栽培"},
+ nomad:{name:"遊牧・オアシス農業",color:"#c9b79c",note:"乾燥地域で家畜を連れて移動／水のある所で農業"},
+ cold:{name:"寒冷地（農業がほとんど行われない）",color:"#cfd8dc",note:"タイガ・ツンドラ・氷雪地帯"}
+};
+
+const agriRegionZones={
+ asia:[
+  ["cold","シベリア北部",[[60,60],[100,60],[140,58],[165,58],[180,64],[180,78],[140,76],[100,78],[70,74],[60,66]]],
+  ["nomad","アラビア半島・イラン高原",[[35,31],[44,37],[56,38],[62,32],[60,25],[56,18],[44,13],[38,22]]],
+  ["nomad","中央アジア・モンゴル",[[50,46],[70,52],[90,50],[110,50],[120,45],[105,40],[90,38],[75,38],[62,40],[52,42]]],
+  ["nomad","チベット高原",[[80,36],[95,36],[100,32],[90,28],[80,30]]],
+  ["grain","カザフスタン北部",[[50,55],[70,56],[85,54],[80,50],[60,50],[50,51]]],
+  ["subsistDry","華北・東北地方",[[108,34],[116,40],[122,42],[130,46],[128,50],[120,50],[112,42],[105,36]]],
+  ["subsistDry","インドのデカン高原",[[70,22],[78,26],[78,20],[82,16],[78,8],[74,10],[72,18]]],
+  ["mediterranean","トルコ・地中海東岸",[[26,39],[30,37],[36,37],[36,32],[34,31],[31,35],[26,37]]],
+  ["irrigation","インダス川流域",[[67,25],[72,34],[75,32],[71,26]]],
+  ["irrigation","チグリス・ユーフラテス川流域",[[40,37],[45,36],[48,31],[45,30],[42,33]]],
+  ["irrigation","中央アジアのオアシス",[[58,42],[66,42],[72,40],[68,38],[60,38]]],
+  ["paddyRice","ガンジス川流域",[[78,26],[88,28],[92,26],[88,20],[82,16],[78,20]]],
+  ["paddyRice","インドシナ半島",[[98,22],[108,22],[108,10],[100,6],[98,14]]],
+  ["paddyRice","中国南部",[[102,30],[122,32],[122,24],[110,20],[102,24]]],
+  ["paddyRice","朝鮮半島",[[125,34],[126,38],[129,38],[129,35]]],
+  ["paddyRice","日本",[[129.5,31],[132,35.5],[138,38],[141.5,41.5],[143,40],[142,35],[136,33],[131,31]]],
+  ["paddyRice","ジャワ島",[[105,-6],[115,-6],[115,-9],[105,-9]]],
+  ["plantation","スリランカ",[[79.5,10],[82,8],[81,6],[79.7,6]]],
+  ["plantation","スマトラ島・マレー半島",[[95,6],[104,4],[106,-5],[100,-6],[95,0]]],
+  ["plantation","ボルネオ島",[[109,5],[118,6],[118,-3],[110,-3]]],
+  ["plantation","フィリピン",[[119,18],[126,18],[126,7],[119,8]]],
+  ["dairy","北海道",[[140,41.5],[145,43],[145,45.5],[141,45.5]]]
+ ],
+ europe:[
+  ["cold","北欧・ロシア北部",[[10,66],[30,66],[62,64],[62,72],[20,72],[10,70]]],
+  ["mixed","西〜東ヨーロッパ",[[-8,43],[-2,48],[2,51],[14,55],[24,57],[34,58],[40,54],[38,47],[28,44],[18,45],[8,46],[-2,44]]],
+  ["grain","ウクライナ・ロシア南部",[[24,50],[40,54],[46,50],[40,46],[30,46],[24,48]]],
+  ["nomad","カスピ海北岸",[[48,46],[62,50],[62,40],[50,42]]],
+  ["dairy","イギリス・アイルランド",[[-10,50],[-5,58],[2,56],[2,51]]],
+  ["dairy","オランダ・デンマーク",[[3,50],[4,54],[12,57],[12,54],[8,51]]],
+  ["dairy","アルプス地方",[[6,46],[14,48],[14,46],[8,45]]],
+  ["dairy","北欧南部",[[5,58],[12,63],[20,64],[18,58],[12,56]]],
+  ["dairy","アイスランド",[[-25,63],[-13,63],[-13,66.5],[-25,66.5]]],
+  ["mediterranean","イベリア半島",[[-9,43],[-1,43],[3,41],[0,37],[-6,36],[-9,38]]],
+  ["mediterranean","イタリア",[[7,44],[12,44.5],[17,41],[18,40],[16,38],[12,38],[8,41]]],
+  ["mediterranean","ギリシャ・バルカン南部",[[19,41],[26,41],[28,36],[22,36],[19,39]]],
+  ["mediterranean","トルコ西部・南部",[[26,40],[34,37],[36,36],[30,36],[26,37]]]
+ ],
+ northAmerica:[
+  ["cold","カナダ北部・アラスカ",[[-168,62],[-140,60],[-120,57],[-95,55],[-75,52],[-60,54],[-50,60],[-50,84],[-120,84],[-168,72]]],
+  ["ranching","ロッキー山脈・テキサス",[[-118,48],[-112,46],[-106,42],[-103,35],[-104,30],[-112,31],[-120,36],[-120,42]]],
+  ["ranching","メキシコ北部",[[-112,31],[-104,30],[-100,26],[-106,24],[-110,26]]],
+  ["grain","プレーリー・グレートプレーンズ",[[-114,51],[-98,51],[-97,43],[-98,36],[-103,35],[-106,42],[-113,47]]],
+  ["commercial","アメリカ南部",[[-98,34],[-90,37],[-80,37],[-76,34],[-80,26],[-84,30],[-90,29],[-97,28]]],
+  ["mixed","アメリカ中西部",[[-98,44],[-88,45],[-80,42],[-82,38],[-90,36],[-96,37]]],
+  ["dairy","五大湖周辺・北東部",[[-92,47],[-84,47],[-70,46],[-70,42],[-78,41],[-88,43],[-92,45]]],
+  ["mediterranean","カリフォルニア",[[-124,41],[-120,39],[-116,33],[-118,34],[-122,37]]],
+  ["irrigation","セントラルヴァレー",[[-122,40],[-120,38],[-119,35],[-121,37]]],
+  ["subsistDry","メキシコ高原",[[-106,24],[-98,22],[-96,19],[-104,18],[-106,20]]],
+  ["plantation","メキシコ南部・中央アメリカ",[[-98,20],[-90,21],[-87,17],[-83,12],[-77,8],[-85,9],[-92,15],[-96,17]]],
+  ["plantation","キューバ",[[-85,22],[-77,20],[-74,20],[-80,23]]],
+  ["plantation","ジャマイカ・ハイチ",[[-78,18],[-68,20],[-68,18],[-78,17]]]
+ ],
+ southAmerica:[
+  ["subsistWet","アマゾン川流域",[[-74,4],[-60,5],[-50,2],[-50,-8],[-60,-12],[-70,-10],[-75,-4]]],
+  ["ranching","ベネズエラのリャノ",[[-72,8],[-62,8],[-62,6],[-72,5]]],
+  ["ranching","チャコ",[[-63,-20],[-58,-20],[-58,-28],[-64,-28]]],
+  ["ranching","パタゴニア",[[-72,-38],[-66,-40],[-66,-50],[-69,-52],[-72,-46]]],
+  ["ranching","ウルグアイ・ブラジル南部",[[-57,-27],[-50,-27],[-50,-31],[-54,-34],[-58,-33]]],
+  ["grain","アルゼンチンのパンパ",[[-64,-30],[-57,-31],[-57,-38],[-63,-38]]],
+  ["grain","ブラジルのセラード",[[-58,-12],[-48,-12],[-46,-20],[-54,-24],[-58,-20]]],
+  ["plantation","ブラジル南東部",[[-50,-24],[-42,-20],[-42,-16],[-48,-16],[-52,-20]]],
+  ["plantation","ブラジル北東部",[[-41,-4],[-35,-5],[-35,-12],[-39,-14]]],
+  ["plantation","コロンビア",[[-77,8],[-72,8],[-73,3],[-77,3]]],
+  ["plantation","エクアドル",[[-81,0],[-78,1],[-78,-3],[-80,-4]]],
+  ["mediterranean","チリ中部",[[-72,-30],[-70,-31],[-71,-37],[-73,-37]]],
+  ["irrigation","ペルー沿岸",[[-81,-5],[-79,-6],[-76,-13],[-72,-17],[-75,-16],[-79,-10],[-81,-6]]],
+  ["subsistDry","アンデス高地",[[-76,-8],[-68,-12],[-66,-20],[-68,-22],[-72,-18],[-77,-12]]]
+ ],
+ oceania:[
+  ["ranching","オーストラリア内陸・北部",[[118,-16],[130,-12],[142,-12],[146,-18],[150,-24],[146,-30],[136,-32],[124,-28],[118,-24]]],
+  ["grain","オーストラリア南西部",[[115,-28],[121,-29],[120,-34],[116,-34]]],
+  ["grain","オーストラリア南東部",[[138,-31],[148,-30],[149,-36],[142,-37],[138,-34]]],
+  ["mediterranean","パース周辺",[[114,-30],[118,-33],[119,-35],[115,-34]]],
+  ["mediterranean","アデレード周辺",[[137,-33],[140,-34],[139,-36],[137,-35]]],
+  ["irrigation","マレー・ダーリング川流域",[[142,-34],[147,-35],[147,-36],[142,-35.5]]],
+  ["dairy","ヴィクトリア州",[[142,-37],[150,-37],[148,-39],[143,-39]]],
+  ["dairy","タスマニア島",[[144.5,-40.5],[148.5,-40.5],[148.5,-43.5],[145,-43.5]]],
+  ["dairy","ニュージーランド北島",[[172,-35],[178,-37.5],[178,-39],[175,-41.5],[172.5,-40]]],
+  ["dairy","ニュージーランド南島",[[166,-46],[174,-41],[174,-42],[171,-44.5],[170,-46.5]]],
+  ["plantation","クイーンズランド州",[[145,-12],[149,-20],[153,-26],[151,-26],[146,-19]]],
+  ["subsistWet","パプアニューギニア",[[141,-3],[150,-4],[151,-8],[145,-9],[141,-8]]],
+  ["subsistWet","ソロモン諸島",[[155,-6],[162,-7],[161,-10],[156,-9]]]
+ ]
+};
+
+function drawRegionAgricultureImage(regionKey){
+ const zones=agriRegionZones[regionKey];
+ if(!zones)return;
+
+ /* 色分けは陸地の内側だけに表示する */
+ const defs=mapGroup.append("defs");
+ const clip=defs.append("clipPath").attr("id","region-land-clip");
+ clip.selectAll("path")
+  .data(worldData)
+  .enter().append("path")
+  .attr("d",path);
+
+ const layer=mapGroup.append("g")
+  .attr("class","region-agriculture-zones")
+  .attr("clip-path","url(#region-land-clip)")
+  .attr("pointer-events","none");
+
+ const line=d3.line().curve(d3.curveLinearClosed);
+
+ zones.forEach(z=>{
+  const type=agriZoneTypes[z[0]];
+  if(!type)return;
+  layer.append("path")
+   .attr("d",line(z[2].map(p=>projection(p))))
+   .attr("fill",type.color)
+   .attr("fill-opacity",.88)
+   .attr("stroke","none");
+ });
+}
+
 function createDistributionLegend(mode){
  const data=distributionModes[mode];
  if(!data){
@@ -1923,7 +2102,36 @@ function createDistributionLegend(mode){
   });
  }
 
- if(mode==="agriculture"&&currentDistributionRegion==="africa"){
+ /* アフリカ以外の州：農業地域の色分けの凡例 */
+ if(mode==="agriculture"&&currentDistributionRegion!=="africa"&&agriRegionZones[currentDistributionRegion]){
+  const zoneHeading2=document.createElement("div");
+  zoneHeading2.className="legend-section-heading";
+  zoneHeading2.textContent="■ 背景色：農業地域の区分";
+  content.appendChild(zoneHeading2);
+
+  const seen={};
+  agriRegionZones[currentDistributionRegion].forEach(z=>{
+   if(!seen[z[0]])seen[z[0]]=[];
+   if(z[1]&&!seen[z[0]].includes(z[1]))seen[z[0]].push(z[1]);
+  });
+
+  Object.keys(seen).forEach(key=>{
+   const type=agriZoneTypes[key];
+   if(!type)return;
+   const places=seen[key].slice(0,3).join("・");
+   const item=document.createElement("div");
+   item.className="legend-item";
+   item.innerHTML='<span class="legend-color" style="background:'+type.color+'"></span><span><strong>'+type.name+'</strong><small class="legend-explanation">'+type.note+(places?'／例：'+places:'')+'</small></span>';
+   content.appendChild(item);
+  });
+
+  const noneItem=document.createElement("div");
+  noneItem.className="legend-item";
+  noneItem.innerHTML='<span class="legend-color" style="background:#ebe8e0"></span><span><strong>色なし</strong><small class="legend-explanation">砂漠・山地など、農業の中心ではない地域</small></span>';
+  content.appendChild(noneItem);
+ }
+
+ if(mode==="agriculture"&&(currentDistributionRegion==="africa"||agriRegionZones[currentDistributionRegion])){
   const markerHeading=document.createElement("div");
   markerHeading.className="legend-section-heading";
   markerHeading.textContent="● 記号：農産物・商品作物";
@@ -1939,10 +2147,16 @@ function createDistributionLegend(mode){
 }
 
 /* 地図を拡大してもマークの見た目の大きさが変わらないようにする */
+function markerScale(k){
+ /* 拡大するとマークは少しだけ大きくなる（地図の拡大よりずっとゆるやか）。
+    数字 0.7 を大きくするほど、拡大時にマークが小さくなる。 */
+ return Math.pow(k||1,-0.7);
+}
+
 function updateMarkerScale(){
  const k=currentZoomK||1;
  mapGroup.selectAll(".distribution-marker")
-  .attr("transform",d=>"translate("+d.xy[0]+","+d.xy[1]+") scale("+(1/k)+")");
+  .attr("transform",d=>"translate("+d.xy[0]+","+d.xy[1]+") scale("+markerScale(k)+")");
 }
 
 function drawDistributionMarkers(mode){
@@ -1960,7 +2174,7 @@ function drawDistributionMarkers(mode){
    .filter(d=>d.category))
   .enter().append("g")
   .attr("class","distribution-marker")
-  .attr("transform",d=>"translate("+d.xy[0]+","+d.xy[1]+") scale("+(1/(currentZoomK||1))+")")
+  .attr("transform",d=>"translate("+d.xy[0]+","+d.xy[1]+") scale("+markerScale(currentZoomK)+")")
   .attr("role","button")
   .attr("tabindex",0)
   .attr("aria-label",d=>d.point[3]+"："+d.category.name)
@@ -1976,16 +2190,16 @@ function drawDistributionMarkers(mode){
    }
   });
  markers.append("circle")
-  .attr("r",7)
+  .attr("r",14)
   .attr("fill","#ffffff")
   .attr("stroke",d=>d.category.color)
-  .attr("stroke-width",1.5);
+  .attr("stroke-width",2.5);
 
  markers.append("text")
   .attr("class","marker-emoji")
   .attr("text-anchor","middle")
   .attr("dominant-baseline","central")
-  .attr("font-size","10px")
+  .attr("font-size","18px")
   .text(d=>d.category.emoji||"📍");
 
  markers.append("title").text(d=>d.point[3]+"："+d.category.name+"。タップして説明を見る");
@@ -2058,6 +2272,9 @@ function selectDistributionRegion(regionKey){
 
  currentDistributionRegion=regionKey;
 
+ /* 凡例を、いま表示している州に合わせて作り直す */
+ createDistributionLegend(currentMode);
+
  const returnButton=document.getElementById("return-world-button");
  if(returnButton){
   returnButton.classList.toggle("visible",regionKey!=="world");
@@ -2071,8 +2288,8 @@ function selectDistributionRegion(regionKey){
  document.getElementById("mode-message").textContent=
   regionKey==="world"
    ? "世界全体の分布を表示しています。"
-   : (currentMode==="agriculture"&&regionKey==="africa"
-      ? "アフリカ州：農業地域を簡略化して表示しています。作物マークは凡例と同じ記号です。"
+   : (currentMode==="agriculture"&&(regionKey==="africa"||agriRegionZones[regionKey])
+      ? region.name+"：農業地域を簡略化して表示しています。作物マークは凡例と同じ記号です。"
       : region.name+"を拡大して、主な分布を表示しています。");
 
  document.getElementById("info").classList.add("hidden");
