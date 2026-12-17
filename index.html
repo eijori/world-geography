@@ -394,7 +394,7 @@ button:disabled{opacity:.4}
 <div id="terrain-legend" class="legend-box">
 <h3>⛰️ 世界の地形・起伏</h3>
 <p style="font-size:13px;line-height:1.7">
-世界の山脈・高原・平野・海底地形などを確認できます。拡大すると、重ならないように主な地形名が表示されます。
+世界の山脈・高原・平野・主要河川・湖などを確認できます。拡大すると、重ならないように主な地形名が表示されます。
 </p>
 <div class="source-note">
 地図名：Equirectangular-projection-topographic-world.jpg<br>
@@ -516,11 +516,54 @@ const TERRAIN_IMAGE_URL=
 
 
 /* =========================
-地形・起伏図の主な山脈・高原・平野（重なり防止のため厳選・間隔確保）
+地形・起伏図の主な山脈・高原・平野・河川・湖（重なり防止のため厳選・間隔確保）
 [経度, 緯度, 種類("mountain"|"plateau"|"plain"), 名称, 最低表示ズーム倍率, 優先度]
 ========================= */
 
 const terrainFeatures=[
+/* 共通テスト対策：主要河川・湖沼。位置は名称を置く代表地点 */
+[-91,34,"river","ミシシッピ川",2.2,2],
+[-112,36,"river","コロラド川",3.0,3],
+[-100,28,"river","リオグランデ川",3.1,3],
+[-74,46,"river","セントローレンス川",3.1,3],
+[-83,45,"lake","五大湖",2.1,2],
+[-114,61,"lake","グレートスレーブ湖",3.0,3],
+[-62,-3,"river","アマゾン川",2.0,2],
+[-66,7,"river","オリノコ川",3.0,3],
+[-58,-27,"river","パラナ川",3.0,3],
+[-69,-15,"lake","チチカカ湖",3.2,3],
+[32,22,"river","ナイル川",2.0,2],
+[18,-3,"river","コンゴ川",2.5,2],
+[26,-17,"river","ザンベジ川",3.1,3],
+[3,14,"river","ニジェール川",2.6,2],
+[32,-2,"lake","ヴィクトリア湖",2.7,2],
+[30,-6,"lake","タンガニーカ湖",3.2,3],
+[34,-12,"lake","マラウイ湖",3.4,3],
+[14,13,"lake","チャド湖",3.1,3],
+[50,42,"lake","カスピ海",2.1,2],
+[60,45,"lake","アラル海",3.1,3],
+[107,53,"lake","バイカル湖",2.5,2],
+[29,46,"river","ドナウ川",3.2,3],
+[7,51,"river","ライン川",3.4,3],
+[45,49,"river","ヴォルガ川",3.0,3],
+[70,61,"river","オビ川",3.2,3],
+[91,61,"river","エニセイ川",3.2,3],
+[125,62,"river","レナ川",3.2,3],
+[68,27,"river","インダス川",3.1,3],
+[82,26,"river","ガンジス川",3.0,3],
+[90,24,"river","ブラマプトラ川",3.3,3],
+[44,33,"river","チグリス川",3.5,3],
+[40,35,"river","ユーフラテス川",3.5,3],
+[111,31,"river","長江",2.6,2],
+[111,38,"river","黄河",2.6,2],
+[104,16,"river","メコン川",3.0,3],
+[100,15,"river","チャオプラヤ川",3.7,3],
+[121,49,"river","アムール川",3.2,3],
+[139,36,"river","信濃川",5.5,4],
+[145,-34,"river","マレー川",3.1,3],
+[146,-35,"river","ダーリング川",3.8,4],
+[137,-29,"lake","エア湖",3.2,3],
+
  /* 1.4倍〜：広く離れた代表的地形のみ */
  [86.9,27.0,"mountain","ヒマラヤ山脈",1.4,1],
  [-112,48.0,"mountain","ロッキー山脈",1.4,1],
@@ -845,7 +888,7 @@ async function loadTerrainImage(){
     if(!p)return;
     const screen=transform.apply(p);
     if(screen[0]<-80||screen[0]>1080||screen[1]<-30||screen[1]>530)return;
-    const label=(type==="mountain"?"▲ ":type==="plateau"?"■ ":"― ")+name;
+    const label=(type==="mountain"?"▲ ":type==="plateau"?"■ ":type==="river"?"〰 ":type==="lake"?"● ":"― ")+name;
     const w=Array.from(label).length*14+10,h=20;
     /* 中心、上下左右の順にずらし、既存ラベルとの衝突を避ける */
     const offsets=[[0,0],[0,-24],[0,24],[0,-48],[0,48],[-w*.6,0],[w*.6,0]];
@@ -854,7 +897,7 @@ async function loadTerrainImage(){
      const b={x0:x-w/2-5,x1:x+w/2+5,y0:y-h/2-3,y1:y+h/2+3};
      if(placed.some(q=>!(b.x1<q.x0||b.x0>q.x1||b.y1<q.y0||b.y0>q.y1)))continue;
      placed.push(b);
-     const fill=type==="mountain"?"#5c1d16":type==="plateau"?"#5c3a12":"#18422e";
+     const fill=type==="river"?"#075ca8":type==="lake"?"#064c8b":type==="mountain"?"#5c1d16":type==="plateau"?"#5c3a12":"#18422e";
      layer.append("text").attr("class","terrain-feature-label")
       .attr("x",p[0]+dx/k).attr("y",p[1]+dy/k)
       .attr("fill",fill).style("font-size",fontSize+"px")
