@@ -226,16 +226,16 @@ button:disabled{opacity:.4}
 <div id="map-modes">
 <h3>🗺️ 地図の種類を選ぶ</h3>
 
-<button class="mode-button active" data-mode="normal">🌍 一般地図</button>
-<button class="mode-button" data-mode="climate">🌡️ ケッペンの気候区分図</button>
-<button class="mode-button" data-mode="terrain">⛰️ 地形・起伏図</button>
-<button class="mode-button" data-mode="currents">🌊 海流の分布図</button>
-<button class="mode-button" data-mode="soil">🌱 土壌の分布図</button>
-<button class="mode-button" data-mode="religion">🕌 宗教の分布図</button>
+<button class="mode-button active" data-mode="normal" onclick="changeMode('normal')">🌍 一般地図</button>
+<button class="mode-button" data-mode="climate" onclick="changeMode('climate')">🌡️ ケッペンの気候区分図</button>
+<button class="mode-button" data-mode="terrain" onclick="changeMode('terrain')">⛰️ 地形・起伏図</button>
+<button class="mode-button" data-mode="currents" onclick="changeMode('currents')">🌊 海流の分布図</button>
+<button class="mode-button" data-mode="soil" onclick="changeMode('soil')">🌱 土壌の分布図</button>
+<button class="mode-button" data-mode="religion" onclick="changeMode('religion')">🕌 宗教の分布図</button>
 
-<button class="mode-button" data-mode="agriculture">🌾 農業の分布図</button>
-<button class="mode-button" data-mode="mining">⛏️ 鉱産資源の分布図</button>
-<button class="mode-button" data-mode="industry">🏭 工業の分布図</button>
+<button class="mode-button" data-mode="agriculture" onclick="changeMode('agriculture')">🌾 農業の分布図</button>
+<button class="mode-button" data-mode="mining" onclick="changeMode('mining')">⛏️ 鉱産資源の分布図</button>
+<button class="mode-button" data-mode="industry" onclick="changeMode('industry')">🏭 工業の分布図</button>
 
 <p id="mode-message">現在は一般地図を表示しています。</p>
 </div>
@@ -352,6 +352,12 @@ const path=d3.geoPath().projection(projection);
 let worldData=[];
 let currentCountry=null;
 let currentMode="normal";
+
+/* 農業・鉱業・工業モードを明示的に判定 */
+const DISTRIBUTION_MODE_KEYS=["agriculture","mining","industry"];
+function isDistributionMode(mode){
+ return DISTRIBUTION_MODE_KEYS.includes(String(mode||"").trim());
+}
 
 let climateImageLoaded=false;
 let climateImagePromise=null;
@@ -1353,7 +1359,7 @@ function drawWorld(){
  addLabels(currentCountry);
 
  /* 農業・鉱業・工業の記号を一般地図に重ねる */
- if(distributionModes[currentMode]){
+ if(isDistributionMode(currentMode)){
   drawDistributionMarkers(currentMode);
  }
 
@@ -1627,6 +1633,10 @@ const distributionModes={
 
 function createDistributionLegend(mode){
  const data=distributionModes[mode];
+ if(!data){
+  console.error("分布図データが見つかりません:",mode);
+  return;
+ }
  const box=document.getElementById("distribution-legend");
  const content=document.getElementById("distribution-legend-content");
  document.getElementById("distribution-legend-title").textContent=data.title+"｜凡例";
@@ -1642,7 +1652,10 @@ function createDistributionLegend(mode){
 
 function drawDistributionMarkers(mode){
  const data=distributionModes[mode];
- if(!data)return;
+ if(!data){
+  console.error("プロットデータが見つかりません:",mode);
+  return;
+ }
  const categoryByKey=Object.fromEntries(data.categories.map(c=>[c.key,c]));
  const layer=mapGroup.append("g").attr("class","distribution-layer");
  const markers=layer.selectAll("g")
@@ -1681,6 +1694,12 @@ function showDistributionInfo(point,category){
 }
 
 async function changeMode(mode){
+
+ mode=String(mode||"normal").trim();
+ if(!["normal","climate","terrain","currents","soil","religion",...DISTRIBUTION_MODE_KEYS].includes(mode)){
+  console.warn("不明な地図モードです:",mode);
+  mode="normal";
+ }
 
  const legends=[
   "climate-legend",
@@ -1776,7 +1795,7 @@ async function changeMode(mode){
  }
 
  /* 農業・鉱業・工業 */
- else if(distributionModes[mode]){
+ else if(isDistributionMode(mode)){
   createDistributionLegend(mode);
   message.textContent="一般地図の上に主な分布を記号で表示しています。記号をタップすると詳しい説明が出ます。";
  }
@@ -1817,15 +1836,8 @@ async function changeMode(mode){
 
 /* =========================
 ボタン動作
+各ボタンの onclick から changeMode() を直接呼び出す。
 ========================= */
-
-document.querySelectorAll(".mode-button[data-mode]").forEach(button=>{
-
- button.addEventListener("click",()=>{
-  changeMode(button.dataset.mode);
- });
-
-});
 
 </script>
 </body>
