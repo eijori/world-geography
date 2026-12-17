@@ -356,6 +356,22 @@ button:disabled{opacity:.4}
 .atlas-row strong{font-size:14px}
 .atlas-note{font-size:12px;padding:6px 10px}
 @media(max-width:600px){.atlas-card{padding:0}.atlas-card summary{font-size:16px;padding:11px 13px}.atlas-card-body{padding:7px 13px 12px}.atlas-row{padding:6px 0}.atlas-row strong{font-size:15px}}
+
+/* Dark dashboard style scoped to the country encyclopedia */
+#country-description:has(.atlas-tabs){background:#0b0b0c;color:#f7f7f8;padding:12px;border-radius:16px}
+#country-description .atlas-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none;position:sticky;top:0;background:#0b0b0c;z-index:5}
+#country-description .atlas-tab{border:0;border-radius:24px;background:#242426;color:#eee;padding:10px 17px;font-size:15px;white-space:nowrap;min-height:44px}
+#country-description .atlas-tab.active{background:#00a76c;color:white;font-weight:700}
+#country-description .atlas-card{background:#232325;border:0;border-radius:18px;box-shadow:none;color:white}
+#country-description .atlas-card summary{color:#f7f7f8;font-size:16px}
+#country-description .atlas-card[open] summary{background:#292b2c;border-color:#444}
+#country-description .atlas-card-body{color:#f4f4f4}
+#country-description .atlas-row{border-color:#404043}
+#country-description .atlas-row span{color:#bfc1c7}
+#country-description .atlas-row strong{color:#fff}
+#country-description .atlas-note{background:#242426;color:#c4c4c9}
+#country-description .atlas-card p,#country-description .atlas-card small{color:#e1e1e4}
+#country-description .atlas-card[hidden]{display:none}
 </style>
 </head>
 
@@ -2823,6 +2839,14 @@ async function atlasRender(id){
  ${atlasCard('📚 共通テスト地理のポイント',`<p>${original}</p>`)}
  ${atlasCard('📋 今後の詳細データ',missing)}
  </div><p class="atlas-note">出典：世界銀行 World Development Indicators、REST Countries。保存済みデータはオフラインで表示できます。各統計の年は項目ごとに異なります。</p>`;
+ // Categories filter existing cards; the details remain individually expandable.
+ const groups=[['概要',[0,8]],['人口',[1]],['経済',[2,3,4]],['社会',[5,6]],['気候',[7]],['未収録',[9]]];
+ const tabs=document.createElement('nav');tabs.className='atlas-tabs';tabs.setAttribute('aria-label','国別情報の分類');
+ const cards=[...target.querySelectorAll('.atlas-grid > .atlas-card')];
+ groups.forEach(([label,indices],i)=>{const b=document.createElement('button');b.type='button';b.className='atlas-tab'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');cards.forEach((c,j)=>{c.hidden=!indices.includes(j)});};tabs.appendChild(b)});
+ target.insertBefore(tabs,target.querySelector('.atlas-grid'));
+ cards.forEach((c,j)=>{c.hidden=![0,8].includes(j)});
+
 }
 
 </script>
