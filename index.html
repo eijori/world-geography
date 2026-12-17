@@ -2699,13 +2699,36 @@ function atlasPie(parts){const valid=parts.filter(p=>Number.isFinite(p[1])&&p[1]
 function atlasTrend(points){const a=points.filter(x=>Number.isFinite(x.value)).sort((x,y)=>+x.date-+y.date);if(a.length<2)return '<p>人口推移データなし</p>';const lo=Math.min(...a.map(x=>x.value)),hi=Math.max(...a.map(x=>x.value));const coords=a.map((x,i)=>`${10+i*300/(a.length-1)},${95-80*(x.value-lo)/(hi-lo||1)}`).join(' ');return `<svg viewBox="0 0 320 115" style="width:100%;height:auto;touch-action:auto" role="img" aria-label="人口推移グラフ"><polyline points="${coords}" fill="none" stroke="#287d61" stroke-width="3"/><text x="8" y="111" font-size="11">${a[0].date}年</text><text x="310" y="111" font-size="11" text-anchor="end">${a[a.length-1].date}年</text></svg><small>${atlasNum(a[0].value,'人')} → ${atlasNum(a[a.length-1].value,'人')}</small>`;}
 async function atlasFetch(url){const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
 async function atlasWb(id,code,years=3){try{const a=await atlasFetch(`https://api.worldbank.org/v2/country/${id}/indicator/${code}?format=json&per_page=70&date=1960:2030`);const rows=Array.isArray(a)&&Array.isArray(a[1])?a[1].filter(x=>Number.isFinite(x.value)):[];return rows.slice(0,years);}catch(e){return [];}}
-async function atlasRender(id){const target=document.getElementById('country-description');const token=Symbol();atlasPending.token=token;const original=countryInfo[id]||'この国の詳しい説明は準備中です。';
- target.innerHTML=`<div class="atlas-note">国別統計を読み込み中…</div><p>${original}</p>`;
+const atlasCache=new Map();
+async function atlasRender(id){
+ const target=document.getElementById('country-description');
+ const token=Symbol();atlasPending.token=token;
+ const original=countryInfo[id]||'この国の詳しい説明は準備中です。';
  const code=String(id).padStart(3,'0');
- const rcPromise=atlasFetch('https://restcountries.com/v3.1/alpha/'+code).then(a=>Array.isArray(a)?a[0]:a).catch(()=>null);
- const wbPromise=rcPromise.then(rc=>Promise.all(Object.entries(atlasIndicators).map(async ([k,v])=>[k,(await atlasWb(rc?.cca3||code,v[1],1))[0]||null])));
- const trendPromise=rcPromise.then(rc=>atlasWb(rc?.cca3||code,'SP.POP.TOTL',70));
- const [rc,entries,trend]=await Promise.all([rcPromise,wbPromise,trendPromise]);
+ target.innerHTML=`<p>${original}</p><div class="atlas-note">国別統計を取得しています。取得できた項目から表示します。</div>`;
+ let rc=null,entries=[],trend=[];
+ if(atlasCache.has(code)){
+  ({rc,entries,trend}=atlasCache.get(code));
+ }else{
+  try{
+   const response=await atlasFetch('https://restcountries.com/v3.1/alpha/'+code);
+   rc=Array.isArray(response)?response[0]:response;
+  }catch(e){console.warn('国の基本情報を取得できません',e);}
+  /* 世界銀行はISO英字コードを使用。国番号のまま問い合わせない */
+  const iso=rc?.cca3;
+  if(iso){
+   const keys=Object.entries(atlasIndicators);
+   const codes=keys.map(([k,v])=>v[1]).join(';');
+   try{
+    const url=`https://api.worldbank.org/v2/country/${iso}/indicator/${codes}?format=json&source=2&date=2000:2030&per_page=2000`;
+    const result=await atlasFetch(url);
+    const rows=Array.isArray(result)&&Array.isArray(result[1])?result[1]:[];
+    entries=keys.map(([key,v])=>[key,rows.filter(r=>r.indicator?.id===v[1]&&Number.isFinite(r.value)).sort((a,b)=>Number(b.date)-Number(a.date))[0]||null]);
+    trend=rows.filter(r=>r.indicator?.id==='SP.POP.TOTL'&&Number.isFinite(r.value));
+   }catch(e){console.warn('世界銀行の統計を取得できません',e);}
+  }
+  atlasCache.set(code,{rc,entries,trend});
+ }
  if(atlasPending.token!==token||currentMode!=='normal'||!currentCountry||Number(currentCountry.id)!==Number(id))return;
  const d=Object.fromEntries(entries), flag=rc?.flags?.svg?`<img src="${atlasEsc(rc.flags.svg)}" alt="国旗" style="width:100px;max-width:30%;border:1px solid #ddd;border-radius:4px">`:'';
  const capital=(rc?.capital||[]).join('・');const langs=rc?.languages?Object.values(rc.languages).join('・'):'';
