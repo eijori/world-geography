@@ -82,36 +82,6 @@ h1{margin:0;font-size:23px}
  stroke-width:2.5;
 }
 
-#region-selector{
- display:none;
- margin:12px auto 4px;
- padding:10px;
- max-width:900px;
- border:1px solid #d7e5dc;
- border-radius:10px;
- background:#f7fbf8;
-}
-#region-selector.visible{display:block}
-#region-selector h4{
- margin:0 0 8px;
- font-size:14px;
- color:#245b43;
-}
-.region-button{
- padding:9px 12px;
- margin:4px;
- border:1px solid #8aab96;
- border-radius:8px;
- background:white;
- color:#245b43;
- font-size:13px;
-}
-.region-button.active{
- background:#245b43;
- color:white;
- border-color:#245b43;
-}
-
 #search-area{
  background:white;
  padding:10px;
@@ -220,6 +190,15 @@ button:disabled{opacity:.4}
  margin:0 0 10px;
  font-size:16px;
 }
+#distribution-back-button{
+ display:block;
+ margin:0 0 12px;
+ padding:9px 13px;
+ background:#245b43;
+ color:white;
+ border-radius:7px;
+ font-size:13px;
+}
 .legend-items{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
@@ -294,16 +273,7 @@ button:disabled{opacity:.4}
 <button class="mode-button" data-mode="mining" onclick="changeMode('mining')">⛏️ 鉱産資源の分布図</button>
 <button class="mode-button" data-mode="industry" onclick="changeMode('industry')">🏭 工業の分布図</button>
 
-<div id="region-selector">
- <h4>🧭 表示する州・地域を選択</h4>
- <button class="region-button" data-region="asia" onclick="selectDistributionRegion('asia')">アジア州</button>
- <button class="region-button" data-region="europe" onclick="selectDistributionRegion('europe')">ヨーロッパ州</button>
- <button class="region-button" data-region="africa" onclick="selectDistributionRegion('africa')">アフリカ州</button>
- <button class="region-button" data-region="northAmerica" onclick="selectDistributionRegion('northAmerica')">北アメリカ州</button>
- <button class="region-button" data-region="southAmerica" onclick="selectDistributionRegion('southAmerica')">南アメリカ州</button>
- <button class="region-button" data-region="oceania" onclick="selectDistributionRegion('oceania')">オセアニア州</button>
- <button class="region-button" data-region="world" onclick="selectDistributionRegion('world')">世界全体に戻す</button>
-</div>
+
 
 <p id="mode-message">現在は一般地図を表示しています。</p>
 </div>
@@ -390,6 +360,7 @@ button:disabled{opacity:.4}
 
 <div id="distribution-legend" class="legend-box">
 <h3 id="distribution-legend-title">分布図の凡例</h3>
+<button type="button" id="distribution-back-button" onclick="selectDistributionRegion('world')">🌍 世界地図に戻る</button>
 <div id="distribution-legend-content" class="legend-items"></div>
 <p class="source-note">記号は主な生産・産出・工業地域の代表例です。国境を越えて広がる地域もあります。記号をタップすると説明を表示します。</p>
 </div>
@@ -1813,14 +1784,11 @@ function selectDistributionRegion(regionKey){
  if(!distributionRegions[regionKey])return;
 
  currentDistributionRegion=regionKey;
- document.querySelectorAll(".region-button").forEach(button=>{
-  button.classList.toggle("active",button.dataset.region===regionKey);
- });
 
  const region=distributionRegions[regionKey];
  document.getElementById("mode-message").textContent=
   regionKey==="world"
-   ? "世界全体の分布を表示しています。"
+   ? "世界地図を表示しています。地図上の州の枠をタップして拡大できます。"
    : region.name+"を拡大して、主な分布を表示しています。";
 
  document.getElementById("info").classList.add("hidden");
@@ -1878,12 +1846,7 @@ async function changeMode(mode){
  document.getElementById("info").classList.add("hidden");
 
  const message=document.getElementById("mode-message");
- const regionSelector=document.getElementById("region-selector");
- regionSelector.classList.remove("visible");
  currentDistributionRegion="world";
- document.querySelectorAll(".region-button").forEach(button=>{
-  button.classList.toggle("active",button.dataset.region==="world");
- });
 
  let success=true;
 
@@ -1960,8 +1923,7 @@ async function changeMode(mode){
  /* 農業・鉱業・工業 */
  else if(isDistributionMode(mode)){
   createDistributionLegend(mode);
-  regionSelector.classList.add("visible");
-  message.textContent="世界地図の点線の枠、または下の州ボタンを押してください。選んだ州に拡大して分布を表示します。";
+  message.textContent="世界地図の点線で囲まれた州をタップすると、その地域に拡大します。戻るときは凡例の「世界地図に戻る」を押してください。";
  }
 
 
