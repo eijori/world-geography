@@ -234,7 +234,52 @@ button:disabled{opacity:.4}
 }
 
 
-#distribution-legend .legend-item{gap:6px}
+#distribution-legend{
+ padding:9px 10px;
+ margin:8px;
+}
+#distribution-legend h3{
+ font-size:13px;
+ margin:0 0 6px;
+}
+#distribution-legend .legend-items{
+ gap:4px;
+}
+#distribution-legend .legend-item{
+ gap:4px;
+ padding:3px 5px;
+ font-size:10px;
+ line-height:1.25;
+}
+#distribution-legend .legend-color{
+ width:13px;
+ height:13px;
+ margin-right:3px;
+}
+#distribution-legend .source-note{
+ font-size:9px;
+ line-height:1.35;
+ margin-top:5px;
+}
+#distribution-legend .legend-item span[style*="font-size:22px"]{
+ font-size:15px!important;
+ width:21px!important;
+}
+#selected-country-name{
+ display:none;
+ font-size:14px;
+ font-weight:bold;
+ color:#245b43;
+ padding:3px 2px 8px;
+}
+#selected-country-name.visible{display:block}
+#distribution-legend .legend-item .legend-explanation{
+ display:block;
+ font-size:9px;
+ color:#58665d;
+ margin-top:2px;
+}
+
 #return-world-button{
  display:none;
  width:100%;
@@ -377,6 +422,7 @@ button:disabled{opacity:.4}
 </div>
 
 <div id="distribution-legend" class="legend-box">
+<div id="selected-country-name"></div>
 <button id="return-world-button" onclick="selectDistributionRegion('world')">🌍 世界地図に戻る</button>
 <h3 id="distribution-legend-title">分布図の凡例</h3>
 <div id="distribution-legend-content" class="legend-items"></div>
@@ -1470,54 +1516,9 @@ function drawWorld(){
 ========================= */
 
 function addLabels(selectedCountry,scale=1){
-
+ /* 国名は地図上に常時表示しない。タップした国名だけ凡例上部に表示する。 */
  mapGroup.selectAll(".country-label").remove();
-
- /* 世界全体では国名を消し、十分に拡大したときだけ表示 */
- if(scale<2.4) return;
-
- const selectedId=selectedCountry?Number(selectedCountry.id):null;
- const candidates=worldData.map(d=>{
-  const id=Number(d.id);
-  if(!countryNames[id])return null;
-  const bounds=path.bounds(d);
-  const w=(bounds[1][0]-bounds[0][0])*scale;
-  const h=(bounds[1][1]-bounds[0][1])*scale;
-  if(id!==selectedId&&(w<34||h<13))return null;
-  const c=path.centroid(d);
-  return {d,id,x:c[0]*scale,y:c[1]*scale,area:w*h};
- }).filter(Boolean).sort((a,b)=>{
-  if(a.id===selectedId)return -1;
-  if(b.id===selectedId)return 1;
-  return b.area-a.area;
- });
-
- /* 文字同士が重なる場合は、小さい国のラベルを省く */
- const placed=[];
- const labelData=[];
- candidates.forEach(item=>{
-  const name=countryNames[item.id];
-  const boxW=Math.max(25,name.length*7+6);
-  const boxH=16;
-  const box={x1:item.x-boxW/2,x2:item.x+boxW/2,y1:item.y-boxH/2,y2:item.y+boxH/2};
-  const overlaps=placed.some(b=>!(box.x2<b.x1||box.x1>b.x2||box.y2<b.y1||box.y1>b.y2));
-  if(!overlaps||item.id===selectedId){
-   placed.push(box);
-   labelData.push(item.d);
-  }
- });
-
- mapGroup.selectAll(".country-label")
-  .data(labelData)
-  .enter()
-  .append("text")
-  .attr("class","country-label")
-  .attr("x",d=>path.centroid(d)[0])
-  .attr("y",d=>path.centroid(d)[1])
-  .attr("font-size",10/scale+"px")
-  .text(d=>countryNames[Number(d.id)]);
 }
-
 /* =========================
 国別拡大範囲
 ========================= */
@@ -1561,11 +1562,12 @@ function openCountry(country){
 
  document.getElementById("country-name").textContent=name;
 
- document.getElementById("country-description").innerHTML=
-  countryInfo[id]||
-  "この国の詳しい地理情報は、今後追加していきます。";
-
- document.getElementById("info").classList.remove("hidden");
+ const selectedName=document.getElementById("selected-country-name");
+ if(selectedName){
+  selectedName.textContent="選択中："+name;
+  selectedName.classList.add("visible");
+ }
+ document.getElementById("info").classList.add("hidden");
 
  mapGroup.selectAll(".country")
   .classed("selected-country",d=>Number(d.id)===id);
@@ -1618,6 +1620,11 @@ function showWorld(){
 
  currentCountry=null;
 
+ const selectedName=document.getElementById("selected-country-name");
+ if(selectedName){
+  selectedName.textContent="";
+  selectedName.classList.remove("visible");
+ }
  document.getElementById("info").classList.add("hidden");
 
  drawWorld();
@@ -1825,15 +1832,15 @@ function createDistributionLegend(mode){
 
  if(mode==="agriculture"&&currentDistributionRegion==="africa"){
   const zoneItems=[
-   ["#4f9475","地中海式農業（北アフリカ沿岸）"],
-   ["#9b6bb0","灌漑農業（ナイル川沿い）"],
-   ["#d9a52f","自給的農業（乾燥地域）"],
-   ["#9bbd58","自給的農業（湿潤地域）"]
+   ["#4f9475","地中海式農業","夏に乾燥し、冬に雨が降る北アフリカ沿岸"],
+   ["#9b6bb0","灌漑農業","ナイル川などの水を利用して行う農業"],
+   ["#d9a52f","自給的農業（乾燥地域）","降水量が少なく、乾燥に強い作物や牧畜が中心"],
+   ["#9bbd58","自給的農業（湿潤地域）","雨が比較的多く、いも類などを栽培"]
   ];
-  zoneItems.forEach(([color,name])=>{
+  zoneItems.forEach(([color,name,explanation])=>{
    const item=document.createElement("div");
    item.className="legend-item";
-   item.innerHTML='<span class="legend-color" style="background:'+color+'"></span><span>'+name+'</span>';
+   item.innerHTML='<span class="legend-color" style="background:'+color+'"></span><span><strong>'+name+'</strong><small class="legend-explanation">'+explanation+'</small></span>';
    content.appendChild(item);
   });
  }
@@ -2033,6 +2040,11 @@ async function changeMode(mode){
  currentCountry=null;
 
  document.getElementById("info").classList.add("hidden");
+ const selectedName=document.getElementById("selected-country-name");
+ if(selectedName){
+  selectedName.textContent="";
+  selectedName.classList.remove("visible");
+ }
 
  const returnButton=document.getElementById("return-world-button");
  if(returnButton) returnButton.classList.remove("visible");
@@ -2059,7 +2071,7 @@ async function changeMode(mode){
   success=await loadClimateImage();
 
   if(success){
-   message.textContent="ケッペンの気候区分図を表示しています。";
+   message.textContent="";
   }else{
    mode="normal";
    message.textContent="気候区分図を表示できませんでした。";
@@ -2076,7 +2088,7 @@ async function changeMode(mode){
   success=await loadTerrainImage();
 
   if(success){
-   message.textContent="世界の地形・起伏図を表示しています。";
+   message.textContent="";
   }else{
    mode="normal";
    message.textContent="地形図を表示できませんでした。";
@@ -2090,7 +2102,7 @@ async function changeMode(mode){
 
   document.getElementById("currents-legend").style.display="block";
 
-  message.textContent="大陸の上に暖流・寒流を重ねて表示しています。";
+  message.textContent="";
  }
 
 
@@ -2102,7 +2114,7 @@ async function changeMode(mode){
 
   createSimpleLegend("soil-legend-content",soilTypes,true);
 
-  message.textContent="国ごとの代表的な土壌を色分けしています。";
+  message.textContent="";
  }
 
 
@@ -2114,20 +2126,20 @@ async function changeMode(mode){
 
   createSimpleLegend("religion-legend-content",religionTypes);
 
-  message.textContent="国ごとの主な宗教を色分けしています。";
+  message.textContent="";
  }
 
  /* 農業・鉱業・工業 */
  else if(isDistributionMode(mode)){
   createDistributionLegend(mode);
-  message.textContent="世界地図の国をタップすると、その国が属する州に拡大します。点線の枠と州名を目印にしてください。";
+  message.textContent="";
  }
 
 
  /* 一般地図 */
 
  else{
-  message.textContent="現在は一般地図を表示しています。";
+  message.textContent="現在は一般地図を表示しています。国をタップすると、その国の情報を確認できます。";
  }
 
 
