@@ -372,18 +372,11 @@ button:disabled{opacity:.4}
 #country-description .atlas-note{background:#242426;color:#c4c4c9}
 #country-description .atlas-card p,#country-description .atlas-card small{color:#e1e1e4}
 #country-description .atlas-card[hidden]{display:none}
-
-/* White country information theme: overrides old dark tab styles. */
-#country-description:has(.atlas-tabs){background:#ffffff!important;color:#172b25!important}
-#country-description .atlas-tabs{background:#ffffff!important}
-#country-description .atlas-tab{background:#edf2ef!important;color:#273e35!important;border:1px solid #dbe5df!important}
-#country-description .atlas-tab.active{background:#09996a!important;color:#ffffff!important;border-color:#09996a!important}
-#country-description .atlas-card{background:#f7f9f8!important;color:#172b25!important;border:1px solid #e2eae5!important}
-#country-description .atlas-card summary{color:#164c38!important}
-#country-description .atlas-card[open] summary{background:#edf7f0!important;border-color:#dce9e0!important}
-#country-description .atlas-card-body,#country-description .atlas-row,#country-description .atlas-row strong{color:#1e302a!important}
-#country-description .atlas-note{background:#edf7f1!important;color:#425c4e!important}
-#country-description .atlas-card p,#country-description .atlas-card small{color:#53665b!important}
+#country-description:has(.atlas-tabs){background:#fff!important;color:#21362d!important}#country-description .atlas-tabs{background:#fff!important}#country-description .atlas-tab{background:#edf3ef!important;color:#244235!important}#country-description .atlas-tab.active{background:#0b9969!important;color:#fff!important}#country-description .atlas-card{background:#f8faf9!important;color:#21362d!important;border:1px solid #e0e8e2!important}#country-description .atlas-card summary{color:#164b37!important}#country-description .atlas-card[open] summary{background:#eef8f0!important}#country-description .atlas-card-body,#country-description .atlas-row strong{color:#21362d!important}#country-description .atlas-note{background:#edf7f1!important;color:#365e4c!important}#country-description .atlas-card p,#country-description .atlas-card small{color:#4a6054!important}
+/* 地図の種類: iPhone向け横スクロールタブ */
+#map-modes .map-mode-tabs { display:flex; flex-wrap:nowrap; gap:8px; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:thin; padding:8px 4px 12px; width:100%; box-sizing:border-box; scroll-snap-type:x proximity; }
+#map-modes .map-mode-tabs .mode-button { flex:0 0 auto; white-space:nowrap; width:auto; min-width:62px; margin:0; padding:10px 14px; border-radius:999px; font-size:14px; line-height:1.25; scroll-snap-align:start; background:#f1f3f5; color:#222; border:1px solid #e2e6e8; }
+#map-modes .map-mode-tabs .mode-button.active { background:#009e65; color:#fff; border-color:#009e65; }
 
 </style>
 </head>
@@ -400,18 +393,21 @@ button:disabled{opacity:.4}
 
 <div id="map-modes">
 <h3>🗺️ 地図の種類を選ぶ</h3>
+<div class="map-mode-tabs" role="group" aria-label="地図の種類">
 
-<button class="mode-button active" data-mode="normal" onclick="changeMode('normal')">🌍 一般地図</button>
-<button class="mode-button" data-mode="climate" onclick="changeMode('climate')">🌡️ ケッペンの気候区分図</button>
-<button class="mode-button" data-mode="terrain" onclick="changeMode('terrain')">⛰️ 地形・起伏図</button>
-<button class="mode-button" data-mode="currents" onclick="changeMode('currents')">🌊 海流の分布図</button>
-<button class="mode-button" data-mode="soil" onclick="changeMode('soil')">🌱 土壌の分布図</button>
-<button class="mode-button" data-mode="religion" onclick="changeMode('religion')">🕌 宗教の分布図</button>
+<button class="mode-button active" data-mode="normal" onclick="changeMode('normal')">一般</button>
+<button class="mode-button" data-mode="climate" onclick="changeMode('climate')">気候</button>
+<button class="mode-button" data-mode="terrain" onclick="changeMode('terrain')">地形</button>
+<button class="mode-button" data-mode="currents" onclick="changeMode('currents')">海流</button>
+<button class="mode-button" data-mode="soil" onclick="changeMode('soil')">土壌</button>
+<button class="mode-button" data-mode="religion" onclick="changeMode('religion')">宗教</button>
 
-<button class="mode-button" data-mode="agriculture" onclick="changeMode('agriculture')">🌾 農業の分布図</button>
-<button class="mode-button" data-mode="mining" onclick="changeMode('mining')">⛏️ 鉱産資源の分布図</button>
-<button class="mode-button" data-mode="industry" onclick="changeMode('industry')">🏭 工業の分布図</button>
+<button class="mode-button" data-mode="agriculture" onclick="changeMode('agriculture')">農業</button>
+<button class="mode-button" data-mode="mining" onclick="changeMode('mining')">鉱業</button>
+<button class="mode-button" data-mode="industry" onclick="changeMode('industry')">工業</button>
 
+
+</div>
 <div id="region-selector">
  <h4>🧭 表示する州・地域を選択</h4>
  <button class="region-button" data-region="asia" onclick="selectDistributionRegion('asia')">アジア州</button>
@@ -2817,33 +2813,49 @@ function atlasBasicPack(id){
 }
 
 const atlasCache=new Map();
-
-// Pew Research Center, Religious Composition by Country 2010-2020, 2020 estimates.
-// Percentages below are published rounded percentages; <1% categories are not fabricated.
 const atlasReligionVerified={
+ 204:[['キリスト教', 53.2], ['イスラム教', 31.4], ['無宗教', 4.9], ['その他の宗教', 10.5]],
+ 64:[['仏教', 74.7], ['ヒンドゥー教', 22.5], ['その他の宗教', 1.9]],
+ 68:[['キリスト教', 88.9], ['無宗教', 9.5], ['その他の宗教', 1.5]],
+ 70:[['イスラム教', 53.6], ['キリスト教', 44.7], ['無宗教', 1]],
+ 72:[['キリスト教', 82.3], ['無宗教', 14.7], ['その他の宗教', 2.3]],
+ 96:[['イスラム教', 82.2], ['キリスト教', 6.7], ['仏教', 6.3], ['その他の宗教', 3.4], ['ヒンドゥー教', 1.3]],
+ 100:[['キリスト教', 79.5], ['イスラム教', 10.3], ['無宗教', 10]],
+ 854:[['イスラム教', 67.4], ['キリスト教', 28], ['その他の宗教', 4]],
+ 108:[['キリスト教', 95], ['イスラム教', 3], ['無宗教', 1.3]],
+ 120:[['キリスト教', 69.8], ['イスラム教', 25.2], ['無宗教', 2.1], ['その他の宗教', 2.9]],
   392:[['無宗教', 57.5], ['仏教', 37.2], ['その他の宗教', 2.9], ['キリスト教', 2.2]],
-  840:[['キリスト教', 64], ['無宗教', 29.7], ['ユダヤ教', 1.7], ['仏教', 1.3], ['イスラム教', 1.2], ['その他の宗教', 1.2]],
-  156:[['無宗教', 89.6], ['仏教', 3.7], ['その他の宗教', 3], ['キリスト教', 1.8], ['イスラム教', 1.8]],
-  356:[['ヒンドゥー教', 79.4], ['イスラム教', 15.2], ['その他の宗教', 2.5], ['キリスト教', 2.2]],
-  76:[['キリスト教', 80.7], ['無宗教', 13.5], ['その他の宗教', 5.7]],
-  276:[['キリスト教', 56.2], ['無宗教', 36.1], ['イスラム教', 6.5]],
-  826:[['キリスト教', 49.4], ['無宗教', 40.2], ['イスラム教', 6.4], ['ヒンドゥー教', 1.7], ['その他の宗教', 1.4]],
-  360:[['イスラム教', 87], ['キリスト教', 10.3], ['ヒンドゥー教', 1.6]],
-  8:[['キリスト教',88.5],['無宗教',9.2],['その他の宗教',1]],
-  12:[['キリスト教',17.8],['イスラム教',74.5],['無宗教',7.7]],
-  24:[['キリスト教',93],['無宗教',6.1]],
-  36:[['キリスト教',46.8],['イスラム教',3.5],['無宗教',42.3],['ヒンドゥー教',3],['仏教',2.6],['その他の宗教',1.4]],
-  40:[['キリスト教',68.2],['イスラム教',8.3],['無宗教',22.4]],
-  4:[['イスラム教',99.9]],
-  31:[['イスラム教',94.7],['無宗教',4.8]]
+  840:[['キリスト教', 64], ['無宗教', 29.7]],
+  156:[['無宗教', 89.6], ['仏教', 3.7]],
+  356:[['ヒンドゥー教', 79.4], ['イスラム教', 15.2]],
+  76:[['キリスト教', 80.7], ['無宗教', 13.5]],
+  276:[['キリスト教', 56.2], ['無宗教', 36.1]],
+  826:[['キリスト教', 49.4], ['無宗教', 40.2]],
+  360:[['イスラム教', 87], ['キリスト教', 10.3]],
+  36:[['キリスト教', 46.8], ['無宗教', 42.3]],
+  8:[['イスラム教', 74.5], ['キリスト教', 17.8]],
+  12:[['イスラム教', 98.4]],
+  24:[['キリスト教', 93]],
+  32:[['キリスト教', 88.5]],
+  40:[['キリスト教', 68.2]],
+  4:[['イスラム教', 99.9]],
+  31:[['イスラム教', 94.7]],
+  380:[['キリスト教', 80.5], ['イスラム教', 4.4], ['無宗教', 13.3]],
+  376:[['ユダヤ教', 77], ['イスラム教', 14.7], ['無宗教', 4.4], ['キリスト教', 1.9], ['その他の宗教', 1.8]],
+  704:[['無宗教', 67.7], ['仏教', 23], ['キリスト教', 8.3]],
+  152:[['キリスト教', 68.3], ['無宗教', 30.3], ['その他の宗教', 1.2]],
+  170:[['キリスト教', 86.2], ['無宗教', 9.9], ['その他の宗教', 3.8]],
+  116:[['仏教', 97.1], ['イスラム教', 2]],
+  400:[['イスラム教', 97.1], ['キリスト教', 2.8]],
+  398:[['イスラム教', 77.9], ['キリスト教', 19.3], ['無宗教', 2.5]],
+  404:[['キリスト教', 85.7], ['イスラム教', 10.9], ['無宗教', 1.6], ['その他の宗教', 1.7]],
+  804:[['キリスト教', 83.4], ['無宗教', 15.1]],
+  784:[['イスラム教', 72.9], ['キリスト教', 14.3], ['ヒンドゥー教', 11.8]],
+  858:[['無宗教', 52.4], ['キリスト教', 44.5], ['その他の宗教', 2.5]],
+  364:[['イスラム教', 99.8]],
+  368:[['イスラム教', 99.5]]
 };
-function atlasVerifiedBars(parts){
- if(!parts||!parts.length)return '<p>この国の検証済み割合データは未収録です。</p>';
- return parts.slice().sort((a,b)=>b[1]-a[1]).map(([label,n])=>
- `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:10px"><span>${atlasEsc(label)}</span><b>${n.toFixed(1)}%</b></div><div style="background:#e8edf0;height:13px;border-radius:9px;overflow:hidden"><div style="height:100%;width:${Math.min(100,n)}%;background:#179b74;border-radius:9px"></div></div></div>`).join('');
-}
-function atlasReligionCard(id){const a=atlasReligionVerified[Number(id)];return atlasVerifiedBars(a)+(a?'<small>2020年推計。出典：Pew Research Center（2025年公表）。1%未満など一部の分類は省略しているため合計が100%にならない場合があります。</small>':'');}
-
+function atlasReligionCard(id){const a=atlasReligionVerified[Number(id)];if(!a)return '<p>宗教割合の実統計は未収録です。</p>';return a.slice().sort((x,y)=>y[1]-x[1]).map(([name,v])=>`<div style="margin:9px 0"><div>${atlasEsc(name)} <b>${v.toFixed(1)}%</b></div><div style="background:#e9eeec;border-radius:8px;height:12px"><div style="background:#169c71;width:${v}%;height:100%;border-radius:8px"></div></div></div>`).join('')+'<small>2020年推計：Pew Research Center。1%未満等の分類は一部省略。</small>';}
 async function atlasRender(id){
  const target=document.getElementById('country-description');
  const token=Symbol();atlasPending.token=token;
@@ -2873,7 +2885,7 @@ async function atlasRender(id){
  ${atlasCard('💰 経済',atlasMetric(d,'gni','US$')+atlasMetric(d,'gniPc','US$')+atlasMetric(d,'gdp','US$')+atlasMetric(d,'gdpPc','US$'))}
  ${atlasCard('🏭 第一次・第二次・第三次産業の就業者割合',atlasPie(emp)+`<small>世界銀行の各産業就業比率。統計年は必ずしも一致しません。</small>`)}
  ${atlasCard('🚢 貿易・農業・工業の代表例',atlasTradeCard(id))}
- ${atlasCard('🕌 宗教構成比（実統計）',atlasReligionCard(id))}
+ ${atlasCard('🕌 宗教構成比',atlasReligionCard(id))}
  ${atlasCard('📜 独立・宗教・エネルギー・国際機関',atlasExtraCard(id))}
  ${atlasCard('🧭 主要国の地理・歴史・産業',atlasFactsCard(id))}
  ${atlasCard('🌦️ 首都の雨温図',atlasClimateChart(id))}
@@ -2881,12 +2893,12 @@ async function atlasRender(id){
  ${atlasCard('📋 今後の詳細データ',missing)}
  </div><p class="atlas-note">出典：世界銀行 World Development Indicators、REST Countries。保存済みデータはオフラインで表示できます。各統計の年は項目ごとに異なります。</p>`;
  // Categories filter existing cards; the details remain individually expandable.
- const groups=[['概要',[0,5,9]],['人口',[1]],['経済',[2,3,4]],['宗教',[5]],['社会',[6,7]],['気候',[8]],['未収録',[10]]];
+ const groups=[['概要',[0,9]],['人口',[1]],['経済',[2,3,4]],['宗教',[5]],['社会',[6,7]],['気候',[8]],['未収録',[10]]];
  const tabs=document.createElement('nav');tabs.className='atlas-tabs';tabs.setAttribute('aria-label','国別情報の分類');
  const cards=[...target.querySelectorAll('.atlas-grid > .atlas-card')];
  groups.forEach(([label,indices],i)=>{const b=document.createElement('button');b.type='button';b.className='atlas-tab'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');cards.forEach((c,j)=>{c.hidden=!indices.includes(j)});};tabs.appendChild(b)});
  target.insertBefore(tabs,target.querySelector('.atlas-grid'));
- cards.forEach((c,j)=>{c.hidden=![0,5,9].includes(j)});
+ cards.forEach((c,j)=>{c.hidden=![0,9].includes(j)});
 
 }
 
