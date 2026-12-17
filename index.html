@@ -265,6 +265,14 @@ button:disabled{opacity:.4}
  font-size:15px!important;
  width:21px!important;
 }
+.legend-section-heading{
+ font-size:10px;
+ font-weight:700;
+ color:#354b3d;
+ padding:4px 3px 2px;
+ margin-top:3px;
+ border-bottom:1px solid #d9e2da;
+}
 #selected-country-name{
  display:none;
  font-size:14px;
@@ -1671,17 +1679,37 @@ const distributionModes={
    {key:"corn",name:"とうもろこし",code:"ト",emoji:"🌽",color:"#e2ad20"},
    {key:"coffee",name:"コーヒー",code:"コ",emoji:"☕",color:"#80502e"},
    {key:"cotton",name:"綿花",code:"綿",emoji:"🧵",color:"#8e75c7"},
-   {key:"plantation",name:"プランテーション（天然ゴム・茶・油やしなど）",code:"プ",emoji:"🌴",color:"#d85c91"},
+   {key:"tobacco",name:"タバコ",code:"タ",emoji:"🚬",color:"#98734c"},
+   {key:"cocoa",name:"カカオ",code:"カ",emoji:"🍫",color:"#6b4936"},
+   {key:"peanut",name:"落花生",code:"落",emoji:"🥜",color:"#c28b43"},
+   {key:"soybean",name:"大豆",code:"大",emoji:"🫘",color:"#8a9b45"},
+   {key:"fruit",name:"果物",code:"果",emoji:"🍎",color:"#d85c65"},
+   {key:"banana",name:"バナナ",code:"バ",emoji:"🍌",color:"#d6b52d"},
+   {key:"jute",name:"ジュート",code:"ジ",emoji:"🧶",color:"#a88a55"},
+   {key:"coconut",name:"ココやし",code:"コ",emoji:"🥥",color:"#4f9b83"},
+   {key:"datepalm",name:"なつめやし",code:"な",emoji:"🌴",color:"#b4773e"},
+   {key:"oilpalm",name:"アブラヤシ",code:"油",emoji:"🌴",color:"#3e8a56"},
+   {key:"tea",name:"茶",code:"茶",emoji:"🍵",color:"#5a9b55"},
+   {key:"rubber",name:"天然ゴム",code:"ゴ",emoji:"🛞",color:"#8b6bb0"},
    {key:"livestock",name:"牧畜・酪農",code:"牧",emoji:"🐑",color:"#4c91b8"},
    {key:"sugar",name:"さとうきび",code:"糖",emoji:"🍬",color:"#62a83b"}
   ],
   points:[
    [-100,40,"wheat","アメリカ・グレートプレーンズ","小麦の大規模な企業的穀物農業"],
-   [-93,42,"corn","アメリカ中西部","とうもろこし・大豆の大産地（コーンベルト）"],
+   [-93,42,"corn","アメリカ中西部","とうもろこしの大産地（コーンベルト）"],
+   [-90,40,"soybean","アメリカ中西部","大豆の大規模栽培"],
+   [-80,37,"tobacco","アメリカ南東部","タバコの栽培地域"],
+   [-80,25,"fruit","アメリカ・フロリダ州","柑橘類などの果樹栽培"],
    [-105,53,"wheat","カナダ・プレーリー","小麦の大規模栽培"],
    [-83,33,"cotton","アメリカ南部","綿花の栽培地域"],
    [-63,-35,"wheat","アルゼンチン・パンパ","小麦・牧畜がさかん"],
-   [-54,-15,"corn","ブラジル中南部","大豆・とうもろこしの生産がさかん"],
+   [-54,-15,"corn","ブラジル中南部","とうもろこしの生産がさかん"],
+   [-52,-24,"soybean","ブラジル南部","大豆の大規模栽培"],
+   [-55,-12,"soybean","ブラジル中西部","大豆の大規模栽培"],
+   [-60,-3,"banana","エクアドル","バナナの輸出がさかん"],
+   [-75,-10,"fruit","ペルー沿岸部","果物・園芸作物の栽培"],
+   [-75,-15,"cocoa","ペルー東部","カカオの栽培地域"],
+   [-60,-5,"peanut","ブラジル北東部","落花生の栽培"],
    [-48,-16,"coffee","ブラジル南東部","コーヒーの代表的な産地"],
    [-74,5,"coffee","コロンビア","山地でコーヒー栽培"],
    [-50,-10,"sugar","ブラジル","さとうきび・バイオエタノール"],
@@ -1693,22 +1721,52 @@ const distributionModes={
    [68,48,"wheat","カザフスタン","ステップの小麦栽培"],
    [28,30,"cotton","エジプト","ナイル川流域の綿花・小麦"],
    [37,8,"coffee","エチオピア","コーヒーの原産地の一つ"],
-   [37,0,"plantation","ケニア","茶の栽培・輸出がさかん"],
-   [20,-3,"plantation","コンゴ盆地周辺","熱帯のプランテーション作物"],
+   [30,0,"banana","東アフリカ高地","バナナの栽培"],
+   [28,-20,"tobacco","ジンバブエ","タバコの栽培・輸出"],
+   [24,-18,"peanut","ザンビア周辺","落花生の栽培"],
+   [37,0,"tea","ケニア高地","茶の栽培・輸出がさかん"],
+   [8,7,"cocoa","コートジボワール","カカオの世界的な産地"],
+   [-5,7,"cocoa","ガーナ","カカオの栽培・輸出"],
+   [12,6,"oilpalm","ナイジェリア南部","アブラヤシの栽培"],
+   [25,-2,"banana","ウガンダ","バナナの栽培・消費が多い"],
+   [30,-1,"coffee","ウガンダ","コーヒーの栽培"],
+   [18,-4,"rubber","コンゴ盆地西部","天然ゴムの栽培地域"],
+   [10,10,"peanut","セネガル","落花生の栽培・輸出"],
+   [32,12,"tobacco","マラウイ","タバコの栽培・輸出"],
+   [35,30,"datepalm","エジプト南部・スーダン北部","乾燥地域のオアシスでなつめやし"],
+   [15,-5,"coconut","西アフリカ熱帯沿岸","ココやしの栽培地域"],
    [80,22,"cotton","インド","綿花の栽培地域"],
    [85,26,"rice","インド北東部","モンスーンを利用した稲作"],
    [70,30,"cotton","パキスタン","インダス川流域の綿花"],
    [90,24,"rice","バングラデシュ","デルタの稲作"],
    [103,15,"rice","タイ","チャオプラヤ川流域の稲作"],
    [106,16,"rice","ベトナム","メコン川・紅河デルタの稲作"],
-   [105,10,"plantation","マレー半島","天然ゴム・油やしのプランテーション"],
-   [110,-7,"plantation","インドネシア","油やし・天然ゴムなど"],
+   [102,5,"rubber","マレー半島","天然ゴムの大規模栽培"],
+   [103,2,"oilpalm","マレーシア","アブラヤシのプランテーション"],
+   [110,-2,"oilpalm","スマトラ島","アブラヤシの栽培"],
+   [115,-2,"rubber","インドネシア・スマトラ島","天然ゴムの栽培"],
+   [120,-3,"coconut","インドネシア","ココやしの栽培"],
+   [122,12,"coconut","フィリピン","ココやしの栽培・コプラ生産"],
    [108,15,"coffee","ベトナム中部高原","コーヒーの生産がさかん"],
    [115,30,"rice","中国・長江流域","稲作がさかん"],
    [120,40,"wheat","中国・華北","小麦・とうもろこし"],
-   [125,45,"corn","中国東北部","とうもろこし・大豆"],
+   [125,45,"corn","中国東北部","とうもろこしの栽培"],
+   [125,43,"soybean","中国東北部","大豆の主要産地"],
+   [115,30,"fruit","中国・長江流域","柑橘類などの果樹栽培"],
+   [120,25,"tea","中国南部","茶の栽培地域"],
+   [120,10,"banana","フィリピン南部","バナナの輸出向け栽培"],
    [139,36,"rice","日本","水田稲作"],
-   [80,7,"plantation","スリランカ","茶の栽培・輸出"],
+   [80,7,"tea","スリランカ","高地を中心とした茶の栽培"],
+   [88,25,"jute","バングラデシュ","ガンジス川下流のジュート栽培"],
+   [78,20,"peanut","インド","落花生の栽培"],
+   [76,18,"cotton","インド西部","綿花の栽培"],
+   [75,15,"tobacco","インド南東部","タバコの栽培"],
+   [85,24,"banana","インド東部","バナナの栽培"],
+   [90,26,"fruit","インド北東部","果物の栽培地域"],
+   [68,25,"datepalm","パキスタン南西部","乾燥地域のなつめやし"],
+   [105,18,"coconut","タイ南部","ココやしの栽培"],
+   [110,18,"fruit","タイ東部","熱帯果樹の栽培"],
+   [108,12,"rubber","ベトナム南部","天然ゴムの栽培"],
    [117,-32,"wheat","オーストラリア南西部","小麦の企業的穀物農業"],
    [145,-25,"livestock","オーストラリア内陸部","乾燥地域の牧羊・牧牛"],
    [150,-25,"sugar","オーストラリア東岸","さとうきびの栽培"],
@@ -1831,11 +1889,15 @@ function createDistributionLegend(mode){
  content.innerHTML="";
 
  if(mode==="agriculture"&&currentDistributionRegion==="africa"){
+  const zoneHeading=document.createElement("div");
+  zoneHeading.className="legend-section-heading";
+  zoneHeading.textContent="■ 背景色：農業地域の区分";
+  content.appendChild(zoneHeading);
   const zoneItems=[
-   ["#4f9475","地中海式農業","夏に乾燥し、冬に雨が降る北アフリカ沿岸"],
-   ["#9b6bb0","灌漑農業","ナイル川などの水を利用して行う農業"],
-   ["#d9a52f","自給的農業（乾燥地域）","降水量が少なく、乾燥に強い作物や牧畜が中心"],
-   ["#9bbd58","自給的農業（湿潤地域）","雨が比較的多く、いも類などを栽培"]
+   ["#4f9475","地中海式農業","夏は乾燥・冬は雨。北アフリカ沿岸"],
+   ["#9b6bb0","灌漑農業","ナイル川などの水を利用"],
+   ["#d9a52f","自給的農業（乾燥地域）","サヘルなど。乾燥に強い作物・牧畜"],
+   ["#9bbd58","自給的農業（湿潤地域）","ギニア湾岸・コンゴ盆地周辺"]
   ];
   zoneItems.forEach(([color,name,explanation])=>{
    const item=document.createElement("div");
@@ -1845,6 +1907,12 @@ function createDistributionLegend(mode){
   });
  }
 
+ if(mode==="agriculture"&&currentDistributionRegion==="africa"){
+  const markerHeading=document.createElement("div");
+  markerHeading.className="legend-section-heading";
+  markerHeading.textContent="● 記号：農産物・商品作物";
+  content.appendChild(markerHeading);
+ }
  data.categories.forEach(category=>{
   const item=document.createElement("div");
   item.className="legend-item";
