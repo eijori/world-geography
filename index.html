@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -320,6 +319,17 @@ button:disabled{opacity:.4}
 .distribution-marker:focus{outline:none}
 .distribution-marker:focus circle{stroke:#172b3a;stroke-width:3.5px}
 
+
+/* 国別図鑑の表示 */
+.atlas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin-top:14px}
+.atlas-card{background:#f8fbf9;border:1px solid #dbe8df;border-radius:10px;padding:13px;min-width:0}
+.atlas-card h3{margin:0 0 12px;color:#245b43;font-size:16px}
+.atlas-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid #e4eae6;padding:6px 0;font-size:12px;overflow-wrap:anywhere}
+.atlas-row strong{text-align:right;font-weight:600;max-width:65%}
+.atlas-row small{color:#63766b;font-weight:400}
+.atlas-note{font-size:12px;color:#546b60;line-height:1.6}
+.atlas-pie-wrap{display:flex;gap:15px;align-items:center;flex-wrap:wrap;font-size:12px}
+.atlas-pie{width:140px;height:140px;border-radius:50%;flex-shrink:0;border:2px solid white;box-shadow:0 0 0 1px #ccc}
 </style>
 </head>
 
@@ -1668,6 +1678,7 @@ function openCountry(country){
   document.getElementById("country-description").innerHTML=
    countryInfo[id]||"この国の詳しい説明は準備中です。";
   infoBox.classList.remove("hidden");
+  atlasRender(id);
   infoBox.scrollIntoView({behavior:"smooth",block:"nearest"});
  }else{
   infoBox.classList.add("hidden");
@@ -2672,6 +2683,44 @@ async function changeMode(mode){
  svg.transition()
   .duration(400)
   .call(zoom.transform,d3.zoomIdentity);
+}
+
+/* 国別地理図鑑：既存の地図・ズーム・マーカーには触れない */
+const atlasIndicators={
+ pop:['人口','SP.POP.TOTL'],growth:['人口増加率','SP.POP.GROW'],density:['人口密度','EN.POP.DNST'],fertility:['合計特殊出生率','SP.DYN.TFRT.IN'],infant:['乳児死亡率','SP.DYN.IMRT.IN'],gni:['GNI','NY.GNP.MKTP.CD'],gniPc:['1人当たりGNI','NY.GNP.PCAP.CD'],gdp:['GDP','NY.GDP.MKTP.CD'],gdpPc:['1人当たりGDP','NY.GDP.PCAP.CD'],agri:['農業就業者','SL.AGR.EMPL.ZS'],industry:['工業就業者','SL.IND.EMPL.ZS'],service:['サービス業就業者','SL.SRV.EMPL.ZS']
+};
+const atlasPending={};
+function atlasEsc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function atlasCard(title,body){return `<section class="atlas-card"><h3>${title}</h3>${body}</section>`;}
+function atlasRow(name,value){return `<div class="atlas-row"><span>${name}</span><strong>${value||'未収録'}</strong></div>`;}
+function atlasNum(n,unit=''){return Number.isFinite(n)?Number(n).toLocaleString('ja-JP',{maximumFractionDigits:unit==='人'||unit==='US$'?0:2})+unit:'未収録';}
+function atlasMetric(d,key,unit=''){const a=d[key];return atlasRow(atlasIndicators[key][0],a?atlasNum(a.value,unit)+` <small>(${a.date}年)</small>`:'データなし');}
+function atlasPie(parts){const valid=parts.filter(p=>Number.isFinite(p[1])&&p[1]>=0);const total=valid.reduce((a,b)=>a+b[1],0);if(!total)return '<p>内訳データなし</p>';const colors=['#377db7','#e9a94c','#57a784','#a986ce','#d66d72'];let at=0;const stops=valid.map((p,i)=>{const a=at;at+=p[1]/total*100;return `${colors[i%colors.length]} ${a}% ${at}%`;});return `<div class="atlas-pie-wrap"><div class="atlas-pie" style="background:conic-gradient(${stops.join(',')})" role="img" aria-label="${atlasEsc(valid.map(p=>p[0]+':'+p[1].toFixed(1)+'%').join('、'))}"></div><div>${valid.map((p,i)=>`<div><span style="color:${colors[i%colors.length]}">●</span> ${atlasEsc(p[0])} ${p[1].toFixed(1)}%</div>`).join('')}</div></div>`;}
+function atlasTrend(points){const a=points.filter(x=>Number.isFinite(x.value)).sort((x,y)=>+x.date-+y.date);if(a.length<2)return '<p>人口推移データなし</p>';const lo=Math.min(...a.map(x=>x.value)),hi=Math.max(...a.map(x=>x.value));const coords=a.map((x,i)=>`${10+i*300/(a.length-1)},${95-80*(x.value-lo)/(hi-lo||1)}`).join(' ');return `<svg viewBox="0 0 320 115" style="width:100%;height:auto;touch-action:auto" role="img" aria-label="人口推移グラフ"><polyline points="${coords}" fill="none" stroke="#287d61" stroke-width="3"/><text x="8" y="111" font-size="11">${a[0].date}年</text><text x="310" y="111" font-size="11" text-anchor="end">${a[a.length-1].date}年</text></svg><small>${atlasNum(a[0].value,'人')} → ${atlasNum(a[a.length-1].value,'人')}</small>`;}
+async function atlasFetch(url){const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
+async function atlasWb(id,code,years=3){try{const a=await atlasFetch(`https://api.worldbank.org/v2/country/${id}/indicator/${code}?format=json&per_page=70&date=1960:2030`);const rows=Array.isArray(a)&&Array.isArray(a[1])?a[1].filter(x=>Number.isFinite(x.value)):[];return rows.slice(0,years);}catch(e){return [];}}
+async function atlasRender(id){const target=document.getElementById('country-description');const token=Symbol();atlasPending.token=token;const original=countryInfo[id]||'この国の詳しい説明は準備中です。';
+ target.innerHTML=`<div class="atlas-note">国別統計を読み込み中…</div><p>${original}</p>`;
+ const code=String(id).padStart(3,'0');
+ const rcPromise=atlasFetch('https://restcountries.com/v3.1/alpha/'+code).then(a=>Array.isArray(a)?a[0]:a).catch(()=>null);
+ const wbPromise=rcPromise.then(rc=>Promise.all(Object.entries(atlasIndicators).map(async ([k,v])=>[k,(await atlasWb(rc?.cca3||code,v[1],1))[0]||null])));
+ const trendPromise=rcPromise.then(rc=>atlasWb(rc?.cca3||code,'SP.POP.TOTL',70));
+ const [rc,entries,trend]=await Promise.all([rcPromise,wbPromise,trendPromise]);
+ if(atlasPending.token!==token||currentMode!=='normal'||!currentCountry||Number(currentCountry.id)!==Number(id))return;
+ const d=Object.fromEntries(entries), flag=rc?.flags?.svg?`<img src="${atlasEsc(rc.flags.svg)}" alt="国旗" style="width:100px;max-width:30%;border:1px solid #ddd;border-radius:4px">`:'';
+ const capital=(rc?.capital||[]).join('・');const langs=rc?.languages?Object.values(rc.languages).join('・'):'';
+ const orgs=[rc?.unMember?'国際連合（UN）':'',...(rc?.continents||[])].filter(Boolean).join('・');
+ const emp=['agri','industry','service'].map((k,i)=>[['農業','工業','サービス業'][i],d[k]?.value]);
+ const placeholder=['人口ピラミッド','使用言語内訳','宗教内訳','民族・人種構成','発電方法内訳','主要生産物内訳','輸出品上位','輸入品上位','輸出相手国','輸入相手国','主要都市','独立年','旧宗主国','先住民','政治体制','雨温図（代表都市別）','世界遺産の例'];
+ const missing=placeholder.map(x=>atlasRow(x,'未収録（資料確認後に追加）')).join('');
+ target.innerHTML=`<div class="atlas-note">統計は取得できた最新年を表示。未収録項目は推測せず明示しています。</div><div class="atlas-grid">
+ ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(countryNames[id]||rc?.name?.common||''))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'未収録')}</div></div>`)}
+ ${atlasCard('👥 人口・人口動態',atlasMetric(d,'pop','人')+atlasMetric(d,'growth','%')+atlasMetric(d,'density','人/km²')+atlasMetric(d,'fertility','人')+atlasMetric(d,'infant','‰')+atlasTrend(trend))}
+ ${atlasCard('💰 経済',atlasMetric(d,'gni','US$')+atlasMetric(d,'gniPc','US$')+atlasMetric(d,'gdp','US$')+atlasMetric(d,'gdpPc','US$'))}
+ ${atlasCard('🏭 産業別就業人口比率',atlasPie(emp)+`<small>世界銀行の各産業就業比率。統計年は必ずしも一致しません。</small>`)}
+ ${atlasCard('📚 共通テスト地理のポイント',`<p>${original}</p>`)}
+ ${atlasCard('📋 今後の詳細データ',missing)}
+ </div><p class="atlas-note">出典：世界銀行 World Development Indicators、REST Countries。インターネット接続が必要です。各統計の年は項目ごとに異なります。</p>`;
 }
 
 </script>
