@@ -137,35 +137,26 @@ svg{
  opacity:.85;
 }
 .current-map-label{
- font-size:12px;
  font-weight:bold;
- fill:#142838;
+ fill:#122636;
  text-anchor:middle;
- paint-order:stroke;
- stroke:rgba(255,255,255,0.92);
- stroke-width:3.8px;
- stroke-linejoin:round;
+ dominant-baseline:central;
  pointer-events:none;
+ paint-order:stroke;
+ stroke:rgba(255,255,255,0.95);
+ stroke-linejoin:round;
 }
 .current-line{
  fill:none;
- stroke-width:3.2px;
+ stroke-width:2.4px;
  stroke-linecap:round;
  stroke-linejoin:round;
  opacity:.95;
  pointer-events:none;
 }
-.current-line-halo{
- fill:none;
- stroke:rgba(255,255,255,0.75);
- stroke-width:5.4px;
- stroke-linecap:round;
- stroke-linejoin:round;
- pointer-events:none;
-}
 .current-arrow{
  fill:none;
- stroke-width:2.8px;
+ stroke-width:2.2px;
  stroke-linecap:round;
  stroke-linejoin:round;
  pointer-events:none;
@@ -176,8 +167,7 @@ svg{
  dominant-baseline:central;
  pointer-events:none;
  paint-order:stroke;
- stroke:rgba(255,255,255,0.92);
- stroke-width:3.5px;
+ stroke:rgba(255,255,255,0.95);
  stroke-linejoin:round;
 }
 button{
@@ -404,7 +394,7 @@ button:disabled{opacity:.4}
 <div id="terrain-legend" class="legend-box">
 <h3>⛰️ 世界の地形・起伏</h3>
 <p style="font-size:13px;line-height:1.7">
-世界の山脈・高原・平野・海底地形などを確認できます。拡大すると主な山脈・高原・平野の名前が表示されます。
+世界の山脈・高原・平野・海底地形などを確認できます。拡大すると、重ならないように主な地形名が表示されます。
 </p>
 <div class="source-note">
 地図名：Equirectangular-projection-topographic-world.jpg<br>
@@ -416,18 +406,18 @@ button:disabled{opacity:.4}
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
 <div class="legend-item">
-<span class="legend-color" style="background:#dc352c"></span>暖流（赤系）
+<span class="legend-color" style="background:#d92b2b"></span>暖流（赤）
 </div>
 <div class="legend-item">
-<span class="legend-color" style="background:#1e6ec7"></span>寒流（青系）
+<span class="legend-color" style="background:#1c66c2"></span>寒流（青）
 </div>
 </div>
 <p style="font-size:12px;line-height:1.7">
-暖流は赤色、寒流は青色で表示しています。<br>
-矢印は海流の流れる向きを示します。
+赤色の矢印は暖流、青色の矢印は寒流です。<br>
+地図を少し拡大すると海流名が表示されます。
 </p>
 <div class="source-note">
-資料集・教科書レベルの主要海流を模式的に表示しています。
+資料集の主要海流を模式的に表示しています。
 </div>
 </div>
 
@@ -485,7 +475,7 @@ let currentCountry=null;
 let currentMode="normal";
 let currentDistributionRegion="world";
 
-/* 現在の拡大率（マークや拡大時ラベルの大きさを調整するために使う） */
+/* 現在の拡大率 */
 let currentZoomK=1;
 
 /* 州・地域ごとの表示範囲（経度・緯度） */
@@ -525,55 +515,38 @@ const TERRAIN_IMAGE_URL=
 
 
 /* =========================
-地形・起伏図の主な山脈・高原・平野（拡大時に表示）
-[経度, 緯度, 種類("mountain"|"plateau"|"plain"), 名称, 最低表示ズーム倍率]
+地形・起伏図の主な山脈・高原・平野（重なり防止のため厳選・間隔確保）
+[経度, 緯度, 種類("mountain"|"plateau"|"plain"), 名称, 最低表示ズーム倍率, 優先度]
 ========================= */
 
 const terrainFeatures=[
- /* 山脈・山 */
- [86.9,27.9,"mountain","ヒマラヤ山脈",1.35],
- [102,32,"mountain","横断山脈",1.8],
- [43,43,"mountain","コーカサス山脈",1.8],
- [60,60,"mountain","ウラル山脈",1.6],
- [9,46.5,"mountain","アルプス山脈",1.6],
- [-1,42.5,"mountain","ピレネー山脈",2.0],
- [15,62,"mountain","スカンディナヴィア山脈",1.8],
- [-112,48,"mountain","ロッキー山脈",1.35],
- [-120,38,"mountain","シエラネバダ山脈",2.0],
- [-81,37,"mountain","アパラチア山脈",1.6],
- [-70,-22,"mountain","アンデス山脈",1.35],
- [149,-36,"mountain","グレートディバイディング山脈",1.8],
- [170,-43.5,"mountain","サザンアルプス山脈",2.2],
- [138.7,35.4,"mountain","富士山",2.0],
+ /* 1.4倍〜：広く離れた代表的地形のみ */
+ [86.9,27.0,"mountain","ヒマラヤ山脈",1.4,1],
+ [-112,48.0,"mountain","ロッキー山脈",1.4,1],
+ [-70,-22.0,"mountain","アンデス山脈",1.4,1],
+ [75,63.0,"plain","西シベリア低地",1.5,1],
+ [-60,-4.0,"plain","アマゾン低地",1.5,1],
 
- /* 高原 */
- [88,32,"plateau","チベット高原",1.4],
- [76.5,16,"plateau","デカン高原",1.6],
- [53,32,"plateau","イラン高原",1.8],
- [42,24,"plateau","アラビア高原",1.8],
- [104,46,"plateau","モンゴル高原",1.6],
- [-102,22,"plateau","メキシコ高原",1.7],
- [-110,38,"plateau","コロラド高原",2.0],
- [-48,-15,"plateau","ブラジル高原",1.5],
- [-67,-18,"plateau","ボリビア高原（アルティプラーノ）",2.0],
- [28,-28,"plateau","南アフリカ高原（ドラーケンスバーグ周辺）",1.8],
- [38,9,"plateau","エチオピア高原",1.9],
+ /* 1.9倍〜：やや拡大したら出る主要地形 */
+ [89,33.5,"plateau","チベット高原",1.9,2],
+ [10,46.8,"mountain","アルプス山脈",1.9,2],
+ [-99,40.5,"plain","グレートプレーンズ",1.9,2],
+ [-63,-34.5,"plain","パンパ",1.9,2],
+ [36,53.0,"plain","東ヨーロッパ平原",1.9,2],
+ [-48,-15.5,"plateau","ブラジル高原",1.9,2],
 
- /* 平野・盆地・低地 */
- [75,63,"plain","西シベリア低地",1.5],
- [118,38,"plain","華北平原",1.6],
- [116,30,"plain","長江中下流平野",1.6],
- [84,25,"plain","ヒンドスタン平野（ガンジス川流域）",1.6],
- [71,29,"plain","インダス川流域平野",1.8],
- [36,52,"plain","東ヨーロッパ平原",1.5],
- [14,52,"plain","北ヨーロッパ平野（中央平原）",1.7],
- [30,49,"plain","ウクライナ平原",1.8],
- [-98,41,"plain","グレートプレーンズ",1.45],
- [-89,39,"plain","中央平原（ミシシッピ川流域）",1.6],
- [-62,-34,"plain","パンパ",1.55],
- [-60,-4,"plain","アマゾン低地",1.5],
- [20,0,"plain","コンゴ盆地",1.7],
- [144,-33,"plain","マレー・ダーリング盆地",1.8]
+ /* 2.6倍〜：さらに拡大したときに出る地域地形 */
+ [76.5,16.5,"plateau","デカン高原",2.6,3],
+ [84,25.0,"plain","ガンジス川流域平野",2.6,3],
+ [117.5,38.5,"plain","華北平原",2.6,3],
+ [115.5,29.5,"plain","長江中下流平野",2.6,3],
+ [60,60.0,"mountain","ウラル山脈",2.6,3],
+ [-81,37.0,"mountain","アパラチア山脈",2.6,3],
+ [149,-35.5,"mountain","グレートディバイディング山脈",2.6,3],
+ [15,62.5,"mountain","スカンディナヴィア山脈",2.6,3],
+ [28,-28.0,"plateau","南アフリカ高原",2.6,3],
+ [38,9.0,"plateau","エチオピア高原",2.6,3],
+ [144,-33.5,"plain","マレー・ダーリング盆地",2.6,3]
 ];
 
 
@@ -841,7 +814,7 @@ async function loadTerrainImage(){
  try{
   await loadImage(TERRAIN_IMAGE_URL);
   terrainImageLoaded=true;
-  setStatus("地形図の読み込みが完了しました！拡大すると山脈・高原・平野の名前が出ます。");
+  setStatus("地形図の読み込みが完了しました！拡大すると主な山脈・高原・平野の名前が出ます。");
   return true;
  }catch(error){
   console.error(error);
@@ -852,7 +825,7 @@ async function loadTerrainImage(){
 
 
 /* =========================
-地形・起伏図のラベル描画（拡大時に表示）
+地形・起伏図のラベル描画（重なり完全回避）
 ========================= */
 
 function drawTerrainLabels(){
@@ -862,17 +835,39 @@ function drawTerrainLabels(){
  const layer=mapGroup.append("g").attr("class","terrain-labels-layer");
  const k=currentZoomK||1;
 
- terrainFeatures.forEach(feat=>{
-  const [lon,lat,type,name,minZoom]=feat;
-  if(k < minZoom) return;
+ /* 画面上で見たときの文字サイズが一定（約10.5px）になるよう逆比例で縮小 */
+ const fontSize=10.5 / k;
+ const strokeWidth=3.2 / k;
 
+ const candidates=terrainFeatures
+  .filter(([,,,,minZoom])=>k >= minZoom)
+  .sort((a,b)=>(a[5]||9)-(b[5]||9));
+
+ const placedBoxes=[];
+ const charW=fontSize * 0.96;
+ const boxH=fontSize * 1.45;
+ const pad=fontSize * 0.55;
+
+ candidates.forEach(feat=>{
+  const [lon,lat,type,name]=feat;
   const p=projection([lon,lat]);
-  if(!p) return;
+  if(!p || !isFinite(p[0]) || !isFinite(p[1])) return;
 
-  const baseSize=type==="mountain"?11:(type==="plateau"?10.5:10);
-  const fontSize=Math.max(7, baseSize / Math.pow(k, 0.55));
+  const textStr=(type==="mountain"?"▲ ":(type==="plateau"?"■ ":"― "))+name;
+  const boxW=textStr.length * charW + fontSize * 0.6;
+  const x0=p[0] - boxW / 2;
+  const x1=p[0] + boxW / 2;
+  const y0=p[1] - boxH / 2;
+  const y1=p[1] + boxH / 2;
+
+  const overlaps=placedBoxes.some(b=>
+   !(x1 + pad < b.x0 || x0 - pad > b.x1 || y1 + pad < b.y0 || y0 - pad > b.y1)
+  );
+  if(overlaps) return;
+
+  placedBoxes.push({x0,x1,y0,y1});
+
   const fill=type==="mountain"?"#5c1d16":(type==="plateau"?"#5c3a12":"#18422e");
-  const prefix=type==="mountain"?"▲ ":(type==="plateau"?"■ ":"― ");
 
   layer.append("text")
    .attr("class","terrain-feature-label")
@@ -880,7 +875,8 @@ function drawTerrainLabels(){
    .attr("y",p[1])
    .attr("fill",fill)
    .style("font-size",fontSize+"px")
-   .text(prefix+name);
+   .style("stroke-width",strokeWidth+"px")
+   .text(textStr);
  });
 }
 
@@ -1212,190 +1208,141 @@ function createSimpleLegend(containerId,typeData,includeNoData=false){
 
 
 /* =========================
-海流の流路（地理の資料集風に主要海流を充実）
+海流データ（一本線＋矢印／経度連続でバグらない設計）
+※太平洋をまたぐ海流は経度180〜-180をまたがず、180付近で折り返すか分けることでSVG座標の飛びを防止
 ========================= */
 
-const currentLines=[
- /* 暖流 */
- {name:"黒潮",type:"warm",points:[
-  [123,24],[128,27],[133,31],[139,34],[144,36],[149,39],[154,42]
- ]},
- {name:"北太平洋海流",type:"warm",points:[
-  [154,42],[168,45],[180,46],[-165,47],[-150,48],[-136,48]
- ]},
- {name:"アラスカ海流",type:"warm",points:[
-  [-136,48],[-145,54],[-155,58],[-162,56]
- ]},
- {name:"メキシコ湾流",type:"warm",points:[
-  [-83,24],[-79,29],[-75,34],[-69,39],[-61,42],[-51,44]
- ]},
- {name:"北大西洋海流",type:"warm",points:[
-  [-51,44],[-38,48],[-24,52],[-12,55],[0,57]
- ]},
- {name:"ノルウェー海流",type:"warm",points:[
-  [0,57],[6,62],[12,67],[18,71]
- ]},
- {name:"ブラジル海流",type:"warm",points:[
-  [-35,-4],[-38,-12],[-41,-20],[-44,-28],[-48,-35]
- ]},
- {name:"東オーストラリア海流",type:"warm",points:[
-  [154,-14],[156,-21],[156,-28],[154,-34],[151,-39]
- ]},
- {name:"アガラス海流",type:"warm",points:[
-  [46,-18],[42,-25],[37,-31],[31,-36],[25,-39]
- ]},
- {name:"北赤道海流",type:"warm",points:[
-  [-155,14],[-135,14],[-115,13],[-95,12]
- ]},
- {name:"南赤道海流",type:"warm",points:[
-  [-155,-11],[-135,-12],[-115,-13],[-95,-13],[-78,-11]
- ]},
- {name:"南赤道海流（大西洋）",type:"warm",points:[
-  [-25,-4],[-15,-7],[-5,-9],[5,-11],[14,-13]
- ]},
- {name:"南赤道海流（インド洋）",type:"warm",points:[
-  [50,-11],[65,-12],[80,-12],[95,-12],[106,-11]
- ]},
- {name:"赤道反流",type:"warm",points:[
-  [125,5],[145,6],[165,6],[-175,6],[-150,6],[-125,6]
- ]},
+const currentStreams=[
+ /* 暖流（赤） */
+ {name:"黒潮",type:"warm",path:[[124,23],[128,27],[134,31],[141,34],[148,37],[156,40]],labelPos:[142,29]},
+ {name:"北太平洋海流（西）",label:"北太平洋海流",type:"warm",path:[[156,40],[166,42],[178,44]],labelPos:[168,45]},
+ {name:"北太平洋海流（東）",label:"北太平洋海流",type:"warm",path:[[-178,44],[-162,46],[-146,47],[-134,48]],labelPos:[-156,49]},
+ {name:"アラスカ海流",type:"warm",path:[[-135,49],[-145,54],[-156,57],[-165,55]],labelPos:[-154,60]},
+ {name:"北赤道海流（西）",label:"北赤道海流",type:"warm",path:[[165,13],[178,13]],labelPos:[170,16]},
+ {name:"北赤道海流（東）",label:"北赤道海流",type:"warm",path:[[-178,13],[-155,13],[-130,12],[-105,11]],labelPos:[-140,16]},
+ {name:"赤道反流（西）",label:"赤道反流",type:"warm",path:[[128,5],[152,6],[176,6]],labelPos:[150,3]},
+ {name:"赤道反流（東）",label:"赤道反流",type:"warm",path:[[-176,6],[-150,6],[-125,6],[-100,6]],labelPos:[-138,3]},
+ {name:"南赤道海流（西）",label:"南赤道海流",type:"warm",path:[[145,-10],[175,-11]],labelPos:[160,-14]},
+ {name:"南赤道海流（東）",label:"南赤道海流",type:"warm",path:[[-175,-11],[-148,-12],[-120,-12],[-92,-11]],labelPos:[-135,-15]},
+ {name:"東オーストラリア海流",type:"warm",path:[[154,-15],[156,-22],[155,-29],[153,-35],[151,-39]],labelPos:[161,-27]},
+ {name:"メキシコ湾流",type:"warm",path:[[-82,25],[-79,30],[-75,35],[-68,39],[-58,42],[-48,43]],labelPos:[-66,31]},
+ {name:"北大西洋海流",type:"warm",path:[[-47,44],[-34,49],[-20,53],[-8,57],[2,60]],labelPos:[-24,56]},
+ {name:"ブラジル海流",type:"warm",path:[[-33,-5],[-35,-12],[-38,-20],[-43,-28],[-49,-35]],labelPos:[-28,-22]},
+ {name:"南赤道海流（大西洋）",label:"南赤道海流",type:"warm",path:[[-28,-3],[-16,-5],[-4,-7],[8,-9]],labelPos:[-14,-11]},
+ {name:"ギニア海流",type:"warm",path:[[-12,5],[0,4],[8,4]],labelPos:[-2,1]},
+ {name:"南赤道海流（インド洋）",label:"南赤道海流",type:"warm",path:[[52,-11],[68,-12],[84,-12],[98,-11]],labelPos:[76,-15]},
+ {name:"アガラス海流",type:"warm",path:[[44,-18],[40,-25],[35,-31],[29,-36],[23,-39]],labelPos:[44,-33]},
 
- /* 寒流 */
- {name:"親潮",type:"cold",points:[
-  [162,53],[157,49],[152,45],[147,42],[143,39]
- ]},
- {name:"カリフォルニア海流",type:"cold",points:[
-  [-134,47],[-130,41],[-127,35],[-123,29],[-118,23]
- ]},
- {name:"ペルー海流",type:"cold",points:[
-  [-78,-6],[-80,-14],[-81,-22],[-80,-30],[-77,-39]
- ]},
- {name:"カナリア海流",type:"cold",points:[
-  [-14,41],[-16,35],[-18,28],[-18,21],[-17,15]
- ]},
- {name:"ベンゲラ海流",type:"cold",points:[
-  [15,-8],[13,-15],[12,-22],[13,-29],[16,-35]
- ]},
- {name:"西オーストラリア海流",type:"cold",points:[
-  [112,-17],[110,-24],[108,-31],[109,-38],[113,-42]
- ]},
- {name:"ラブラドル海流",type:"cold",points:[
-  [-51,61],[-54,56],[-56,51],[-59,46],[-61,42]
- ]},
- {name:"東グリーンランド海流",type:"cold",points:[
-  [-22,76],[-28,69],[-33,62],[-36,55]
- ]},
- {name:"フォークランド海流",type:"cold",points:[
-  [-52,-39],[-55,-45],[-57,-50],[-60,-54]
- ]},
- {name:"南極環流",type:"cold",points:[
-  [-155,-56],[-125,-57],[-95,-58],[-65,-58],
-  [-35,-58],[-5,-58],[25,-58],[55,-58],
-  [85,-58],[115,-58],[145,-57],[170,-56]
- ]}
+ /* 寒流（青） */
+ {name:"親潮",type:"cold",path:[[163,52],[158,48],[153,44],[148,41],[144,38]],labelPos:[162,45]},
+ {name:"カリフォルニア海流",type:"cold",path:[[-133,46],[-129,40],[-126,34],[-122,28],[-117,22]],labelPos:[-135,31]},
+ {name:"ペルー海流",type:"cold",path:[[-81,-6],[-82,-14],[-81,-22],[-79,-30],[-76,-39]],labelPos:[-89,-21]},
+ {name:"フォークランド海流",type:"cold",path:[[-54,-39],[-56,-45],[-58,-50],[-61,-54]],labelPos:[-66,-47]},
+ {name:"東グリーンランド海流",type:"cold",path:[[-20,76],[-26,69],[-32,62],[-37,55]],labelPos:[-39,66]},
+ {name:"ラブラドル海流",type:"cold",path:[[-52,60],[-55,55],[-57,50],[-59,45],[-61,41]],labelPos:[-65,52]},
+ {name:"カナリア海流",type:"cold",path:[[-13,40],[-16,34],[-19,28],[-20,21],[-19,14]],labelPos:[-26,27]},
+ {name:"ベンゲラ海流",type:"cold",path:[[11,-8],[10,-15],[10,-22],[12,-29],[15,-36]],labelPos:[3,-23]},
+ {name:"西オーストラリア海流",type:"cold",path:[[111,-18],[109,-25],[108,-32],[110,-38],[114,-42]],labelPos:[96,-33]},
+ {name:"南極環流（西）",label:"南極環流",type:"cold",path:[[25,-59],[65,-59],[105,-59],[145,-58],[176,-57]],labelPos:[90,-63]},
+ {name:"南極環流（東）",label:"南極環流",path:[[-176,-57],[-135,-58],[-95,-59],[-55,-59],[-15,-59],[20,-59]],labelPos:[-95,-63]}
 ];
 
 
 /* =========================
-海流の名前
-========================= */
-
-const currentLabels=[
- {name:"黒潮",pos:[141,30]},
- {name:"北太平洋海流",pos:[172,49]},
- {name:"アラスカ海流",pos:[-158,61]},
- {name:"親潮",pos:[161,46]},
- {name:"メキシコ湾流",pos:[-67,31]},
- {name:"北大西洋海流",pos:[-24,55]},
- {name:"ノルウェー海流",pos:[18,67]},
- {name:"カナリア海流",pos:[-24,28]},
- {name:"ペルー海流",pos:[-88,-21]},
- {name:"ブラジル海流",pos:[-49,-23]},
- {name:"ベンゲラ海流",pos:[6,-23]},
- {name:"アガラス海流",pos:[46,-34]},
- {name:"西オーストラリア海流",pos:[96,-34]},
- {name:"東オーストラリア海流",pos:[164,-28]},
- {name:"カリフォルニア海流",pos:[-136,31]},
- {name:"ラブラドル海流",pos:[-65,52]},
- {name:"東グリーンランド海流",pos:[-38,66]},
- {name:"フォークランド海流",pos:[-65,-48]},
- {name:"北赤道海流",pos:[-135,17]},
- {name:"南赤道海流",pos:[-125,-17]},
- {name:"赤道反流",pos:[-160,3]},
- {name:"南極環流",pos:[-5,-62]}
-];
-
-
-/* =========================
-海流を描画
+海流を描画（一本線＋矢印）
 ========================= */
 
 function drawCurrentLines(){
+ mapGroup.selectAll(".currents-layer").remove();
+ const layer=mapGroup.append("g").attr("class","currents-layer");
 
- const lineGenerator=d3.line()
+ const lineGen=d3.line()
   .x(d=>d[0])
   .y(d=>d[1])
-  .curve(d3.curveCatmullRom.alpha(.5));
+  .curve(d3.curveCatmullRom.alpha(0.35));
 
- currentLines.forEach(item=>{
+ currentStreams.forEach(st=>{
+  const pts=st.path.map(p=>projection(p)).filter(p=>p && isFinite(p[0]) && isFinite(p[1]));
+  if(pts.length<2) return;
 
-  const color=item.type==="warm"?"#dc352c":"#1e6ec7";
-  const projected=item.points.map(p=>projection(p)).filter(Boolean);
-  if(projected.length<2) return;
+  const color=st.type==="warm"?"#d92b2b":"#1c66c2";
 
-  mapGroup.append("path")
-   .datum(projected)
-   .attr("class","current-line-halo")
-   .attr("d",lineGenerator);
-
-  mapGroup.append("path")
-   .datum(projected)
+  layer.append("path")
+   .datum(pts)
    .attr("class","current-line")
-   .attr("d",lineGenerator)
+   .attr("d",lineGen)
    .attr("stroke",color);
 
-  const index=Math.floor(projected.length*.72);
-  const p1=projected[Math.max(0,index-1)];
-  const p2=projected[Math.min(projected.length-1,index)];
+  /* 中盤〜終盤にかけて1〜2か所に矢印を描画 */
+  const arrowIndices=[Math.max(1,Math.floor(pts.length*0.5)), pts.length-1];
+  const drawn=new Set();
 
-  if(p1&&p2){
+  arrowIndices.forEach(idx=>{
+   if(idx<1 || idx>=pts.length || drawn.has(idx)) return;
+   drawn.add(idx);
+   const p1=pts[idx-1];
+   const p2=pts[idx];
+   const angle=Math.atan2(p2[1]-p1[1], p2[0]-p1[0]);
+   const len=6.8;
+   const spread=0.48;
 
-   const angle=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]);
-   const size=8.5;
+   const left=[p2[0]-len*Math.cos(angle-spread), p2[1]-len*Math.sin(angle-spread)];
+   const right=[p2[0]-len*Math.cos(angle+spread), p2[1]-len*Math.sin(angle+spread)];
 
-   const left=[
-    p2[0]-size*Math.cos(angle-.52),
-    p2[1]-size*Math.sin(angle-.52)
-   ];
-
-   const right=[
-    p2[0]-size*Math.cos(angle+.52),
-    p2[1]-size*Math.sin(angle+.52)
-   ];
-
-   mapGroup.append("path")
+   layer.append("path")
     .attr("class","current-arrow")
     .attr("d",`M${left[0]},${left[1]} L${p2[0]},${p2[1]} L${right[0]},${right[1]}`)
     .attr("stroke",color);
-  }
-
+  });
  });
 }
 
 
+/* =========================
+海流の名前（地図を少しアップしたときだけ表示＋重なり回避）
+========================= */
+
 function drawCurrentLabels(){
+ mapGroup.selectAll(".current-labels-layer").remove();
+ if(currentMode!=="currents") return;
 
- currentLabels.forEach(item=>{
+ const k=currentZoomK||1;
+ /* 少しアップ（1.35倍以上）したら海流名を表示 */
+ if(k < 1.35) return;
 
-  const p=projection(item.pos);
-  if(!p) return;
+ const layer=mapGroup.append("g").attr("class","current-labels-layer");
+ const fontSize=9.5 / k;
+ const strokeWidth=3.0 / k;
+ const placed=[];
+ const seenNames=new Set();
 
-  mapGroup.append("text")
+ currentStreams.forEach(st=>{
+  const displayName=st.label || st.name;
+  if(!st.labelPos || seenNames.has(displayName)) return;
+
+  const p=projection(st.labelPos);
+  if(!p || !isFinite(p[0]) || !isFinite(p[1])) return;
+
+  const boxW=displayName.length * fontSize * 0.92 + fontSize * 0.5;
+  const boxH=fontSize * 1.35;
+  const x0=p[0]-boxW/2, x1=p[0]+boxW/2;
+  const y0=p[1]-boxH/2, y1=p[1]+boxH/2;
+  const pad=fontSize * 0.4;
+
+  const hit=placed.some(b=>!(x1+pad<b.x0 || x0-pad>b.x1 || y1+pad<b.y0 || y0-pad>b.y1));
+  if(hit) return;
+
+  placed.push({x0,x1,y0,y1});
+  seenNames.add(displayName);
+
+  layer.append("text")
    .attr("class","current-map-label")
    .attr("x",p[0])
    .attr("y",p[1])
-   .text(item.name);
-
+   .attr("fill",st.type==="warm"?"#8f1414":"#10427d")
+   .style("font-size",fontSize+"px")
+   .style("stroke-width",strokeWidth+"px")
+   .text(displayName);
  });
 }
 
@@ -1526,12 +1473,10 @@ function getCountryFill(d){
   return getReligionColor(id);
  }
 
- /* アフリカ農業の色分けレイヤーを見せるときは、国の塗りを透明にしてレイヤーで隙間なく塗る */
  if(currentMode==="agriculture"&&currentDistributionRegion==="africa"){
   return "rgba(255,255,255,0)";
  }
 
- /* アフリカ以外の州の農業地域の色分けを見せるときは、レイヤーのベース色で埋める */
  if(currentMode==="agriculture"&&currentDistributionRegion!=="world"&&agriRegionZones[currentDistributionRegion]){
   return "rgba(255,255,255,0)";
  }
@@ -1623,6 +1568,7 @@ function drawWorld(){
 
  if(currentMode==="currents"){
   drawCurrentLines();
+  drawCurrentLabels();
  }
 
 
@@ -1639,12 +1585,6 @@ function drawWorld(){
   }
  }
 
- /* 海流名 */
-
- if(currentMode==="currents"){
-  drawCurrentLabels();
- }
-
  /* 地形図の山脈・高原・平野ラベル（拡大時に表示） */
  if(currentMode==="terrain"){
   drawTerrainLabels();
@@ -1657,7 +1597,6 @@ function drawWorld(){
 ========================= */
 
 function addLabels(selectedCountry,scale=1){
- /* 国名は地図上に常時表示しない。タップした国名だけ凡例上部に表示する。 */
  mapGroup.selectAll(".country-label").remove();
 }
 
@@ -1765,6 +1704,7 @@ const zoom=d3.zoom()
   currentZoomK=event.transform.k;
   updateMarkerScale();
   drawTerrainLabels();
+  drawCurrentLabels();
   addLabels(currentCountry,event.transform.k);
  });
 
@@ -1809,7 +1749,6 @@ function resetZoom(){
 
 /* =========================
 農業・鉱業・工業のプロットデータ
-座標は経度・緯度。一般地図のSVG上に直接描画する。
 ========================= */
 
 const distributionModes={
@@ -2123,7 +2062,7 @@ const distributionModes={
 
 
 /* =========================
-アフリカ州・農業地域の色分けレイヤー（陸地全体を隙間なく塗り分け）
+アフリカ州・農業地域の色分けレイヤー
 ========================= */
 
 function drawAfricaAgricultureImage(){
@@ -2148,7 +2087,6 @@ function drawAfricaAgricultureImage(){
   geometry:{type:"Polygon",coordinates:[coords]}
  });
 
- /* ベース：アフリカ全域を自給的農業（乾燥地域）で隙間なく覆う */
  layer.append("path")
   .datum(polygon([[-20,-38],[55,-38],[55,38],[-20,38],[-20,-38]]))
   .attr("d",path)
@@ -2157,11 +2095,9 @@ function drawAfricaAgricultureImage(){
   .attr("stroke","none");
 
  const zones=[
-  /* 自給的農業（湿潤地域）：ギニア湾岸・コンゴ盆地周辺 */
   {color:"#B7DE8C",opacity:.88,coords:[
    [-15,11],[-4,9],[4,8],[14,7],[25,6],[34,2],[34,-12],[22,-18],[12,-14],[2,-6],[-10,2],[-15,11]
   ]},
-  /* 地中海式農業：北アフリカ沿岸 */
   {color:"#84C7AE",opacity:.92,coords:[
    [-11,36],[12,38],[35,34],[35,29],[22,31],[6,34],[-11,33],[-11,36]
   ]}
@@ -2177,7 +2113,6 @@ function drawAfricaAgricultureImage(){
    .attr("stroke-width",1.2);
  });
 
- /* 灌漑農業：ナイル川沿い */
  const nile=[[31.3,31.2],[32.2,25.5],[32.6,20.5],[32.8,15.5],[32.2,11.5]];
  layer.append("path")
   .attr("d",d3.line().curve(d3.curveCatmullRom)(nile.map(projection)))
@@ -2188,9 +2123,9 @@ function drawAfricaAgricultureImage(){
   .attr("opacity",.96);
 }
 
+
 /* =========================
 州ごとの農業地域の色分け（アフリカ以外）
-陸地全体にベース色を敷いたうえで各地域を隙間なく重ねる。
 ========================= */
 
 const agriZoneTypes={
@@ -2259,7 +2194,7 @@ const agriRegionZones={
  ],
  northAmerica:[
   ["cold","カナダ北部・アラスカ",[[-170,61.5],[-140,59.5],[-120,56.5],[-95,54.5],[-75,51.5],[-58,53.5],[-48,60],[-48,85],[-122,85],[-170,73]]],
-  ["ranching","ロッキー山脈・テキサス",[[-119,48.5],[-112,46.5],[-105.5,42],[[-102.5,34.5]][0],[-104.5,29.5],[-112.5,30.5],[-120.5,36],[-120.5,42.5]]],
+  ["ranching","ロッキー山脈・テキサス",[[-119,48.5],[-112,46.5],[-105.5,42],[-102.5,34.5],[-104.5,29.5],[-112.5,30.5],[-120.5,36],[-120.5,42.5]]],
   ["ranching","メキシコ北部",[[-112.5,31.5],[-103.5,30.5],[-99.5,25.5],[-106.5,23.5],[-110.5,25.5]]],
   ["grain","プレーリー・グレートプレーンズ",[[-115,51.5],[-97.5,51.5],[-96.5,43],[-97.5,35.5],[-103.5,34.5],[-106.5,42],[-114,47]]],
   ["commercial","アメリカ南部",[[-98.5,34.5],[-89.5,37.5],[-79.5,37.5],[-75.5,33.5],[-79.5,25.5],[-84.5,29.5],[-90.5,28.5],[-97.5,27.5]]],
@@ -2321,7 +2256,6 @@ function drawRegionAgricultureImage(regionKey){
   .attr("clip-path","url(#region-land-clip)")
   .attr("pointer-events","none");
 
- /* 州の陸地全体にベース色を敷き、空白をなくす */
  const baseKey=agriRegionBaseType[regionKey];
  const baseType=baseKey?agriZoneTypes[baseKey]:null;
  const regionBounds=distributionRegions[regionKey]?distributionRegions[regionKey].bounds:[[-180,-80],[180,85]];
@@ -2382,7 +2316,6 @@ function createDistributionLegend(mode){
   });
  }
 
- /* アフリカ以外の州：農業地域の色分けの凡例 */
  if(mode==="agriculture"&&currentDistributionRegion!=="africa"&&agriRegionZones[currentDistributionRegion]){
   const zoneHeading2=document.createElement("div");
   zoneHeading2.className="legend-section-heading";
@@ -2425,7 +2358,6 @@ function createDistributionLegend(mode){
  box.style.display="block";
 }
 
-/* 地図を拡大してもマークの見た目の大きさが変わらないようにする */
 function markerScale(k){
  return Math.pow(k||1,-0.7);
 }
@@ -2490,7 +2422,6 @@ function pointInDistributionRegion(point,regionKey){
  return point[0]>=minLon&&point[0]<=maxLon&&point[1]>=minLat&&point[1]<=maxLat;
 }
 
-/* 世界地図上で国をタップしたとき、その国が属する州を判定 */
 function getDistributionRegionForPoint(point){
  const lon=point[0], lat=point[1];
 
@@ -2505,7 +2436,6 @@ function getDistributionRegionForPoint(point){
  return null;
 }
 
-/* 州の範囲と名前を世界地図に重ねる。タップ判定は国の形で行う */
 function drawDistributionRegionGuide(){
  const guide=mapGroup.append("g")
   .attr("class","distribution-region-guide")
@@ -2641,8 +2571,6 @@ async function changeMode(mode){
  let success=true;
 
 
- /* 気候 */
-
  if(mode==="climate"){
 
   document.getElementById("climate-legend").style.display="block";
@@ -2659,9 +2587,6 @@ async function changeMode(mode){
   }
  }
 
-
- /* 地形 */
-
  else if(mode==="terrain"){
 
   document.getElementById("terrain-legend").style.display="block";
@@ -2676,18 +2601,12 @@ async function changeMode(mode){
   }
  }
 
-
- /* 海流 */
-
  else if(mode==="currents"){
 
   document.getElementById("currents-legend").style.display="block";
 
   message.textContent="";
  }
-
-
- /* 土壌 */
 
  else if(mode==="soil"){
 
@@ -2698,9 +2617,6 @@ async function changeMode(mode){
   message.textContent="";
  }
 
-
- /* 宗教 */
-
  else if(mode==="religion"){
 
   document.getElementById("religion-legend").style.display="block";
@@ -2710,14 +2626,10 @@ async function changeMode(mode){
   message.textContent="";
  }
 
- /* 農業・鉱業・工業 */
  else if(isDistributionMode(mode)){
   createDistributionLegend(mode);
   message.textContent="";
  }
-
-
- /* 一般地図 */
 
  else{
   message.textContent="現在は一般地図を表示しています。国をタップすると、その国の情報を確認できます。";
@@ -2748,12 +2660,6 @@ async function changeMode(mode){
   .duration(400)
   .call(zoom.transform,d3.zoomIdentity);
 }
-
-
-/* =========================
-ボタン動作
-各ボタンの onclick から changeMode() を直接呼び出す。
-========================= */
 
 </script>
 </body>
