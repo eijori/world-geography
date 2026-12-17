@@ -57,7 +57,7 @@ h1{margin:0;font-size:23px}
 }
 
 #region-selector{
- display:none;
+ display:none !important;
  margin:12px auto 4px;
  padding:10px;
  max-width:900px;
@@ -235,6 +235,19 @@ button:disabled{opacity:.4}
 
 
 #distribution-legend .legend-item{gap:6px}
+#return-world-button{
+ display:none;
+ width:100%;
+ margin:0 0 12px;
+ padding:11px 14px;
+ border:1px solid #397b59;
+ border-radius:8px;
+ background:#245b43;
+ color:#fff;
+ font-size:14px;
+ font-weight:bold;
+}
+#return-world-button.visible{display:block}
 .distribution-marker{cursor:pointer}
 .distribution-marker circle{stroke:#ffffff;stroke-width:2.2px;filter:drop-shadow(0 1px 1px #0005)}
 .distribution-marker text.marker-code{font-size:10px;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#fff;pointer-events:none}
@@ -364,6 +377,7 @@ button:disabled{opacity:.4}
 </div>
 
 <div id="distribution-legend" class="legend-box">
+<button id="return-world-button" onclick="selectDistributionRegion('world')">🌍 世界地図に戻る</button>
 <h3 id="distribution-legend-title">分布図の凡例</h3>
 <div id="distribution-legend-content" class="legend-items"></div>
 <p class="source-note">色は農業地域の大まかな分布、絵文字は作物・資源・工業の代表的な産地を示します。絵文字をタップすると説明が表示されます。色分けの境界は学習用の概略です。</p>
@@ -1404,7 +1418,17 @@ function drawWorld(){
   })
   .attr("d",path)
   .attr("fill",d=>getCountryFill(d))
-  .on("click",(event,d)=>openCountry(d));
+  .on("click",(event,d)=>{
+   if(isDistributionMode(currentMode)&&currentDistributionRegion==="world"){
+    const center=d3.geoCentroid(d);
+    const regionKey=getDistributionRegionForPoint(center);
+    if(regionKey){
+     selectDistributionRegion(regionKey);
+     return;
+    }
+   }
+   openCountry(d);
+  });
 
 
  /* アフリカ州の農業色分け画像（地図の上に重ねる） */
@@ -1427,6 +1451,10 @@ function drawWorld(){
  /* 農業・鉱業・工業の記号を一般地図に重ねる */
  if(isDistributionMode(currentMode)){
   drawDistributionMarkers(currentMode);
+
+  if(currentDistributionRegion==="world"){
+   drawDistributionRegionGuide();
+  }
  }
 
  /* 海流名 */
@@ -1847,11 +1875,70 @@ function pointInDistributionRegion(point,regionKey){
  return point[0]>=minLon&&point[0]<=maxLon&&point[1]>=minLat&&point[1]<=maxLat;
 }
 
+/* 世界地図上で国をタップしたとき、その国が属する州を判定 */
+function getDistributionRegionForPoint(point){
+ const lon=point[0], lat=point[1];
+
+ if(lon>=-20&&lon<=55&&lat>=-38&&lat<=38) return "africa";
+ if(lon>=-25&&lon<=62&&lat>=34&&lat<=72) return "europe";
+ if(lon>=-170&&lon<=-50&&lat>=5&&lat<=85) return "northAmerica";
+ if(lon>=-82&&lon<=-34&&lat>=-56&&lat<=13) return "southAmerica";
+ if(lon>=110&&lon<=180&&lat>=-48&&lat<=0) return "oceania";
+ if(lon>=25&&lon<=180&&lat>=-12&&lat<=82) return "asia";
+ if(lon>55&&lon<110) return "asia";
+ if(lon>=-25&&lon<25&&lat>34) return "europe";
+ return null;
+}
+
+/* 州の範囲と名前を世界地図に重ねる。タップ判定は国の形で行う */
+function drawDistributionRegionGuide(){
+ const guide=mapGroup.append("g")
+  .attr("class","distribution-region-guide")
+  .attr("pointer-events","none");
+
+ Object.entries(distributionRegions).forEach(([key,region])=>{
+  if(key==="world") return;
+
+  const [[minLon,minLat],[maxLon,maxLat]]=region.bounds;
+  const a=projection([minLon,maxLat]);
+  const b=projection([maxLon,minLat]);
+
+  guide.append("rect")
+   .attr("x",a[0]).attr("y",a[1])
+   .attr("width",Math.abs(b[0]-a[0]))
+   .attr("height",Math.abs(b[1]-a[1]))
+   .attr("fill","none")
+   .attr("stroke","#245b43")
+   .attr("stroke-width",1.8)
+   .attr("stroke-dasharray","7 5")
+   .attr("opacity",.8);
+
+  const center=projection([(minLon+maxLon)/2,(minLat+maxLat)/2]);
+  guide.append("text")
+   .attr("x",center[0]).attr("y",center[1])
+   .attr("text-anchor","middle")
+   .attr("dominant-baseline","central")
+   .attr("font-size",key==="northAmerica"||key==="southAmerica"?15:17)
+   .attr("font-weight","bold")
+   .attr("fill","#173f2d")
+   .attr("paint-order","stroke")
+   .attr("stroke","#ffffff")
+   .attr("stroke-width",4)
+   .text(region.name);
+ });
+}
+
 function selectDistributionRegion(regionKey){
  if(!isDistributionMode(currentMode))return;
  if(!distributionRegions[regionKey])return;
 
  currentDistributionRegion=regionKey;
+
+ const returnButton=document.getElementById("return-world-button");
+ if(returnButton){
+  returnButton.classList.toggle("visible",regionKey!=="world");
+ }
+
  document.querySelectorAll(".region-button").forEach(button=>{
   button.classList.toggle("active",button.dataset.region===regionKey);
  });
@@ -1917,6 +2004,9 @@ async function changeMode(mode){
  currentCountry=null;
 
  document.getElementById("info").classList.add("hidden");
+
+ const returnButton=document.getElementById("return-world-button");
+ if(returnButton) returnButton.classList.remove("visible");
 
  const message=document.getElementById("mode-message");
  const regionSelector=document.getElementById("region-selector");
@@ -2001,8 +2091,7 @@ async function changeMode(mode){
  /* 農業・鉱業・工業 */
  else if(isDistributionMode(mode)){
   createDistributionLegend(mode);
-  regionSelector.classList.add("visible");
-  message.textContent="まず州・地域を選んでください。選択した地域に地図が拡大され、主な分布が記号で表示されます。";
+  message.textContent="世界地図の国をタップすると、その国が属する州に拡大します。点線の枠と州名を目印にしてください。";
  }
 
 
