@@ -372,21 +372,6 @@ button:disabled{opacity:.4}
 #country-description .atlas-note{background:#242426;color:#c4c4c9}
 #country-description .atlas-card p,#country-description .atlas-card small{color:#e1e1e4}
 #country-description .atlas-card[hidden]{display:none}
-
-/* Country encyclopedia light theme, map styles unchanged */
-#country-description:has(.atlas-tabs){background:#fff;color:#24382f;padding:12px;border-radius:16px}
-#country-description .atlas-tabs{background:#fff}
-#country-description .atlas-tab{background:#eef2ef;color:#284435;border:1px solid #dce6df}
-#country-description .atlas-tab.active{background:#24855b;color:#fff;border-color:#24855b}
-#country-description .atlas-card{background:#f8faf9;color:#24382f;border:1px solid #e0e9e2;box-shadow:none}
-#country-description .atlas-card summary{color:#174b38}
-#country-description .atlas-card[open] summary{background:#eaf4ed;border-color:#d6e4da}
-#country-description .atlas-card-body{color:#24382f}
-#country-description .atlas-row{border-color:#dce6df}
-#country-description .atlas-row span{color:#516459}
-#country-description .atlas-row strong{color:#203d2c}
-#country-description .atlas-note{background:#eff6f1;color:#456454}
-#country-description .atlas-card p,#country-description .atlas-card small{color:#42574a}
 </style>
 </head>
 
@@ -2751,7 +2736,7 @@ function atlasEsc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 function atlasCard(title,body){const open=/基本情報|人口・人口動態/.test(title)?' open':'';return `<details class="atlas-card"${open}><summary>${title}</summary><div class="atlas-card-body">${body}</div></details>`;}
 function atlasRow(name,value){return `<div class="atlas-row"><span>${name}</span><strong>${value||'未収録'}</strong></div>`;}
 function atlasNum(n,unit=''){return Number.isFinite(n)?Number(n).toLocaleString('ja-JP',{maximumFractionDigits:unit==='人'||unit==='US$'?0:2})+unit:'未収録';}
-function atlasMetric(d,key,unit=''){const a=d[key];const rankingKeys=['pop','density','gni','gniPc','gdp','gdpPc'];const rank=rankingKeys.includes(key)?' <small>（世界順位：未算出）</small>':'';return atlasRow(atlasIndicators[key][0],a?atlasNum(a.value,unit)+rank+` <small>(${a.date}年)</small>`:'未収録（確認済みの数値なし）'+rank);}
+function atlasMetric(d,key,unit=''){const a=d[key];return atlasRow(atlasIndicators[key][0],a?atlasNum(a.value,unit)+` <small>(${a.date}年)</small>`:'未収録（確認済みの数値なし）');}
 function atlasPie(parts){const valid=parts.filter(p=>Number.isFinite(p[1])&&p[1]>=0);const total=valid.reduce((a,b)=>a+b[1],0);if(!total)return '<p>内訳データなし</p>';const colors=['#377db7','#e9a94c','#57a784','#a986ce','#d66d72'];let at=0;const stops=valid.map((p,i)=>{const a=at;at+=p[1]/total*100;return `${colors[i%colors.length]} ${a}% ${at}%`;});return `<div class="atlas-pie-wrap"><div class="atlas-pie" style="background:conic-gradient(${stops.join(',')})" role="img" aria-label="${atlasEsc(valid.map(p=>p[0]+':'+p[1].toFixed(1)+'%').join('、'))}"></div><div>${valid.map((p,i)=>`<div><span style="color:${colors[i%colors.length]}">●</span> ${atlasEsc(p[0])} ${p[1].toFixed(1)}%</div>`).join('')}</div></div>`;}
 function atlasTrend(points){const a=points.filter(x=>Number.isFinite(x.value)).sort((x,y)=>+x.date-+y.date);if(a.length<2)return '<p>人口推移データなし</p>';const lo=Math.min(...a.map(x=>x.value)),hi=Math.max(...a.map(x=>x.value));const coords=a.map((x,i)=>`${10+i*300/(a.length-1)},${95-80*(x.value-lo)/(hi-lo||1)}`).join(' ');return `<svg viewBox="0 0 320 115" style="width:100%;height:auto;touch-action:auto" role="img" aria-label="人口推移グラフ"><polyline points="${coords}" fill="none" stroke="#287d61" stroke-width="3"/><text x="8" y="111" font-size="11">${a[0].date}年</text><text x="310" y="111" font-size="11" text-anchor="end">${a[a.length-1].date}年</text></svg><small>${atlasNum(a[0].value,'人')} → ${atlasNum(a[a.length-1].value,'人')}</small>`;}
 async function atlasFetch(url){const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
@@ -2800,20 +2785,9 @@ function atlasFactsCard(id){
 }
 
 const atlasExtraFacts={"392":["独立国としての継続的な歴史（1945年は独立年ではない）","該当なし","アイヌ、琉球・沖縄の人々","国連・G7・G20・OECD","神道・仏教など","火力が大きく、再生可能エネルギー・原子力も利用"],"840":["1776年（独立宣言）","イギリス","アメリカ先住民、アラスカ先住民、ハワイ先住民","国連・G7・G20・NATO・OECD","キリスト教諸派など","天然ガス・原子力・再生可能エネルギーなど"],"156":["1949年（中華人民共和国成立）","該当なし（近代に列強の勢力圏あり）","多数の少数民族が居住","国連・G20・BRICS・上海協力機構","仏教・道教・イスラム教・キリスト教など","石炭火力が大きく、水力・風力・太陽光・原子力も利用"],"356":["1947年","イギリス","アディヴァシーと呼ばれる多様な先住・部族集団","国連・G20・BRICS・英連邦","ヒンドゥー教・イスラム教・シク教など","石炭火力が大きく、水力・太陽光・風力なども利用"],"76":["1822年","ポルトガル","アマゾンなどの多様な先住民族","国連・G20・BRICS・メルコスール","キリスト教（カトリック・プロテスタント）など","水力が重要で、風力・火力なども利用"],"276":["1871年（ドイツ帝国成立）、1990年（再統一）","該当なし","地域ごとに歴史的な少数民族が居住","国連・EU・G7・G20・NATO・OECD","キリスト教諸派・無宗教など","風力・太陽光・火力など（脱原発）"],"826":["1707年（グレートブリテン王国成立）","該当なし","イングランド・スコットランド・ウェールズなどの歴史的住民","国連・G7・G20・NATO・OECD・英連邦","キリスト教諸派・無宗教など","天然ガス・風力・原子力など"],"250":["近代の共和国成立は1792年（現在の第五共和政は1958年）","該当なし","ブルターニュなど地域固有の文化集団","国連・EU・G7・G20・NATO・OECD","カトリックの歴史的影響・イスラム教・無宗教など","原子力が中心で水力・風力なども利用"],"643":["1991年（現在のロシア連邦）","該当なし（旧ソ連の中心）","シベリア・極東などの多数の先住民族","国連・G20・BRICS・上海協力機構","ロシア正教・イスラム教など","天然ガス・原子力・水力・石炭など"],"124":["1867年（自治領成立）、1982年（憲法の完全な自国化）","イギリス・フランス","ファースト・ネーションズ、イヌイット、メティ","国連・G7・G20・NATO・OECD・英連邦","キリスト教諸派・無宗教など","水力が大きく、原子力・天然ガスなども利用"],"36":["1901年（連邦成立）","イギリス","アボリジナル・ピープルズ、トレス海峡諸島民","国連・G20・OECD・英連邦・APEC","キリスト教諸派・無宗教など","石炭・天然ガス・太陽光・風力など"],"410":["1948年（大韓民国成立）","日本の植民地支配を経験（1910～1945年）","朝鮮半島に歴史的に居住する人々","国連・G20・OECD・APEC","キリスト教・仏教・無宗教など","原子力・石炭・天然ガス・再生可能エネルギーなど"],"360":["1945年（独立宣言）、1949年（主権移譲）","オランダ（日本の占領期もあり）","パプアなどを含む多様な先住・地域集団","国連・ASEAN・G20・APEC","イスラム教・キリスト教・ヒンドゥー教など","石炭・天然ガス・地熱・水力など"],"484":["1810年（独立運動開始）、1821年（独立達成）","スペイン","マヤ、ナワなど多数の先住民族","国連・G20・OECD・USMCA・APEC","カトリックを中心とするキリスト教など","天然ガス・石油・再生可能エネルギーなど"],"710":["1910年（南アフリカ連邦成立）、1994年（全人種参加選挙）","イギリス・オランダ系植民地支配の歴史","サン、コイコイなど","国連・G20・BRICS・アフリカ連合・SADC","キリスト教・伝統的信仰・イスラム教など","石炭火力が大きく、再生可能エネルギーも拡大"]};
-  // Verified percentage breakdowns only. Each entry: [label, percent].
-  // Empty until year- and source-checked datasets are embedded.
-  const atlasPercentData={religion:{},power:{}};
-  function atlasPercentCard(id,kind){
-   const record=atlasPercentData[kind][id];
-   if(!record||!Array.isArray(record.parts))return '<p>割合データは未収録です。出典と統計年を確認後、円グラフで表示します。</p>';
-   const parts=record.parts.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&Number.isFinite(x[1])&&x[1]>=0&&x[1]<=100);
-   const sum=parts.reduce((n,x)=>n+x[1],0);
-   if(parts.length===0||sum<99||sum>101)return '<p>構成比の整合性を確認中です。</p>';
-   return atlasPie(parts)+'<small>統計年：'+atlasEsc(record.year||'未確認')+'／出典：'+atlasEsc(record.source||'未確認')+'</small>';
-  }
 function atlasExtraCard(id){
  const v=atlasExtraFacts[id];if(!v)return '<p>未収録</p>';
- return ['独立・国家成立の目安','旧宗主国・歴史','先住民・歴史的住民','主な国際機関・枠組み','主な宗教（参考・割合ではない）','発電の特徴（参考・割合ではない）'].map((k,i)=>atlasRow(k,v[i])).join('')+'<small>独立年は定義によって異なるため補足を付けています。宗教・電源の数値比率は未収録です。</small>';
+ return ['独立・国家成立の目安','旧宗主国・歴史','先住民・歴史的住民','主な国際機関・枠組み','主な宗教（割合ではない）','発電構成の特徴（割合ではない）'].map((k,i)=>atlasRow(k,v[i])).join('')+'<small>独立年は定義によって異なるため補足を付けています。宗教・電源の数値比率は未収録です。</small>';
 }
 
 const atlasTradeExamples={"392":["自動車・半導体製造装置・機械","原油・液化天然ガス・電子機器","アメリカ・中国・韓国","中国・アメリカ・オーストラリア","米・野菜・果樹・畜産物","自動車・精密機械・電子部品"],"840":["航空機・機械・エネルギー製品・農産物","機械・自動車・電子機器・消費財","カナダ・メキシコ・中国","メキシコ・カナダ・中国","トウモロコシ・大豆・小麦・牛肉","航空宇宙・情報通信・自動車・化学"],"156":["電子機器・機械・繊維製品","半導体・原油・鉄鉱石","アメリカ・日本・韓国","韓国・日本・オーストラリア","米・小麦・トウモロコシ・豚肉","電子機器・鉄鋼・自動車・化学"],"356":["石油製品・医薬品・宝飾品・ITサービス","原油・金・電子機器","アメリカ・アラブ首長国連邦","中国・アラブ首長国連邦・ロシア","米・小麦・綿花・茶","IT・医薬品・自動車・鉄鋼"],"76":["大豆・鉄鉱石・原油・肉類","機械・化学製品・石油製品","中国・アメリカ・アルゼンチン","中国・アメリカ・ドイツ","大豆・コーヒー・サトウキビ・牛肉","自動車・鉄鋼・航空機・食品加工"],"276":["自動車・機械・化学製品・医薬品","機械・電子機器・エネルギー","アメリカ・フランス・オランダ","中国・オランダ・ポーランド","小麦・大麦・ジャガイモ・乳製品","自動車・化学・機械・精密機器"],"826":["機械・自動車・医薬品・金融サービス","機械・燃料・食品","アメリカ・ドイツ・アイルランド","中国・アメリカ・ドイツ","小麦・大麦・乳製品・畜産物","金融・航空機・医薬品・自動車"],"250":["航空機・医薬品・自動車・農産加工品","機械・原油・電子機器","ドイツ・イタリア・スペイン","ドイツ・中国・イタリア","小麦・ブドウ・乳製品","航空宇宙・食品・化学・自動車"],"643":["原油・天然ガス・石炭・金属","機械・電子機器・医薬品","中国・インド・トルコ","中国・トルコ・インド","小麦・大麦・ヒマワリ","エネルギー・鉄鋼・化学"],"124":["原油・自動車・木材・小麦","自動車・機械・電子機器","アメリカ・中国","アメリカ・中国・メキシコ","小麦・菜種・畜産物","自動車・航空機・木材加工・資源"],"36":["鉄鉱石・石炭・天然ガス・金","自動車・機械・電子機器","中国・日本・韓国","中国・アメリカ・日本","小麦・羊毛・牛肉・乳製品","鉱業・食品加工・医療・教育サービス"],"410":["半導体・自動車・船舶・石油製品","原油・天然ガス・半導体部材","中国・アメリカ・ベトナム","中国・アメリカ・日本","米・野菜・畜産物","半導体・自動車・造船・電子機器"],"360":["石炭・パーム油・ニッケル・天然ガス","機械・電子機器・石油製品","中国・アメリカ・日本","中国・シンガポール・日本","米・パーム油・天然ゴム・コーヒー","食品加工・繊維・金属精錬"],"484":["自動車・自動車部品・電子機器","機械・電子部品・燃料","アメリカ・カナダ","アメリカ・中国・韓国","トウモロコシ・アボカド・トマト","自動車・電機・食品加工"],"710":["白金族金属・金・鉄鉱石・自動車","原油・機械・電子機器","中国・アメリカ・ドイツ","中国・インド・ドイツ","トウモロコシ・果樹・ブドウ","鉱業・自動車・食品加工"]};
@@ -2830,6 +2804,25 @@ function atlasBasicPack(id){
 }
 
 const atlasCache=new Map();
+
+// Pew Research Center, Religious Composition by Country 2010-2020, 2020 estimates.
+// Percentages below are published rounded percentages; <1% categories are not fabricated.
+const atlasReligionVerified={
+  8:[['キリスト教',88.5],['無宗教',9.2],['その他の宗教',1]],
+  12:[['キリスト教',17.8],['イスラム教',74.5],['無宗教',7.7]],
+  24:[['キリスト教',93],['無宗教',6.1]],
+  36:[['キリスト教',46.8],['イスラム教',3.5],['無宗教',42.3],['ヒンドゥー教',3],['仏教',2.6],['その他の宗教',1.4]],
+  40:[['キリスト教',68.2],['イスラム教',8.3],['無宗教',22.4]],
+  4:[['イスラム教',99.9]],
+  31:[['イスラム教',94.7],['無宗教',4.8]]
+};
+function atlasVerifiedBars(parts){
+ if(!parts||!parts.length)return '<p>この国の検証済み割合データは未収録です。</p>';
+ return parts.slice().sort((a,b)=>b[1]-a[1]).map(([label,n])=>
+ `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:10px"><span>${atlasEsc(label)}</span><b>${n.toFixed(1)}%</b></div><div style="background:#e8edf0;height:13px;border-radius:9px;overflow:hidden"><div style="height:100%;width:${Math.min(100,n)}%;background:#179b74;border-radius:9px"></div></div></div>`).join('');
+}
+function atlasReligionCard(id){const a=atlasReligionVerified[Number(id)];return atlasVerifiedBars(a)+(a?'<small>2020年推計。出典：Pew Research Center（2025年公表）。1%未満の分類は省略しているため合計が100%にならない場合があります。</small>':'');}
+
 async function atlasRender(id){
  const target=document.getElementById('country-description');
  const token=Symbol();atlasPending.token=token;
@@ -2853,27 +2846,26 @@ async function atlasRender(id){
  const emp=['agri','industry','service'].map((k,i)=>[['第一次産業','第二次産業','第三次産業'][i],d[k]?.value]);
  const placeholder=['人口ピラミッド','使用言語内訳','宗教内訳','民族・人種構成','発電方法内訳','主要生産物内訳','輸出品上位','輸入品上位','輸出相手国','輸入相手国','世界遺産の例'];
  const missing=placeholder.map(x=>atlasRow(x,'未収録（資料確認後に追加）')).join('');
- target.innerHTML=`<div class="atlas-note">見出しをタップすると詳細が開きます。世界順位は全世界の同一年統計で比較できるまで未算出と表示します。</div><div class="atlas-grid">
- ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(countryNames[id]||rc?.name?.common||''))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²')+'（世界順位：未算出）':'未収録（世界順位：未算出）')}</div></div>`)}
+ target.innerHTML=`<div class="atlas-note">見出しをタップすると詳細が開きます。保存済み情報を表示し、未収録の数値は推測しません。</div><div class="atlas-grid">
+ ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(countryNames[id]||rc?.name?.common||''))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'未収録')}</div></div>`)}
  ${atlasCard('👥 人口・人口動態',atlasMetric(d,'pop','人')+atlasMetric(d,'growth','%')+atlasMetric(d,'density','人/km²')+atlasMetric(d,'fertility','人')+atlasMetric(d,'infant','‰')+atlasTrend(trend))}
  ${atlasCard('💰 経済',atlasMetric(d,'gni','US$')+atlasMetric(d,'gniPc','US$')+atlasMetric(d,'gdp','US$')+atlasMetric(d,'gdpPc','US$'))}
  ${atlasCard('🏭 第一次・第二次・第三次産業の就業者割合',atlasPie(emp)+`<small>世界銀行の各産業就業比率。統計年は必ずしも一致しません。</small>`)}
  ${atlasCard('🚢 貿易・農業・工業の代表例',atlasTradeCard(id))}
- ${atlasCard('🕌 宗教の構成比（%）',atlasPercentCard(id,'religion'))}
-   ${atlasCard('⚡ 発電電力量の構成比（%）',atlasPercentCard(id,'power'))}
-   ${atlasCard('📜 独立・宗教・エネルギー・国際機関',atlasExtraCard(id))}
+ ${atlasCard('🕌 宗教構成比（実統計）',atlasReligionCard(id))}
+ ${atlasCard('📜 独立・宗教・エネルギー・国際機関',atlasExtraCard(id))}
  ${atlasCard('🧭 主要国の地理・歴史・産業',atlasFactsCard(id))}
  ${atlasCard('🌦️ 首都の雨温図',atlasClimateChart(id))}
  ${atlasCard('📚 共通テスト地理のポイント',`<p>${original}</p>`)}
  ${atlasCard('📋 今後の詳細データ',missing)}
  </div><p class="atlas-note">出典：世界銀行 World Development Indicators、REST Countries。保存済みデータはオフラインで表示できます。各統計の年は項目ごとに異なります。</p>`;
  // Categories filter existing cards; the details remain individually expandable.
- const groups=[['概要',[0,10]],['人口',[1]],['経済',[2,3,4]],['宗教・発電',[5,6]],['社会',[7,8]],['気候',[9]],['未収録',[11]]];
+ const groups=[['概要',[0,9]],['人口',[1]],['経済',[2,3,4]],['宗教',[5]],['社会',[6,7]],['気候',[8]],['未収録',[10]]];
  const tabs=document.createElement('nav');tabs.className='atlas-tabs';tabs.setAttribute('aria-label','国別情報の分類');
  const cards=[...target.querySelectorAll('.atlas-grid > .atlas-card')];
  groups.forEach(([label,indices],i)=>{const b=document.createElement('button');b.type='button';b.className='atlas-tab'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');cards.forEach((c,j)=>{c.hidden=!indices.includes(j)});};tabs.appendChild(b)});
  target.insertBefore(tabs,target.querySelector('.atlas-grid'));
- cards.forEach((c,j)=>{c.hidden=![0,10].includes(j)});
+ cards.forEach((c,j)=>{c.hidden=![0,9].includes(j)});
 
 }
 
