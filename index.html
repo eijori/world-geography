@@ -201,71 +201,15 @@ button:disabled{opacity:.4}
  text-align:center;
  display:none;
 }
- 
- /* =========================
-分布図画像表示
-========================= */
 
-#distribution-view{
- display:none;
- background:#f3f7f5;
- padding:12px;
-}
 
-#distribution-title{
- text-align:center;
- color:#245b43;
- font-size:19px;
- margin:5px 0 12px;
-}
+#distribution-legend .legend-item{gap:6px}
+.distribution-marker{cursor:pointer}
+.distribution-marker circle{stroke:#ffffff;stroke-width:2.2px;filter:drop-shadow(0 1px 1px #0005)}
+.distribution-marker text.marker-code{font-size:10px;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:#fff;pointer-events:none}
+.distribution-marker:focus{outline:none}
+.distribution-marker:focus circle{stroke:#172b3a;stroke-width:4px}
 
-#distribution-image-wrap{
- position:relative;
- width:100%;
- max-width:1100px;
- margin:auto;
- background:white;
- border-radius:10px;
- overflow:hidden;
-}
-
-#distribution-image{
- width:100%;
- height:auto;
- display:block;
-}
-
-.region-hotspot{
- position:absolute;
- transform:translate(-50%,-50%);
- border:2px solid white;
- border-radius:20px;
- background:#245b43cc;
- color:white;
- padding:7px 9px;
- font-size:11px;
- font-weight:bold;
- white-space:nowrap;
- box-shadow:0 1px 5px #0005;
-}
-
-.region-hotspot:active{
- background:#e28b32;
-}
-
-#distribution-back{
- display:block;
- margin:12px auto;
-}
-
-#distribution-status{
- text-align:center;
- font-size:13px;
- color:#777;
- line-height:1.7;
- padding:10px;
-}
- 
 </style>
 </head>
 
@@ -289,9 +233,10 @@ button:disabled{opacity:.4}
 <button class="mode-button" data-mode="soil">🌱 土壌の分布図</button>
 <button class="mode-button" data-mode="religion">🕌 宗教の分布図</button>
 
-<button class="mode-button" data-mode="agriculture">🌾 農業分布図</button>
-<button class="mode-button" data-mode="mining">⛏️ 鉱山資源分布図</button>
-<button class="mode-button" data-mode="industry">🏭 工業分布図</button>
+<button class="mode-button" data-mode="agriculture">🌾 農業の分布図</button>
+<button class="mode-button" data-mode="mining">⛏️ 鉱産資源の分布図</button>
+<button class="mode-button" data-mode="industry">🏭 工業の分布図</button>
+
 <p id="mode-message">現在は一般地図を表示しています。</p>
 </div>
 
@@ -314,28 +259,7 @@ button:disabled{opacity:.4}
 <svg id="map" viewBox="0 0 1000 500"></svg>
 </div>
 
-<!-- 分布図画像表示エリア -->
 
-<div id="distribution-view">
-
- <h2 id="distribution-title"></h2>
-
- <div id="distribution-image-wrap">
-  <img id="distribution-image" alt="分布図">
-
-  <div id="region-hotspots"></div>
- </div>
-
- <p id="distribution-status">
- 地図上の地域をタップすると、詳しい分布図を表示します。
- </p>
-
- <button id="distribution-back" onclick="showDistributionWorld()">
- 🌍 世界全体に戻る
- </button>
-
-</div>
- 
 <div id="climate-legend" class="legend-box">
 <h3>🌡️ ケッペンの気候区分</h3>
 <div id="legend-content"></div>
@@ -394,6 +318,12 @@ button:disabled{opacity:.4}
 国ごとの主な宗教を簡略化して表示しています。<br>
 国内に複数の宗教や宗派が存在します。
 </div>
+</div>
+
+<div id="distribution-legend" class="legend-box">
+<h3 id="distribution-legend-title">分布図の凡例</h3>
+<div id="distribution-legend-content" class="legend-items"></div>
+<p class="source-note">記号は主な生産・産出・工業地域の代表例です。国境を越えて広がる地域もあります。記号をタップすると説明を表示します。</p>
 </div>
 
 <div id="info" class="hidden">
@@ -1422,6 +1352,10 @@ function drawWorld(){
 
  addLabels(currentCountry);
 
+ /* 農業・鉱業・工業の記号を一般地図に重ねる */
+ if(distributionModes[currentMode]){
+  drawDistributionMarkers(currentMode);
+ }
 
  /* 海流名 */
 
@@ -1593,196 +1527,158 @@ function resetZoom(){
  }
 }
 
- /* =========================
-分布図画像の設定
-========================= */
-
-const distributionData={
-
- agriculture:{
-  title:"🌾 世界の農業分布",
-  world:"agriculture-world.png",
-  regions:{
-   europe:"agriculture-europe.png",
-   asia:"agriculture-asia.png",
-   africa:"agriculture-africa.png",
-   northAmerica:"agriculture-north-america.png",
-   southAmerica:"agriculture-south-america.png",
-   oceania:"agriculture-oceania.png"
-  }
- },
-
- mining:{
-  title:"⛏️ 世界の鉱山資源分布",
-  world:"mining-world.png",
-  regions:{
-   europe:"mining-europe.png",
-   asia:"mining-asia.png",
-   africa:"mining-africa.png",
-   northAmerica:"mining-north-america.png",
-   southAmerica:"mining-south-america.png",
-   oceania:"mining-oceania.png"
-  }
- },
-
- industry:{
-  title:"🏭 世界の工業分布",
-  world:"industry-world.png",
-  regions:{
-   europe:"industry-europe.png",
-   asia:"industry-asia.png",
-   africa:"industry-africa.png",
-   northAmerica:"industry-north-america.png",
-   southAmerica:"industry-south-america.png",
-   oceania:"industry-oceania.png"
-  }
- }
-
-};
-
-
-/* =========================
-地域ボタンの位置
-世界地図画像上の割合（%）
-========================= */
-
-const regionPositions=[
- {id:"northAmerica",name:"北アメリカ",x:22,y:36},
- {id:"southAmerica",name:"南アメリカ",x:32,y:68},
- {id:"europe",name:"ヨーロッパ",x:52,y:32},
- {id:"africa",name:"アフリカ",x:51,y:59},
- {id:"asia",name:"アジア",x:73,y:37},
- {id:"oceania",name:"オセアニア",x:83,y:76}
-];
-
-let currentDistribution=null;
-
-
-/* =========================
-分布図を表示
-========================= */
-
-function showDistribution(mode){
-
- currentDistribution=mode;
-
- const data=distributionData[mode];
-
- document.getElementById("map-container").style.display="none";
- document.getElementById("controls").style.display="none";
- document.getElementById("search-area").style.display="none";
- document.getElementById("climate-status").style.display="none";
-
- document.getElementById("distribution-view").style.display="block";
-
- document.getElementById("distribution-title").textContent=data.title;
-
- showDistributionWorld();
-}
-
-
-/* =========================
-世界全体の分布図
-========================= */
-
-function showDistributionWorld(){
-
- if(!currentDistribution)return;
-
- const data=distributionData[currentDistribution];
-
- const image=document.getElementById("distribution-image");
- const hotspots=document.getElementById("region-hotspots");
- const status=document.getElementById("distribution-status");
-
- hotspots.innerHTML="";
-
- image.onerror=()=>{
-  status.textContent=
-   "画像が見つかりません。画像ファイルをHTMLと同じフォルダに配置してください。";
- };
-
- image.onload=()=>{
-  status.textContent=
-   "地域をタップすると、その地域の詳しい分布図を表示します。";
- };
-
- image.src=data.world;
-
- regionPositions.forEach(region=>{
-
-  const button=document.createElement("button");
-
-  button.className="region-hotspot";
-  button.textContent=region.name;
-
-  button.style.left=region.x+"%";
-  button.style.top=region.y+"%";
-
-  button.onclick=()=>{
-   showDistributionRegion(region.id,region.name);
-  };
-
-  hotspots.appendChild(button);
-
- });
-
- document.getElementById("distribution-back").style.display="none";
-}
-
-
-/* =========================
-地域別の詳細分布図
-========================= */
-
-function showDistributionRegion(regionId,regionName){
-
- const data=distributionData[currentDistribution];
-
- const image=document.getElementById("distribution-image");
- const hotspots=document.getElementById("region-hotspots");
- const status=document.getElementById("distribution-status");
-
- hotspots.innerHTML="";
-
- document.getElementById("distribution-title").textContent=
-  data.title+"｜"+regionName;
-
- image.onerror=()=>{
-  status.textContent=
-   regionName+"の詳細画像はまだ用意されていません。";
- };
-
- image.onload=()=>{
-  status.textContent=
-   regionName+"の詳しい分布図を表示しています。";
- };
-
- image.src=data.regions[regionId];
-
- document.getElementById("distribution-back").style.display="block";
-}
-
-
-/* =========================
-通常の地図に戻る
-========================= */
-
-function closeDistribution(){
-
- currentDistribution=null;
-
- document.getElementById("distribution-view").style.display="none";
- document.getElementById("map-container").style.display="block";
- document.getElementById("controls").style.display="block";
- document.getElementById("search-area").style.display="block";
-
-}
-
 
 /* =========================
 地図の種類変更
 ========================= */
+
+
+/* =========================
+農業・鉱業・工業のプロットデータ
+座標は経度・緯度。一般地図のSVG上に直接描画する。
+========================= */
+
+const distributionModes={
+ agriculture:{
+  title:"🌾 農業の主な分布",
+  categories:[
+   {key:"rice",name:"稲作",code:"米",color:"#218c45"},
+   {key:"wheat",name:"小麦",code:"小",color:"#c49a32"},
+   {key:"corn",name:"とうもろこし",code:"ト",color:"#e2ad20"},
+   {key:"coffee",name:"コーヒー",code:"コ",color:"#80502e"},
+   {key:"cotton",name:"綿花",code:"綿",color:"#8e75c7"},
+   {key:"plantation",name:"プランテーション（天然ゴム・茶・油やしなど）",code:"プ",color:"#d85c91"},
+   {key:"livestock",name:"牧畜・酪農",code:"牧",color:"#4c91b8"},
+   {key:"sugar",name:"さとうきび",code:"糖",color:"#62a83b"}
+  ],
+  points:[
+   [-100,40,"wheat","アメリカ・グレートプレーンズ","小麦の大規模な企業的穀物農業"],
+   [-93,42,"corn","アメリカ中西部","とうもろこし・大豆の大産地（コーンベルト）"],
+   [-105,53,"wheat","カナダ・プレーリー","小麦の大規模栽培"],
+   [-83,33,"cotton","アメリカ南部","綿花の栽培地域"],
+   [-63,-35,"wheat","アルゼンチン・パンパ","小麦・牧畜がさかん"],
+   [-54,-15,"corn","ブラジル中南部","大豆・とうもろこしの生産がさかん"],
+   [-48,-16,"coffee","ブラジル南東部","コーヒーの代表的な産地"],
+   [-74,5,"coffee","コロンビア","山地でコーヒー栽培"],
+   [-50,-10,"sugar","ブラジル","さとうきび・バイオエタノール"],
+   [-72,-15,"livestock","南米南部","牧畜がさかん"],
+   [-3,52,"livestock","イギリス","混合農業・酪農"],
+   [10,50,"livestock","西ヨーロッパ","混合農業・酪農"],
+   [30,49,"wheat","ウクライナ","黒土地帯の小麦・とうもろこし"],
+   [40,53,"wheat","ロシア南西部","黒土地帯の穀物農業"],
+   [68,48,"wheat","カザフスタン","ステップの小麦栽培"],
+   [28,30,"cotton","エジプト","ナイル川流域の綿花・小麦"],
+   [37,8,"coffee","エチオピア","コーヒーの原産地の一つ"],
+   [37,0,"plantation","ケニア","茶の栽培・輸出がさかん"],
+   [20,-3,"plantation","コンゴ盆地周辺","熱帯のプランテーション作物"],
+   [80,22,"cotton","インド","綿花の栽培地域"],
+   [85,26,"rice","インド北東部","モンスーンを利用した稲作"],
+   [70,30,"cotton","パキスタン","インダス川流域の綿花"],
+   [90,24,"rice","バングラデシュ","デルタの稲作"],
+   [103,15,"rice","タイ","チャオプラヤ川流域の稲作"],
+   [106,16,"rice","ベトナム","メコン川・紅河デルタの稲作"],
+   [105,10,"plantation","マレー半島","天然ゴム・油やしのプランテーション"],
+   [110,-7,"plantation","インドネシア","油やし・天然ゴムなど"],
+   [108,15,"coffee","ベトナム中部高原","コーヒーの生産がさかん"],
+   [115,30,"rice","中国・長江流域","稲作がさかん"],
+   [120,40,"wheat","中国・華北","小麦・とうもろこし"],
+   [125,45,"corn","中国東北部","とうもろこし・大豆"],
+   [139,36,"rice","日本","水田稲作"],
+   [80,7,"plantation","スリランカ","茶の栽培・輸出"],
+   [117,-32,"wheat","オーストラリア南西部","小麦の企業的穀物農業"],
+   [145,-25,"livestock","オーストラリア内陸部","乾燥地域の牧羊・牧牛"],
+   [150,-25,"sugar","オーストラリア東岸","さとうきびの栽培"],
+   [173,-41,"livestock","ニュージーランド","酪農・牧羊"],
+   [105,5,"plantation","東南アジア島しょ部","天然ゴム・油やしなどのプランテーション"]
+  ]
+ },
+ mining:{
+  title:"⛏️ 鉱産資源の主な分布",
+  categories:[
+   {key:"oil",name:"石油・天然ガス",code:"油",color:"#e34b32"},
+   {key:"coal",name:"石炭",code:"炭",color:"#4a4a4a"},
+   {key:"iron",name:"鉄鉱石",code:"鉄",color:"#a85b37"},
+   {key:"copper",name:"銅",code:"銅",color:"#c77a32"},
+   {key:"bauxite",name:"ボーキサイト",code:"ボ",color:"#d94d32"},
+   {key:"gold",name:"金",code:"金",color:"#d6a900"},
+   {key:"uranium",name:"ウラン",code:"ウ",color:"#8a69b5"},
+   {key:"tin",name:"すず",code:"錫",color:"#73899b"},
+   {key:"diamond",name:"ダイヤモンド",code:"D",color:"#39a9c9"}
+  ],
+  points:[
+   [-110,60,"oil","アラスカ","石油・天然ガス"],[-100,31,"oil","メキシコ湾岸","石油・天然ガス"],[-105,53,"coal","カナダ","石炭"],[-112,40,"copper","アメリカ西部","銅"],[-75,-10,"copper","チリ・アンデス","銅の重要な産地"],[-70,-25,"copper","チリ北部","銅"],[-65,-17,"tin","ボリビア","すず"],[-50,-10,"iron","ブラジル","鉄鉱石"],[-60,-5,"bauxite","ブラジル北部","ボーキサイト"],[-68,-35,"oil","アルゼンチン","石油・天然ガス"],[-5,57,"oil","北海","石油・天然ガス"],[30,55,"coal","東ヨーロッパ","石炭"],[35,50,"iron","ウクライナ","鉄鉱石"],[45,60,"oil","ロシア","石油・天然ガス"],[60,58,"coal","ロシア","石炭"],[50,28,"oil","ペルシア湾岸","石油"],[55,25,"oil","サウジアラビア","石油"],[52,32,"oil","イラン","石油・天然ガス"],[47,30,"oil","イラク","石油"],[70,42,"oil","カスピ海沿岸","石油・天然ガス"],[80,22,"coal","インド","石炭"],[85,23,"iron","インド","鉄鉱石"],[90,25,"bauxite","インド","ボーキサイト"],[105,35,"coal","中国","石炭"],[115,30,"iron","中国","鉄鉱石"],[120,45,"coal","中国東北部","石炭"],[135,38,"coal","日本","石炭（かつて主要産地）"],[105,5,"oil","東南アジア","石油・天然ガス"],[115,-3,"oil","インドネシア","石油・天然ガス"],[25,0,"copper","コンゴ民主共和国","銅・コバルト"],[29,-12,"copper","ザンビア","銅"],[25,-29,"gold","南アフリカ","金・白金"],[20,-22,"diamond","ボツワナ","ダイヤモンド"],[135,-25,"iron","オーストラリア","鉄鉱石"],[120,-30,"gold","オーストラリア","金"],[145,-20,"bauxite","オーストラリア","ボーキサイト"],[134,-25,"uranium","オーストラリア","ウラン"],[150,-5,"copper","パプアニューギニア","銅・金"],[9,17,"uranium","ニジェール","ウラン"]
+  ]
+ },
+ industry:{
+  title:"🏭 工業の主な分布",
+  categories:[
+   {key:"auto",name:"自動車工業",code:"車",color:"#286fb5"},
+   {key:"steel",name:"鉄鋼業",code:"鉄",color:"#59636f"},
+   {key:"electronics",name:"電子・半導体工業",code:"電",color:"#7a58b5"},
+   {key:"petro",name:"石油化学工業",code:"石",color:"#d58b2a"},
+   {key:"textile",name:"繊維工業",code:"繊",color:"#d45c91"},
+   {key:"machinery",name:"機械工業",code:"機",color:"#348d70"}
+  ],
+  points:[
+   [-85,42,"auto","アメリカ五大湖周辺","自動車・機械工業"],[-83,35,"auto","アメリカ南東部","自動車工業"],[-75,40,"electronics","アメリカ北東部・西海岸","先端技術・電子工業"],[-122,38,"electronics","シリコンバレー","半導体・IT関連産業"],[-95,30,"petro","アメリカ南部","石油化学工業"],[-80,45,"steel","五大湖周辺","鉄鋼業"],[-100,20,"auto","メキシコ","自動車工業"],[-46,-23,"auto","ブラジル南東部","自動車工業"],[-47,-23,"steel","ブラジル","鉄鋼業"],[-3,52,"machinery","イギリス","機械・化学工業"],[2,49,"auto","フランス","自動車工業"],[10,51,"auto","ドイツ","自動車工業"],[8,50,"steel","ドイツ・ルール地方","鉄鋼・重化学工業"],[12,46,"machinery","イタリア北部","機械工業"],[25,60,"electronics","北欧","電子・機械工業"],[30,55,"steel","ロシア西部","鉄鋼・機械工業"],[38,56,"auto","ロシア","自動車・機械工業"],[3,6,"petro","ナイジェリア","石油関連工業"],[31,30,"textile","エジプト","繊維工業"],[72,19,"textile","インド西部","綿工業・繊維工業"],[88,23,"textile","インド東部・バングラデシュ","繊維・衣料工業"],[116,40,"auto","中国・華北","自動車・機械工業"],[121,31,"electronics","中国・上海周辺","電子・機械工業"],[113,23,"electronics","中国・珠江デルタ","電子・電気機器工業"],[120,36,"steel","中国・華北","鉄鋼業"],[127,37,"auto","韓国","自動車・造船・電子工業"],[139,36,"auto","日本・太平洋ベルト","自動車・機械工業"],[136,35,"electronics","日本・中京","自動車・電子部品"],[135,34,"steel","日本・瀬戸内","鉄鋼・石油化学"],[140,36,"electronics","日本・関東","電子・精密機械"],[106,11,"textile","ベトナム","繊維・衣料工業"],[104,1,"electronics","シンガポール","電子・石油化学工業"],[101,4,"electronics","マレーシア","電子・電気機器工業"],[151,-34,"machinery","オーストラリア東岸","食品加工・機械など"]
+  ]
+ }
+};
+
+function createDistributionLegend(mode){
+ const data=distributionModes[mode];
+ const box=document.getElementById("distribution-legend");
+ const content=document.getElementById("distribution-legend-content");
+ document.getElementById("distribution-legend-title").textContent=data.title+"｜凡例";
+ content.innerHTML="";
+ data.categories.forEach(category=>{
+  const item=document.createElement("div");
+  item.className="legend-item";
+  item.innerHTML='<span class="legend-color" style="background:'+category.color+';border-radius:50%"></span><span><b>'+category.code+'</b> '+category.name+'</span>';
+  content.appendChild(item);
+ });
+ box.style.display="block";
+}
+
+function drawDistributionMarkers(mode){
+ const data=distributionModes[mode];
+ if(!data)return;
+ const categoryByKey=Object.fromEntries(data.categories.map(c=>[c.key,c]));
+ const layer=mapGroup.append("g").attr("class","distribution-layer");
+ const markers=layer.selectAll("g")
+  .data(data.points.map(point=>({point,category:categoryByKey[point[2]]})).filter(d=>d.category))
+  .enter().append("g")
+  .attr("class","distribution-marker")
+  .attr("transform",d=>{
+   const xy=projection([d.point[0],d.point[1]]);
+   return "translate("+xy[0]+","+xy[1]+")";
+  })
+  .attr("role","button")
+  .attr("tabindex",0)
+  .attr("aria-label",d=>d.point[3]+"："+d.category.name)
+  .on("click",(event,d)=>{
+   event.stopPropagation();
+   showDistributionInfo(d.point,d.category);
+  })
+  .on("keydown",(event,d)=>{
+   if(event.key==="Enter"||event.key===" "){
+    event.preventDefault();
+    event.stopPropagation();
+    showDistributionInfo(d.point,d.category);
+   }
+  });
+ markers.append("circle").attr("r",11).attr("fill",d=>d.category.color);
+ markers.append("text").attr("class","marker-code").attr("y",.5).text(d=>d.category.code);
+ markers.append("title").text(d=>d.point[3]+"："+d.category.name+"。タップして説明を見る");
+}
+
+function showDistributionInfo(point,category){
+ const info=document.getElementById("info");
+ document.getElementById("country-name").textContent=point[3];
+ document.getElementById("country-description").textContent=category.name+"："+point[4];
+ info.classList.remove("hidden");
+ info.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
 
 async function changeMode(mode){
 
@@ -1791,7 +1687,8 @@ async function changeMode(mode){
   "terrain-legend",
   "currents-legend",
   "soil-legend",
-  "religion-legend"
+  "religion-legend",
+  "distribution-legend"
  ];
 
  legends.forEach(id=>{
@@ -1876,6 +1773,12 @@ async function changeMode(mode){
   createSimpleLegend("religion-legend-content",religionTypes);
 
   message.textContent="国ごとの主な宗教を色分けしています。";
+ }
+
+ /* 農業・鉱業・工業 */
+ else if(distributionModes[mode]){
+  createDistributionLegend(mode);
+  message.textContent="一般地図の上に主な分布を記号で表示しています。記号をタップすると詳しい説明が出ます。";
  }
 
 
