@@ -380,7 +380,7 @@ button:disabled{opacity:.4}
 <button id="return-world-button" onclick="selectDistributionRegion('world')">🌍 世界地図に戻る</button>
 <h3 id="distribution-legend-title">分布図の凡例</h3>
 <div id="distribution-legend-content" class="legend-items"></div>
-<p class="source-note">色は農業地域の大まかな分布、絵文字は作物・資源・工業の代表的な産地を示します。絵文字をタップすると説明が表示されます。色分けの境界は学習用の概略です。</p>
+<p class="source-note">色は農業地域の区分、絵文字は作物などの主な産地です。色分けは学習用の概略です。</p>
 </div>
 
 <div id="info" class="hidden">
@@ -1469,30 +1469,42 @@ function drawWorld(){
 国名表示
 ========================= */
 
-function addLabels(selectedCountry){
+function addLabels(selectedCountry,scale=1){
 
  mapGroup.selectAll(".country-label").remove();
 
- if(currentMode==="agriculture"&&currentDistributionRegion==="africa"){
-  return;
- }
+ /* 世界全体では国名を消し、十分に拡大したときだけ表示 */
+ if(scale<2.4) return;
 
- const selectedId=selectedCountry?
-  Number(selectedCountry.id):null;
-
- const labelData=worldData.filter(d=>{
-
+ const selectedId=selectedCountry?Number(selectedCountry.id):null;
+ const candidates=worldData.map(d=>{
   const id=Number(d.id);
-
-  if(!countryNames[id])return false;
-
+  if(!countryNames[id])return null;
   const bounds=path.bounds(d);
+  const w=(bounds[1][0]-bounds[0][0])*scale;
+  const h=(bounds[1][1]-bounds[0][1])*scale;
+  if(id!==selectedId&&(w<34||h<13))return null;
+  const c=path.centroid(d);
+  return {d,id,x:c[0]*scale,y:c[1]*scale,area:w*h};
+ }).filter(Boolean).sort((a,b)=>{
+  if(a.id===selectedId)return -1;
+  if(b.id===selectedId)return 1;
+  return b.area-a.area;
+ });
 
-  const w=bounds[1][0]-bounds[0][0];
-  const h=bounds[1][1]-bounds[0][1];
-
-  return id===selectedId||(w>18&&h>10);
-
+ /* 文字同士が重なる場合は、小さい国のラベルを省く */
+ const placed=[];
+ const labelData=[];
+ candidates.forEach(item=>{
+  const name=countryNames[item.id];
+  const boxW=Math.max(25,name.length*7+6);
+  const boxH=16;
+  const box={x1:item.x-boxW/2,x2:item.x+boxW/2,y1:item.y-boxH/2,y2:item.y+boxH/2};
+  const overlaps=placed.some(b=>!(box.x2<b.x1||box.x1>b.x2||box.y2<b.y1||box.y1>b.y2));
+  if(!overlaps||item.id===selectedId){
+   placed.push(box);
+   labelData.push(item.d);
+  }
  });
 
  mapGroup.selectAll(".country-label")
@@ -1502,9 +1514,9 @@ function addLabels(selectedCountry){
   .attr("class","country-label")
   .attr("x",d=>path.centroid(d)[0])
   .attr("y",d=>path.centroid(d)[1])
+  .attr("font-size",10/scale+"px")
   .text(d=>countryNames[Number(d.id)]);
 }
-
 
 /* =========================
 国別拡大範囲
@@ -1596,6 +1608,7 @@ const zoom=d3.zoom()
  .scaleExtent([1,18])
  .on("zoom",event=>{
   mapGroup.attr("transform",event.transform);
+  addLabels(currentCountry,event.transform.k);
  });
 
 svg.call(zoom);
@@ -1759,22 +1772,22 @@ function drawAfricaAgricultureImage(){
   geometry:{type:"Polygon",coordinates:[coords]}
  });
 
- /* 地域の広がりを控えめにし、海や周辺地域にはみ出さないようにする */
+ /* 教科書の凡例に合わせて4つの農業地域を表示 */
  const zones=[
-  {color:"#75a98b",opacity:.82,coords:[
-   [-10,35],[-2,36],[8,36],[18,34],[28,32],[33,30],[30,34],[20,36],[8,37],[-2,36],[-10,35]
+  /* 地中海式農業：北アフリカ沿岸の細い帯 */
+  {color:"#4f9475",opacity:.9,coords:[
+   [-10,34],[-5,35],[2,36],[10,36],[18,34],[25,33],[32,31],[34,30],
+   [31,34],[23,35],[15,37],[6,37],[-2,36],[-9,35],[-10,34]
   ]},
-  {color:"#e7c45c",opacity:.62,coords:[
-   [-16,18],[-8,16],[0,16],[8,15],[16,14],[24,13],[32,11],[40,8],[44,5],[40,2],[32,4],[24,6],[16,8],[8,9],[0,10],[-8,12],[-14,14],[-16,18]
+  /* 自給的農業（乾燥地域）：サヘルから東アフリカの乾燥側 */
+  {color:"#d9a52f",opacity:.82,coords:[
+   [-16,18],[-10,16],[-2,15],[6,14],[14,13],[22,12],[30,10],[38,8],[44,5],
+   [43,1],[36,3],[28,5],[20,7],[12,8],[4,9],[-4,11],[-12,13],[-16,18]
   ]},
-  {color:"#4c9b70",opacity:.68,coords:[
-   [-3,5],[5,5],[13,4],[20,3],[26,1],[27,-5],[22,-7],[15,-6],[8,-5],[2,-3],[-2,0],[-3,5]
-  ]},
-  {color:"#d9b64f",opacity:.54,coords:[
-   [-15,11],[-7,9],[2,7],[10,6],[18,7],[26,6],[34,3],[40,-2],[42,-10],[38,-17],[32,-23],[25,-27],[18,-25],[12,-20],[7,-14],[1,-9],[-6,-4],[-12,2],[-15,11]
-  ]},
-  {color:"#e8d6a1",opacity:.48,coords:[
-   [-16,29],[-5,29],[6,28],[17,27],[27,26],[33,23],[30,18],[22,16],[12,17],[2,17],[-8,18],[-15,21],[-16,29]
+  /* 自給的農業（湿潤地域）：ギニア湾岸・コンゴ盆地周辺 */
+  {color:"#9bbd58",opacity:.82,coords:[
+   [-12,10],[-5,8],[2,6],[8,5],[14,4],[20,2],[25,0],[28,-5],
+   [25,-9],[18,-8],[12,-7],[6,-5],[0,-3],[-5,0],[-10,4],[-12,10]
   ]}
  ];
 
@@ -1787,14 +1800,16 @@ function drawAfricaAgricultureImage(){
    .attr("stroke","none");
  });
 
- /* ナイル川流域の灌漑農業。細い帯で表示 */
+ /* 灌漑農業：ナイル川沿いの細い帯 */
  const nile=[[31.5,30],[32.5,25],[32.5,20],[32.8,16],[32.5,12]];
  layer.append("path")
   .attr("d",d3.line().curve(d3.curveCatmullRom)(nile.map(projection)))
   .attr("fill","none")
-  .attr("stroke","#398fbd")
-  .attr("stroke-width",4)
-  .attr("stroke-linecap","round");
+  .attr("stroke","#9b6bb0")
+  .attr("stroke-width",6)
+  .attr("stroke-linecap","round")
+  .attr("opacity",.95);
+
 }
 
 function createDistributionLegend(mode){
@@ -1810,12 +1825,10 @@ function createDistributionLegend(mode){
 
  if(mode==="agriculture"&&currentDistributionRegion==="africa"){
   const zoneItems=[
-   ["#75a98b","地中海沿岸"],
-   ["#e7c45c","サヘル周辺の乾燥農業"],
-   ["#4c9b70","熱帯雨林"],
-   ["#d9b64f","サバナの自給的農業"],
-   ["#e8d6a1","砂漠・遊牧地域"],
-   ["#398fbd","ナイル川流域の灌漑"]
+   ["#4f9475","地中海式農業（北アフリカ沿岸）"],
+   ["#9b6bb0","灌漑農業（ナイル川沿い）"],
+   ["#d9a52f","自給的農業（乾燥地域）"],
+   ["#9bbd58","自給的農業（湿潤地域）"]
   ];
   zoneItems.forEach(([color,name])=>{
    const item=document.createElement("div");
