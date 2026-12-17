@@ -375,7 +375,7 @@ button:disabled{opacity:.4}
 </div>
 
 <div id="map-container">
-<svg id="map" viewBox="0 0 1000 500"></svg>
+<svg id="map" viewBox="0 0 1000 750"></svg>
 </div>
 
 
@@ -460,7 +460,7 @@ button:disabled{opacity:.4}
 ========================= */
 
 const width=1000;
-const height=500;
+const height=750;
 
 const svg=d3.select("#map");
 const mapGroup=svg.append("g");
@@ -887,7 +887,7 @@ async function loadTerrainImage(){
     const p=projection([lon,lat]);
     if(!p)return;
     const screen=transform.apply(p);
-    if(screen[0]<-80||screen[0]>1080||screen[1]<-30||screen[1]>530)return;
+    if(screen[0]<-80||screen[0]>1080||screen[1]<-30||screen[1]>780)return;
     const label=(type==="mountain"?"▲ ":type==="plateau"?"■ ":type==="river"?"〰 ":type==="lake"?"● ":"― ")+name;
     const w=Array.from(label).length*14+10,h=20;
     /* 中心、上下左右の順にずらし、既存ラベルとの衝突を避ける */
@@ -1338,7 +1338,7 @@ function drawCurrentLines(){
     const name=st.label||st.name;
     if(!st.labelPos)return;
     const p=projection(st.labelPos),screen=transform.apply(p);
-    if(screen[0]<-80||screen[0]>1080||screen[1]<-30||screen[1]>530)return;
+    if(screen[0]<-80||screen[0]>1080||screen[1]<-30||screen[1]>780)return;
     const w=Array.from(name).length*12.5+8,h=18;
     const offsets=[[0,0],[0,-21],[0,21],[0,-42],[0,42],[-w*.7,0],[w*.7,0],[0,-63],[0,63]];
     for(const [dx,dy] of offsets){
@@ -1436,9 +1436,9 @@ function appendMapImage(url){
  mapGroup.append("image")
   .attr("href",url)
   .attr("x",0)
-  .attr("y",0)
+  .attr("y",(height-width/2)/2)
   .attr("width",width)
-  .attr("height",height)
+  .attr("height",width/2)
   .attr("preserveAspectRatio","none");
 }
 
@@ -2462,214 +2462,4 @@ function drawDistributionRegionGuide(){
    .attr("width",Math.abs(b[0]-a[0]))
    .attr("height",Math.abs(b[1]-a[1]))
    .attr("fill","none")
-   .attr("stroke","#245b43")
-   .attr("stroke-width",1.8)
-   .attr("stroke-dasharray","7 5")
-   .attr("opacity",.8);
-
-  const center=projection([(minLon+maxLon)/2,(minLat+maxLat)/2]);
-  guide.append("text")
-   .attr("x",center[0]).attr("y",center[1])
-   .attr("text-anchor","middle")
-   .attr("dominant-baseline","central")
-   .attr("font-size",key==="northAmerica"||key==="southAmerica"?15:17)
-   .attr("font-weight","bold")
-   .attr("fill","#173f2d")
-   .attr("paint-order","stroke")
-   .attr("stroke","#ffffff")
-   .attr("stroke-width",4)
-   .text(region.name);
- });
-}
-
-function selectDistributionRegion(regionKey){
- if(!isDistributionMode(currentMode))return;
- if(!distributionRegions[regionKey])return;
-
- currentDistributionRegion=regionKey;
-
- createDistributionLegend(currentMode);
-
- const returnButton=document.getElementById("return-world-button");
- if(returnButton){
-  returnButton.classList.toggle("visible",regionKey!=="world");
- }
-
- document.querySelectorAll(".region-button").forEach(button=>{
-  button.classList.toggle("active",button.dataset.region===regionKey);
- });
-
- const region=distributionRegions[regionKey];
- document.getElementById("mode-message").textContent=
-  regionKey==="world"
-   ? "世界全体の分布を表示しています。"
-   : (currentMode==="agriculture"&&(regionKey==="africa"||agriRegionZones[regionKey])
-      ? region.name+"：農業地域を簡略化して表示しています。作物マークは凡例と同じ記号です。"
-      : region.name+"を拡大して、主な分布を表示しています。");
-
- document.getElementById("info").classList.add("hidden");
- drawWorld();
-
- const [[minLon,minLat],[maxLon,maxLat]]=region.bounds;
- const a=projection([minLon,maxLat]);
- const b=projection([maxLon,minLat]);
- const boxWidth=Math.abs(b[0]-a[0]);
- const boxHeight=Math.abs(b[1]-a[1]);
- const scale=regionKey==="world" ? 1 :
-  Math.max(1,Math.min(5.2,(width-110)/boxWidth,(height-90)/boxHeight));
- const centerX=(a[0]+b[0])/2;
- const centerY=(a[1]+b[1])/2;
- const transform=d3.zoomIdentity
-  .translate(width/2-centerX*scale,height/2-centerY*scale)
-  .scale(scale);
-
- svg.transition().duration(650).call(zoom.transform,transform);
-}
-
-function showDistributionInfo(point,category){
- const info=document.getElementById("info");
- document.getElementById("country-name").textContent=point[3];
- document.getElementById("country-description").textContent=category.name+"："+point[4];
- info.classList.remove("hidden");
- info.scrollIntoView({behavior:"smooth",block:"nearest"});
-}
-
-async function changeMode(mode){
-
- mode=String(mode||"normal").trim();
- if(!["normal","climate","terrain","currents","soil","religion",...DISTRIBUTION_MODE_KEYS].includes(mode)){
-  console.warn("不明な地図モードです:",mode);
-  mode="normal";
- }
-
- const legends=[
-  "climate-legend",
-  "terrain-legend",
-  "currents-legend",
-  "soil-legend",
-  "religion-legend",
-  "distribution-legend"
- ];
-
- legends.forEach(id=>{
-  document.getElementById(id).style.display="none";
- });
-
- document.getElementById("climate-status").style.display="none";
-
- currentCountry=null;
-
- document.getElementById("info").classList.add("hidden");
- const selectedName=document.getElementById("selected-country-name");
- if(selectedName){
-  selectedName.textContent="";
-  selectedName.classList.remove("visible");
- }
-
- const returnButton=document.getElementById("return-world-button");
- if(returnButton) returnButton.classList.remove("visible");
-
- const message=document.getElementById("mode-message");
- const regionSelector=document.getElementById("region-selector");
- regionSelector.classList.remove("visible");
- currentDistributionRegion="world";
- document.querySelectorAll(".region-button").forEach(button=>{
-  button.classList.toggle("active",button.dataset.region==="world");
- });
-
- let success=true;
-
-
- if(mode==="climate"){
-
-  document.getElementById("climate-legend").style.display="block";
-
-  createLegend();
-
-  success=await loadClimateImage();
-
-  if(success){
-   message.textContent="";
-  }else{
-   mode="normal";
-   message.textContent="気候区分図を表示できませんでした。";
-  }
- }
-
- else if(mode==="terrain"){
-
-  document.getElementById("terrain-legend").style.display="block";
-
-  success=await loadTerrainImage();
-
-  if(success){
-   message.textContent="";
-  }else{
-   mode="normal";
-   message.textContent="地形図を表示できませんでした。";
-  }
- }
-
- else if(mode==="currents"){
-
-  document.getElementById("currents-legend").style.display="block";
-
-  message.textContent="";
- }
-
- else if(mode==="soil"){
-
-  document.getElementById("soil-legend").style.display="block";
-
-  createSimpleLegend("soil-legend-content",soilTypes,true);
-
-  message.textContent="";
- }
-
- else if(mode==="religion"){
-
-  document.getElementById("religion-legend").style.display="block";
-
-  createSimpleLegend("religion-legend-content",religionTypes);
-
-  message.textContent="";
- }
-
- else if(isDistributionMode(mode)){
-  createDistributionLegend(mode);
-  message.textContent="";
- }
-
- else{
-  message.textContent="現在は一般地図を表示しています。国をタップすると、その国の情報を確認できます。";
- }
-
-
- currentMode=mode;
-
- document.querySelectorAll(".mode-button").forEach(button=>{
-
-  button.classList.toggle(
-   "active",
-   button.dataset.mode===currentMode
-  );
-
- });
-
-
- document.getElementById("country-search").disabled=false;
- document.getElementById("search-button").disabled=false;
-
- document.getElementById("country-search").placeholder=
-  "国名を入力（例：日本）";
-
- drawWorld();
-
- svg.transition()
-  .duration(400)
-  .call(zoom.transform,d3.zoomIdentity);
-}
-
-</script>
-</body>
-</html>
+   .attr("str
