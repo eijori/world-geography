@@ -558,7 +558,8 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 <details style="margin-top:10px;font-size:13px"><summary>海流名をすべて確認する</summary><div id="all-current-names" style="line-height:1.8;margin-top:8px"></div></details>
 </div>
 <section id="production-rank-panel" aria-label="生産上位国の帯グラフ" hidden>
- <h3>生産上位国の比較</h3>
+ <h3>品目別・生産上位国ランキング</h3>
+ <p class="production-band-note">農業・鉱業・工業の品目を選ぶと、上位5か国の構成を帯グラフで比較できます。統計が揃わない工業分野は、指標の種類をカード内に明記しています。</p>
  <label for="production-rank-category">比較する品目</label>
  <select id="production-rank-category"></select>
  <div id="production-rank-chart" aria-live="polite"></div>
@@ -2683,6 +2684,32 @@ for(const [mode,items] of Object.entries(productionExtra)){Object.assign(product
 const productionUnavailableReasons={"agriculture":{"livestock":"牧畜・酪農は牛乳・牛肉・羊毛など別々の生産物で、単一の生産量に合算できません。","forestry":"林業は丸太・製材・パルプなど単位が異なるため、品目を特定したランキングが必要です。"},"mining":{"oil":"石油と天然ガスは単位と性質が異なるため合算できません。石油・天然ガスを別々に比較する必要があります。"},"industry":{"electronics":"電子機器と半導体は金額・出荷数量・製造工程など統計定義が異なります。","petro":"石油化学はエチレン・樹脂など多品目のため単一生産量では比較できません。","textile":"繊維工業は糸・生地・衣服など単位が異なります。","machinery":"機械工業は多種類の製品を含むため単一生産量がありません。","aerospace":"航空機は機数・機体重量・売上高などの指標を統一する必要があります。","space":"宇宙産業は打上げ数・製造額・衛星数など指標が異なります。"}};
 const productionLastTwo={"machinery":{"year":"2024","unit":"億US$","source":"Gardner Intelligence 2024 World Machine Tool Survey（TMBA掲載）","measure":"金属加工用工作機械の生産額（機械工業の代表指標）","countries":[["中国",273],["ドイツ",109],["日本",79],["アメリカ",71],["イタリア",66]]},"petro":{"year":"公表設備能力（施設別・集計年不統一）","unit":"百万トン/年","source":"IndustryAtlas / Climate TRACE v6（施設別エチレン能力）","measure":"石油化学の代表指標：エチレン設備能力（国全体ではなく個別工場の比較）","countries":[["中国：浙江石化・舟山",4.2],["米国：ExxonMobil・Baytown",3.5],["UAE：Borouge・Ruwais",3.5],["米国：Formosa・Point Comfort",2.883],["タイ：PTTGC・Map Ta Phut",2.876]]}};
 Object.assign(productionRankings.industry,productionLastTwo);
+
+Object.assign(productionRankings.agriculture,{
+ livestock:{year:"2024",unit:"百万トン",source:"FAOSTAT（乳・全畜種）",measure:"酪農の代表指標：牛・水牛・羊・山羊などの乳生産量",countries:[["インド",247.844],["アメリカ",102.478],["パキスタン",66.671],["中国",45.443],["ブラジル",36.85]],note:"牧畜・酪農全体を一つの単位で比較できないため、ここでは乳生産量を代表指標として表示しています。肉・羊毛などの順位ではありません。"},
+ forestry:{year:"2024",unit:"百万m³",source:"FAOSTAT（丸太生産）",measure:"林業の代表指標：丸太生産量",countries:[["アメリカ",383.123],["インド",346.665],["中国",336.578],["ブラジル",331.887],["ロシア",205.498]],note:"林業全体を一つの単位で比較できないため、ここでは丸太生産量を代表指標として表示しています。製材・パルプ生産量とは異なります。"}
+});
+Object.assign(productionRankings.mining,{
+ coal:{year:"2024",unit:"百万トン",source:"Natural Resources Canada（世界石炭統計）",measure:"石炭生産量（褐炭・一般炭・原料炭を含む）",countries:[["中国",4403],["インド",1083],["インドネシア",836],["オーストラリア",468],["アメリカ",461]]},
+ gold:{year:"2024",unit:"トン",source:"Natural Resources Canada / USGS",measure:"金鉱山生産量",countries:[["中国",380],["ロシア",310],["オーストラリア",290],["カナダ",200],["アメリカ",160]]},
+ silver:{year:"2024",unit:"トン",source:"World Mining Data 2026",measure:"銀鉱山生産量",countries:[["メキシコ",7221],["ペルー",3512],["中国",3425],["ロシア",1500],["ボリビア",1486]]},
+ tin:{year:"2024",unit:"トン",source:"World Mining Data 2026",measure:"すず鉱山生産量",countries:[["中国",71700],["インドネシア",49877],["ペルー",32317],["コンゴ民主共和国",23620],["ボリビア",21163]]},
+ diamond:{year:"2024",unit:"千カラット",source:"USGS Mineral Commodity Summaries 2025",measure:"宝石用天然ダイヤモンドの鉱山生産量",countries:[["ロシア",21000],["ボツワナ",18000],["カナダ",16000],["アンゴラ",8800],["南アフリカ",2400]]}
+});
+
+
+/* 未収録だった品目も、比較可能な代表指標を明示してカードに収録 */
+Object.assign(productionRankings.mining,{
+ oil:{year:"2024",unit:"百万バレル/日",source:"EIA（Energy Institute集計の原油生産）",measure:"原油生産量（天然ガスは含まない）",countries:[["アメリカ",13.267],["ロシア",9.892],["サウジアラビア",9.209],["カナダ",4.776],["イラク",4.459]],note:"地図の分類名は「石油・天然ガス」ですが、この比較は原油のみです。天然ガスは別の単位（体積）で集計する必要があるため混ぜていません。"},
+ uranium:{year:"2024",unit:"トンU",source:"World Nuclear Association / Natural Resources Canada",measure:"ウラン鉱山生産量",countries:[["カザフスタン",23270],["カナダ",14309],["ナミビア",7333],["オーストラリア",4598],["ウズベキスタン",4000]]}
+});
+Object.assign(productionRankings.industry,{
+ electronics:{year:"2025",unit:"百万枚/月（8インチ換算）",source:"OECD The Chip Landscape（SEMI等の生産能力データ）",measure:"半導体ウエハー製造能力の代表指標（パワー・ディスクリート半導体）",countries:[["中国",6.28],["台湾",2.42],["日本",1.60],["アメリカ",0.80],["韓国",0.70]],note:"電子工業全体の生産額ではなく、半導体のうちパワー・ディスクリート分野のウエハー製造能力です。生産能力の比較であり、実際の生産量・売上高とは異なります。"},
+ textile:{year:"2024",unit:"10億US$",source:"OEC / CEPII BACI（UN Comtrade貿易統計に基づく）",measure:"繊維・衣類の輸出額（生産量の代替指標ではなく、輸出競争力の参考）",countries:[["中国",268.386],["バングラデシュ",52.929],["ベトナム",49.781],["インド",39.239],["イタリア",36.281]],note:"糸・生地・衣服は単位が異なるため、ここでは繊維・衣類の輸出額を参考指標として表示しています。生産量や国内生産額の順位ではありません。"},
+ aerospace:{year:"2024",unit:"10億US$",source:"International Trade Centre（航空機・宇宙機輸出統計）",measure:"航空機・宇宙機の輸出額（生産機数ではない）",countries:[["フランス",30.786],["ドイツ",25.934],["カナダ",8.754],["アイルランド",6.615],["インド",6.049]],note:"航空機の機種・部品・完成機では単位が揃わないため、航空機・宇宙機の輸出額を参考指標として表示しています。製造機数の順位ではありません。"},
+ space:{year:"2024",unit:"回",source:"Flight Atlas（国別の軌道投入ロケット打上げ試行数）",measure:"宇宙産業の代表指標：軌道投入ロケットの打上げ試行数",countries:[["アメリカ",158],["中国",68],["ロシア",17],["日本",7],["インド",5]],note:"宇宙産業の製品生産量ではなく、ロケットの軌道投入打上げ試行数です。失敗を含み、ロケットの開発・製造数や衛星製造数とは異なります。"}
+});
+
 const productionBandColors=["#0b946b","#3b78bb","#d69b34","#9c65b5","#dd6f73"];
 let selectedProductionRankKey=null;
 function renderProductionRanking(mode,key){
@@ -2719,7 +2746,7 @@ function renderProductionRanking(mode,key){
   item.append(color,name,values);list.appendChild(item);
  });
  const note=document.createElement("p");note.className="production-band-note";
- note.textContent=`${d.year}年・出典：${d.source}。%は掲載5件の合計を100%として計算しています。世界全体の生産量・世界シェアではありません。石油化学は国別合計ではなく個別工場の設備能力比較です。統計年・施設の範囲が統一されていないため厳密な世界順位ではありません。`;
+ note.textContent=`${d.year}年・出典：${d.source}。%は掲載国・施設の合計を100%として計算しています。世界全体の生産量・世界シェアではありません。${d.note|| (mode==="industry"&&key==="petro"?"石油化学は国別合計ではなく個別工場の設備能力比較です。統計年・施設の範囲が統一されていないため厳密な世界順位ではありません。":"数値は各統計の定義に基づく生産量です。")}`;
  chart.append(band,list,note);
 }
 function setupProductionRanking(mode){
@@ -3027,6 +3054,13 @@ async function changeMode(mode){
 
 
  currentMode=mode;
+
+ /* 農業・鉱業・工業モードでは品目別の生産上位国カードを表示 */
+ if(isDistributionMode(currentMode)){
+  setupProductionRanking(currentMode);
+ }else{
+  document.getElementById("production-rank-panel").hidden=true;
+ }
 
  document.querySelectorAll(".mode-button").forEach(button=>{
 
