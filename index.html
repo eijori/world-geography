@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -378,6 +377,15 @@ button:disabled{opacity:.4}
 #map-modes .map-mode-tabs { display:flex; flex-wrap:nowrap; gap:8px; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:thin; padding:8px 4px 12px; width:100%; box-sizing:border-box; scroll-snap-type:x proximity; }
 #map-modes .map-mode-tabs .mode-button { flex:0 0 auto; white-space:nowrap; width:auto; min-width:62px; margin:0; padding:10px 14px; border-radius:999px; font-size:14px; line-height:1.25; scroll-snap-align:start; background:#f1f3f5; color:#222; border:1px solid #e2e6e8; }
 #map-modes .map-mode-tabs .mode-button.active { background:#009e65; color:#fff; border-color:#009e65; }
+
+
+/* 宗教分布の凡例を宗教別にグループ化 */
+#religion-legend-content{display:block!important}
+.religion-legend-group{padding:10px 12px;margin:9px 0;border:1px solid #dde5e7;border-radius:11px;background:#fff}
+.religion-legend-group h4{font-size:15px;font-weight:750;color:#253a42;margin:0 0 9px;padding-bottom:6px;border-bottom:1px solid #e5eaec}
+.religion-legend-items{display:flex;flex-wrap:wrap;gap:8px 15px}
+.religion-legend-items .legend-item{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:1.4;margin:0}
+.religion-legend-items .legend-color{display:inline-block;width:18px;height:18px;min-width:18px;border:1px solid #58636b;border-radius:4px;box-shadow:0 0 0 1px #fff inset}
 
 </style>
 </head>
@@ -1115,7 +1123,7 @@ const soilTypes={
 const religionTypes={
  christian:{
   name:"キリスト教",
-  color:"#F4D58D",
+  color:"#C79C83",
   ids:[
    840,124,36,554,76,32,152,858,862,170,
    218,68,600,604,188,591,214,332,340,
@@ -1131,7 +1139,7 @@ const religionTypes={
  },
  islam:{
   name:"イスラム教",
-  color:"#84C7A6",
+  color:"#77B5A6",
   ids:[
    682,784,634,414,512,887,760,368,364,4,
    586,50,360,12,504,434,788,818,729,706,
@@ -1143,12 +1151,12 @@ const religionTypes={
  },
  hindu:{
   name:"ヒンドゥー教",
-  color:"#F3AE82",
+  color:"#AD6D1C",
   ids:[356,524,64,50]
  },
  buddhist:{
   name:"仏教",
-  color:"#E8A6C4",
+  color:"#BAA6CC",
   ids:[
    392,156,496,764,104,116,418,704,144,
    410,408,360,458,626,64,524,50
@@ -1156,12 +1164,12 @@ const religionTypes={
  },
  judaism:{
   name:"ユダヤ教",
-  color:"#9BBCE8",
+  color:"#3C78C1",
   ids:[376]
  },
  mixed:{
   name:"多宗教・伝統宗教など",
-  color:"#B4BECB",
+  color:"#87939E",
   ids:[
    566,710,404,834,800,646,108,231,288,384,
    324,270,686,430,694,562,854,768,204,120,
@@ -1171,7 +1179,7 @@ const religionTypes={
  },
  nonreligious:{
   name:"無宗教・その他",
-  color:"#CFD8DF",
+  color:"#D8DEE3",
   ids:[156,408,643,203,233,428,440,112,804,496]
  }
 };
@@ -1275,14 +1283,14 @@ const religionCountryMap=buildCountryCategoryMap(
 /* 宗派別の世界宗教分布。国単位の学習用模式図であり、国内の少数派・地域差は表現しない。
    単純に宗教人口の多数派と宗派の多数派を混同しないため、複雑な国は混在区分を残す。 */
 Object.assign(religionTypes,{
- catholic:{name:"キリスト教：カトリック系",color:"#F2B45D",ids:[]},
- protestant:{name:"キリスト教：プロテスタント系",color:"#EAD66A",ids:[]},
- orthodox:{name:"キリスト教：正教会系",color:"#D49BE3",ids:[]},
- sunni:{name:"イスラーム：スンナ派",color:"#66C9A8",ids:[]},
- shia:{name:"イスラーム：シーア派",color:"#278B80",ids:[]},
- mahayana:{name:"仏教：大乗仏教系",color:"#F0A2C3",ids:[]},
- theravada:{name:"仏教：上座部仏教",color:"#E879A5",ids:[]},
- vajrayana:{name:"仏教：チベット仏教系",color:"#BA7CCB",ids:[]}
+ catholic:{name:"キリスト教：カトリック系",color:"#DC4E3B",ids:[]},
+ protestant:{name:"キリスト教：プロテスタント系",color:"#F0B400",ids:[]},
+ orthodox:{name:"キリスト教：正教会系",color:"#7654C7",ids:[]},
+ sunni:{name:"イスラーム：スンナ派",color:"#15945B",ids:[]},
+ shia:{name:"イスラーム：シーア派",color:"#087FAD",ids:[]},
+ mahayana:{name:"仏教：大乗仏教系",color:"#D9419B",ids:[]},
+ theravada:{name:"仏教：上座部仏教",color:"#365FD4",ids:[]},
+ vajrayana:{name:"仏教：チベット仏教系",color:"#9846B7",ids:[]}
 });
 religionTypes.christian.name="キリスト教（宗派混在・未判定）";
 religionTypes.islam.name="イスラーム（宗派混在・未判定）";
@@ -1327,6 +1335,32 @@ Object.assign(religionCountryMap,{124:"christian",36:"mixed",566:"mixed",148:"mi
 /* =========================
 土壌・宗教の凡例
 ========================= */
+
+function createReligionGroupedLegend(){
+ const container=document.getElementById("religion-legend-content");
+ container.innerHTML="";
+ const groups=[
+  ["キリスト教",["catholic","protestant","orthodox","christian"]],
+  ["イスラーム",["sunni","shia","islam"]],
+  ["仏教",["mahayana","theravada","vajrayana","buddhist"]],
+  ["その他の宗教・混在",["hindu","judaism","mixed","nonreligious"]]
+ ];
+ groups.forEach(([title,keys])=>{
+  const group=document.createElement("section");group.className="religion-legend-group";
+  const heading=document.createElement("h4");heading.textContent=title;group.appendChild(heading);
+  const items=document.createElement("div");items.className="religion-legend-items";
+  keys.forEach(key=>{
+   const type=religionTypes[key];
+   const item=document.createElement("span");item.className="legend-item";
+   const swatch=document.createElement("span");swatch.className="legend-color";
+   swatch.style.backgroundColor=type.color;
+   const label=document.createElement("span");
+   label.textContent=type.name.replace(/^(キリスト教|イスラーム|仏教)：/,"");
+   item.append(swatch,label);items.appendChild(item);
+  });
+  group.appendChild(items);container.appendChild(group);
+ });
+}
 
 function createSimpleLegend(containerId,typeData,includeNoData=false){
  const container=document.getElementById(containerId);
@@ -2749,7 +2783,7 @@ async function changeMode(mode){
 
   document.getElementById("religion-legend").style.display="block";
 
-  createSimpleLegend("religion-legend-content",religionTypes);
+  createReligionGroupedLegend();
 
   message.textContent="";
  }
