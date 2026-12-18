@@ -418,6 +418,19 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 .production-band-list i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
 .production-band-note{font-size:12px;line-height:1.6;color:#566a5f;margin-top:10px}
 
+
+.production-total{display:flex;flex-direction:column;gap:3px;background:#eef7f1;padding:10px 13px;border-radius:10px;margin-top:13px;color:#1c513b}
+.production-total span{font-size:13px;font-weight:600}
+.production-total strong{font-size:22px;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums}
+.production-band{height:42px!important;margin:12px 0!important}
+.production-band>span{display:flex!important;align-items:center;justify-content:center;overflow:hidden;border-right:2px solid white;box-sizing:border-box}
+.production-band>span b{color:#fff;font-size:12px;font-weight:800;white-space:nowrap;text-shadow:0 1px 2px #0007}
+.production-band-list{display:grid!important;grid-template-columns:1fr!important;gap:0!important}
+.production-country-row{display:grid;grid-template-columns:14px minmax(90px,1fr) auto;gap:9px;align-items:center;padding:10px 3px;border-bottom:1px solid #e4eae6;font-size:14px!important}
+.production-country-row i{width:12px;height:12px;margin:0}
+.production-country-row strong{font-size:14px;color:#213b30}
+.production-country-row span{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:#174d37}
+@media(max-width:420px){.production-country-row{grid-template-columns:14px 1fr;gap:4px 9px}.production-country-row span{grid-column:2;text-align:left;font-size:14px}.production-band>span b{font-size:10px}}
 </style>
 </head>
 
@@ -2655,25 +2668,34 @@ function renderProductionRanking(mode,key){
  chart.replaceChildren();
  if(!d){
   const note=document.createElement("p");note.className="production-band-note";
-  note.textContent="この品目は比較可能な国別生産量をまだ収録していません。統計の定義・年次を確認して追加します。";
+  note.textContent="この品目の生産上位国データは未収録です。";
   chart.appendChild(note);return;
  }
  const total=d.countries.reduce((a,row)=>a+row[1],0);
  if(!Number.isFinite(total)||total<=0)return;
+ const summary=document.createElement("div");summary.className="production-total";
+ const caption=document.createElement("span");caption.textContent="上位5か国の生産量合計";
+ const amount=document.createElement("strong");amount.textContent=Number(total).toLocaleString("ja-JP",{maximumFractionDigits:3})+d.unit;
+ summary.append(caption,amount);chart.appendChild(summary);
  const band=document.createElement("div");band.className="production-band";
- band.setAttribute("role","img");band.setAttribute("aria-label",d.countries.map((r,i)=>`${i+1}位 ${r[0]} ${r[1]}${d.unit}`).join("、"));
+ band.setAttribute("role","img");
+ band.setAttribute("aria-label",d.countries.map((r,i)=>`${i+1}位 ${r[0]}、上位5か国合計の${(r[1]/total*100).toFixed(1)}%`).join("、"));
  const list=document.createElement("div");list.className="production-band-list";
  d.countries.forEach(([country,value],i)=>{
-  const segment=document.createElement("span");segment.style.width=(value/total*100)+"%";
-  segment.style.background=productionBandColors[i];segment.title=`${i+1}位 ${country} ${value}${d.unit}`;
+  const percent=value/total*100;
+  const segment=document.createElement("span");segment.style.width=percent+"%";
+  segment.style.background=productionBandColors[i];
+  segment.title=`${i+1}位 ${country}：${percent.toFixed(1)}%`;
+  if(percent>=9){const label=document.createElement("b");label.textContent=percent.toFixed(1)+"%";segment.appendChild(label);}
   band.appendChild(segment);
-  const item=document.createElement("div");
+  const item=document.createElement("div");item.className="production-country-row";
   const color=document.createElement("i");color.style.background=productionBandColors[i];
-  const text=document.createElement("span");text.textContent=`${i+1}位 ${country}：${Number(value).toLocaleString("ja-JP",{maximumFractionDigits:3})}${d.unit}`;
-  item.append(color,text);list.appendChild(item);
+  const name=document.createElement("strong");name.textContent=`${i+1}位 ${country}`;
+  const values=document.createElement("span");values.textContent=`${Number(value).toLocaleString("ja-JP",{maximumFractionDigits:3})}${d.unit} ／ ${percent.toFixed(1)}%`;
+  item.append(color,name,values);list.appendChild(item);
  });
  const note=document.createElement("p");note.className="production-band-note";
- note.textContent=`${d.year}年・出典：${d.source}。帯の幅は上位5か国の生産量合計に対する比率で、世界全体の割合ではありません。`;
+ note.textContent=`${d.year}年・出典：${d.source}。%は上位5か国合計を100%として計算しています。世界全体の生産量・世界シェアではありません。`;
  chart.append(band,list,note);
 }
 function setupProductionRanking(mode){
