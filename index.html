@@ -397,6 +397,14 @@ body.distribution-region-picked #distribution-legend #distribution-legend-conten
 body.distribution-region-picked #distribution-legend:focus-within #distribution-legend-content,body.distribution-region-picked #distribution-legend.expanded #distribution-legend-content{display:block}
 #distribution-legend-toggle{display:none}
 body.distribution-region-picked #distribution-legend-toggle{display:inline-block;margin:5px 0;padding:7px 12px;border-radius:999px;border:1px solid #a9c9b7;background:#fff;color:#175b3f}
+
+/* 地域を選ぶまではマーカーを透過し、地図上の地域選択を優先 */
+body:not(.distribution-region-picked) .distribution-marker,
+body:not(.distribution-region-picked) .distribution-marker *{pointer-events:none!important;cursor:default}
+body.distribution-region-picked .distribution-marker{pointer-events:all;cursor:pointer}
+body.distribution-region-picked .distribution-marker circle{pointer-events:visiblePainted}
+#region-marker-help{font-size:13px;line-height:1.6;color:#215a43;background:#eaf5ee;border:1px solid #c5ddcf;border-radius:9px;padding:8px 12px;margin:8px 0}
+
 </style>
 </head>
 
@@ -429,6 +437,7 @@ body.distribution-region-picked #distribution-legend-toggle{display:inline-block
 </div>
 <div id="region-selector">
  <h4>🧭 表示する州・地域を選択</h4>
+ <p id="region-marker-help">まず州・地域を選択してください。拡大後にプロットをタップすると詳細が開きます。</p>
  <button class="region-button" data-region="asia" onclick="selectDistributionRegion('asia')">アジア州</button>
  <button class="region-button" data-region="europe" onclick="selectDistributionRegion('europe')">ヨーロッパ州</button>
  <button class="region-button" data-region="africa" onclick="selectDistributionRegion('africa')">アフリカ州</button>
@@ -2642,13 +2651,16 @@ function drawDistributionMarkers(mode){
   .attr("class","distribution-marker")
   .attr("transform",d=>"translate("+d.xy[0]+","+d.xy[1]+") scale("+markerScale(currentZoomK)+")")
   .attr("role","button")
-  .attr("tabindex",0)
+  .attr("tabindex",currentDistributionRegion==="world"?-1:0)
+  .attr("aria-disabled",currentDistributionRegion==="world"?"true":"false")
   .attr("aria-label",d=>d.point[3]+"："+d.category.name)
   .on("click",(event,d)=>{
+   if(currentDistributionRegion==="world")return;
    event.stopPropagation();
    showDistributionInfo(d.point,d.category);
   })
   .on("keydown",(event,d)=>{
+   if(currentDistributionRegion==="world")return;
    if(event.key==="Enter"||event.key===" "){
     event.preventDefault();
     event.stopPropagation();
