@@ -117,11 +117,13 @@ svg{
  cursor:pointer;
 }
 .country:hover{filter:brightness(.94)}
+.country{pointer-events:all}
 .selected-country{
  stroke:#163d29!important;
  stroke-width:2px!important;
 }
 .country.image-country{
+ pointer-events:all;
  fill:transparent!important;
  stroke:#ffffff;
  stroke-width:1px;
@@ -389,7 +391,7 @@ button:disabled{opacity:.4}
 
 
 #map-selected-country-name{display:none;padding:9px 12px;background:#eaf5ee;border:1px solid #a9c9b7;border-radius:9px;color:#1c513b;font-weight:700;margin:8px 0}
-#map-selected-country-name.visible{display:block}
+#map-selected-country-name.visible{display:block;position:relative;z-index:1;margin:8px 12px;font-size:15px}
 body.distribution-region-picked #distribution-legend{position:relative;max-height:120px;overflow:auto;opacity:.92;border:1px solid #dce6df;border-radius:12px}
 body.distribution-region-picked #distribution-legend #distribution-legend-content{display:none}
 body.distribution-region-picked #distribution-legend:focus-within #distribution-legend-content,body.distribution-region-picked #distribution-legend.expanded #distribution-legend-content{display:block}
@@ -454,6 +456,7 @@ body.distribution-region-picked #distribution-legend-toggle{display:inline-block
 <button onclick="resetZoom()">位置をリセット</button>
 </div>
 
+<div id="map-selected-country-name" aria-live="polite" role="status"></div>
 <div id="map-container">
 <svg id="map" viewBox="0 0 1000 750"></svg>
 </div>
@@ -522,7 +525,7 @@ body.distribution-region-picked #distribution-legend-toggle{display:inline-block
 </div>
 
 <div id="distribution-legend" class="legend-box">
-<div id="selected-country-name"></div><div id="map-selected-country-name" aria-live="polite"></div>
+<div id="selected-country-name"></div>
 <button id="return-world-button" onclick="selectDistributionRegion('world')">🌍 世界地図に戻る</button>
 <h3 id="distribution-legend-title">分布図の凡例</h3><button id="distribution-legend-toggle" type="button" aria-expanded="false">凡例を開く</button>
 <div id="distribution-legend-content" class="legend-items"></div>
