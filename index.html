@@ -431,6 +431,20 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 .production-country-row strong{font-size:14px;color:#213b30}
 .production-country-row span{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:#174d37}
 @media(max-width:420px){.production-country-row{grid-template-columns:14px 1fr;gap:4px 9px}.production-country-row span{grid-column:2;text-align:left;font-size:14px}.production-band>span b{font-size:10px}}
+
+#country-description .atlas-hdi-number{font-size:28px;font-weight:800;color:#174b39;margin:8px 0 12px}
+#country-description .atlas-hdi-number small{font-size:14px;font-weight:600;color:#50695a}
+#country-description .atlas-meter{background:#e3ece6;height:15px;border-radius:9px;overflow:hidden;min-width:40px;flex:1}
+#country-description .atlas-meter span,#country-description .atlas-meter i{display:block;height:100%;background:#0b986b;border-radius:9px}
+#country-description .atlas-data-note{font-size:12px;color:#566a5f;line-height:1.6;margin:12px 0 0}
+#country-description .atlas-compare-label{display:block;font-size:14px;font-weight:700;color:#294a39;margin:8px 0 14px}
+#country-description .atlas-compare-select{display:block;width:100%;padding:10px;margin-top:7px;border-radius:9px;border:1px solid #bdd2c6;background:white;color:#163e2b;font-size:15px}
+#country-description .atlas-compare-metric{border-top:1px solid #dce8e0;padding:13px 0}
+#country-description .atlas-compare-metric>b{font-size:15px;color:#234c36}
+#country-description .atlas-compare-line{display:grid;grid-template-columns:minmax(70px,1fr) minmax(70px,2fr) auto;gap:8px;align-items:center;margin:9px 0;font-size:12px}
+#country-description .atlas-compare-line strong{font-size:12px;white-space:nowrap;color:#213b2c}
+@media(max-width:400px){#country-description .atlas-compare-line{grid-template-columns:1fr 1.2fr;gap:5px}#country-description .atlas-compare-line strong{grid-column:2}}
+
 </style>
 </head>
 
@@ -3162,6 +3176,43 @@ function atlasElectricityCard(id){
  return `<div style="margin:8px 0"><b>再生可能エネルギー ${v.toFixed(1)}%</b> ／ その他 ${other.toFixed(1)}%<div role="img" aria-label="再生可能エネルギー ${v.toFixed(1)}%、その他 ${other.toFixed(1)}%" style="display:flex;height:22px;border-radius:8px;overflow:hidden;margin-top:9px"><span style="width:${v}%;background:#0b9f71"></span><span style="flex:1;background:#9ca3af"></span></div></div><small>発電電力量に占める割合（2024年）。出典：Our World in Data / Ember。その他には化石燃料・原子力などを含みます。個別電源の内訳ではありません。</small>`;
 }
 
+
+/* UNDP Human Development Report 2025: 2023年のHDI値・193か国地域中の順位。 */
+const atlasHdi2023={"276":[0.959,5],"36":[0.958,7],"826":[0.946,13],"124":[0.939,16],"840":[0.938,17],"410":[0.937,20],"392":[0.925,23],"250":[0.92,26],"643":[0.832,64],"156":[0.797,78],"484":[0.789,81],"76":[0.786,84],"710":[0.741,106],"360":[0.728,113],"356":[0.685,130]};
+function atlasHdiCard(id){
+ const item=atlasHdi2023[Number(id)];
+ if(!item)return '<p>この国のHDI統計はまだ収録していません。</p>';
+ const [value,rank]=item;
+ return `<div class="atlas-hdi-number">${value.toFixed(3)} <small>（世界${rank}位・2023年）</small></div><div class="atlas-meter"><span style="width:${value*100}%"></span></div><p class="atlas-data-note">HDIは健康・教育・所得を組み合わせた指数（0～1）。出典：UNDP『Human Development Report 2025』、2023年値。</p>`;
+}
+function atlasComparisonCard(id){
+ const ids=Object.keys(atlasOffline).map(Number).filter(k=>atlasOffline[k]?.pop>0);
+ const base=atlasOffline[Number(id)];
+ if(!base)return '<p>比較用の人口・GDPが保存されていない国です。</p>';
+ const options=ids.filter(k=>k!==Number(id)).map(k=>`<option value="${k}">${atlasEsc(countryNames[k]||atlasOffline[k].iso)}</option>`).join('');
+ return `<label class="atlas-compare-label">比較する国を選ぶ<select class="atlas-compare-select" data-base="${id}">${options}</select></label><div class="atlas-compare-result" aria-live="polite"></div><p class="atlas-data-note">2024年の保存済み統計を比較。GDPは名目USドル、人口は人。世界順位ではなく、選んだ2か国の比較です。</p>`;
+}
+function atlasCompareRows(baseId,otherId){
+ const a=atlasOffline[Number(baseId)],b=atlasOffline[Number(otherId)];
+ if(!a||!b)return '<p>比較データがありません。</p>';
+ const bars=[];
+ const fmt=n=>Number(n).toLocaleString('ja-JP',{maximumFractionDigits:1});
+ for(const [title,key,divisor,unit] of [['人口','pop',1e6,'百万人'],['名目GDP','gdp',1e12,'兆USドル'],['1人当たり名目GDP','gdpPc',1,'USドル']]){
+  const get=o=>key==='gdpPc'?(o.gdp!=null?o.gdp/o.pop:null):o[key];
+  const x=get(a),y=get(b);
+  if(!Number.isFinite(x)||!Number.isFinite(y))continue;
+  const max=Math.max(x,y,1);
+  bars.push(`<div class="atlas-compare-metric"><b>${title}</b><div class="atlas-compare-line"><span>${atlasEsc(countryNames[baseId]||a.iso)}</span><div class="atlas-meter"><i style="width:${x/max*100}%;background:#0b986b"></i></div><strong>${fmt(x/divisor)} ${unit}</strong></div><div class="atlas-compare-line"><span>${atlasEsc(countryNames[otherId]||b.iso)}</span><div class="atlas-meter"><i style="width:${y/max*100}%;background:#377bb9"></i></div><strong>${fmt(y/divisor)} ${unit}</strong></div></div>`);
+ }
+ return bars.join('')||'<p>比較可能な数値はありません。</p>';
+}
+function initializeAtlasComparison(root){
+ const select=root.querySelector('.atlas-compare-select');if(!select)return;
+ const result=root.querySelector('.atlas-compare-result');
+ const update=()=>{result.innerHTML=atlasCompareRows(Number(select.dataset.base),Number(select.value));};
+ select.addEventListener('change',update);update();
+}
+
 async function atlasRender(id){
  const target=document.getElementById('country-description');
  const token=Symbol();atlasPending.token=token;
@@ -3185,11 +3236,11 @@ async function atlasRender(id){
  const emp=['agri','industry','service'].map((k,i)=>[['第一次産業','第二次産業','第三次産業'][i],d[k]?.value]);
  const placeholder=['人口ピラミッド','使用言語内訳','宗教内訳','民族・人種構成','主要生産物内訳','輸出品上位','輸入品上位','輸出相手国','輸入相手国'];
  const missing=placeholder.map(x=>atlasRow(x,'未収録（資料確認後に追加）')).join('');
- target.innerHTML=`<div class="atlas-note">見出しをタップすると詳細が開きます。保存済み情報を表示し、未収録の数値は推測しません。</div><div class="atlas-grid">
+ target.innerHTML=`<div class="atlas-note">横のタブで分野を選び、見出しをタップして詳しく確認できます。統計年が異なる項目は個別に表示します。</div><div class="atlas-grid">
  ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(countryNames[id]||rc?.name?.common||''))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'未収録')}</div></div>`)}
  ${atlasCard('👥 人口・人口動態',atlasMetric(d,'pop','人')+atlasMetric(d,'growth','%')+atlasMetric(d,'density','人/km²')+atlasMetric(d,'fertility','人')+atlasMetric(d,'infant','‰')+atlasTrend(trend))}
  ${atlasCard('💰 経済',atlasMetric(d,'gni','US$')+atlasMetric(d,'gniPc','US$')+atlasMetric(d,'gdp','US$')+atlasMetric(d,'gdpPc','US$'))}
- ${atlasCard('🏭 第一次・第二次・第三次産業の就業者割合',atlasPie(emp)+`<small>世界銀行の各産業就業比率。統計年は必ずしも一致しません。</small>`)}
+ ${atlasCard('🏭 第一次・第二次・第三次産業の就業者割合',atlasPie(emp)+`<small>産業別就業者の実数値が未収録の国は、円グラフを表示しません。出典候補：世界銀行 WDI / ILOSTAT。</small>`)}
  ${atlasCard('🚢 貿易・農業・工業の代表例',atlasTradeCard(id))}
  ${atlasCard('🕌 宗教構成比',atlasReligionCard(id))}
  ${atlasCard('⚡ 発電電力量の構成',atlasElectricityCard(id))}
@@ -3198,14 +3249,21 @@ async function atlasRender(id){
  ${atlasCard('🌦️ 首都の雨温図',atlasClimateChart(id))}
  ${atlasCard('📚 共通テスト地理のポイント',`<p>${original}</p>`)}
  ${atlasCard('📋 今後の詳細データ',missing)}
+ ${atlasCard('📈 人間開発指数（HDI）',atlasHdiCard(id))}
+ ${atlasCard('📊 2か国の人口・GDP比較',atlasComparisonCard(id))}
  </div><p class="atlas-note">出典：世界銀行 World Development Indicators、REST Countries。保存済みデータはオフラインで表示できます。各統計の年は項目ごとに異なります。</p>`;
  // Categories filter existing cards; the details remain individually expandable.
- const groups=[['概要',[0,9]],['人口',[1]],['経済',[2,3,4]],['宗教',[5]],['社会',[6,7]],['気候',[8]],['未収録',[10]]];
+ const groups=[
+ ['概要',[0,8]],['人口',[1,13]],['経済',[2,12,13]],['産業',[3]],
+ ['貿易',[4]],['資源',[6]],['社会',[5,7]],['気候',[9]],
+ ['農業',[4]],['地理対策',[8,10,11]]
+ ];
  const tabs=document.createElement('nav');tabs.className='atlas-tabs';tabs.setAttribute('aria-label','国別情報の分類');
  const cards=[...target.querySelectorAll('.atlas-grid > .atlas-card')];
  groups.forEach(([label,indices],i)=>{const b=document.createElement('button');b.type='button';b.className='atlas-tab'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');cards.forEach((c,j)=>{c.hidden=!indices.includes(j)});};tabs.appendChild(b)});
  target.insertBefore(tabs,target.querySelector('.atlas-grid'));
- cards.forEach((c,j)=>{c.hidden=![0,9].includes(j)});
+ cards.forEach((c,j)=>{c.hidden=![0,8].includes(j)});
+ initializeAtlasComparison(target);
 
 }
 
