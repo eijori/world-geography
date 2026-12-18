@@ -389,7 +389,7 @@ button:disabled{opacity:.4}
 
 
 #map-selected-country-name{display:none;padding:9px 12px;background:#eaf5ee;border:1px solid #a9c9b7;border-radius:9px;color:#1c513b;font-weight:700;margin:8px 0}
-body:has(#soil-legend[style*="block"]) #map-selected-country-name.visible,body:has(#religion-legend[style*="block"]) #map-selected-country-name.visible{display:block}
+#map-selected-country-name.visible{display:block}
 body.distribution-region-picked #distribution-legend{position:relative;max-height:120px;overflow:auto;opacity:.92;border:1px solid #dce6df;border-radius:12px}
 body.distribution-region-picked #distribution-legend #distribution-legend-content{display:none}
 body.distribution-region-picked #distribution-legend:focus-within #distribution-legend-content,body.distribution-region-picked #distribution-legend.expanded #distribution-legend-content{display:block}
@@ -1819,7 +1819,8 @@ function openCountry(country){
  if(selectedName){
   selectedName.textContent="選択中："+name;
   selectedName.classList.add("visible");
-  const mapName=document.getElementById("map-selected-country-name");if(mapName){mapName.textContent="選択中："+name;mapName.classList.add("visible");}
+  const mapName=document.getElementById("map-selected-country-name");if(mapName){const category=currentMode==="soil"?soilTypes[soilCountryMap[id]]?.name:currentMode==="religion"?religionTypes[religionCountryMap[id]]?.name:null;
+   mapName.textContent="選択中："+name+(category?"｜"+category:"");mapName.classList.add("visible");}
  }
 
  const infoBox=document.getElementById("info");
@@ -1951,6 +1952,32 @@ const distributionModes={
    {key:"forestry",name:"林業",code:"林",emoji:"🌲",color:"#3c7a57"}
   ],
   points:[
+   [-121, 37, "fruit", "カリフォルニア中央谷", "果樹・野菜・灌漑農業"],
+   [-99, 21, "corn", "メキシコ中央高原", "トウモロコシの伝統的栽培"],
+   [-87, 14, "coffee", "中米高地", "コーヒーの栽培"],
+   [-80, -1, "banana", "エクアドル沿岸", "バナナ輸出"],
+   [-63, -17, "soybean", "ボリビア東部", "大豆の商業的栽培"],
+   [-58, -25, "soybean", "パラグアイ東部", "大豆の栽培"],
+   [-70, -33, "fruit", "チリ中央部", "ブドウなどの果樹栽培"],
+   [8, 36, "fruit", "チュニジア沿岸", "オリーブなどの地中海式農業"],
+   [-7, 32, "fruit", "モロッコ西部", "柑橘・オリーブの栽培"],
+   [14, 37, "fruit", "シチリア島", "柑橘類などの果樹栽培"],
+   [23, 39, "fruit", "ギリシャ", "オリーブ・ブドウ"],
+   [22, 45, "corn", "ルーマニア平原", "トウモロコシの栽培"],
+   [44, 36, "wheat", "メソポタミア北部", "小麦栽培"],
+   [55, 30, "datepalm", "イラン南部", "ナツメヤシ栽培"],
+   [68, 27, "cotton", "パキスタン・インダス平原", "綿花栽培"],
+   [78, 29, "wheat", "インド北西部", "灌漑小麦"],
+   [85, 26, "rice", "ガンジス平原", "稲作"],
+   [91, 24, "jute", "バングラデシュ", "ジュート栽培"],
+   [97, 20, "rice", "ミャンマー・エーヤワディー流域", "稲作"],
+   [105, 11, "rice", "メコンデルタ", "稲作"],
+   [109, -7, "rice", "ジャワ島", "集約的稲作"],
+   [115, 1, "oilpalm", "ボルネオ島", "アブラヤシ農園"],
+   [120, 16, "coconut", "フィリピン・ルソン島", "ココヤシ栽培"],
+   [136, 36, "rice", "日本・北陸", "水田稲作"],
+   [151, -28, "livestock", "オーストラリア東部", "酪農・牧畜"],
+   [173, -42, "livestock", "ニュージーランド南島", "酪農・羊の飼育"],
    [-100,40,"wheat","アメリカ・グレートプレーンズ","小麦の大規模な企業的穀物農業"],
    [-93,42,"corn","アメリカ中西部","とうもろこしの大産地（コーンベルト）"],
    [-90,40,"soybean","アメリカ中西部","大豆の大規模栽培"],
@@ -2078,6 +2105,29 @@ const distributionModes={
    {key:"diamond",name:"ダイヤモンド",code:"D",emoji:"💎",color:"#39a9c9"}
   ],
   points:[
+   [-110, 60, "diamond", "カナダ北西部", "ダイヤモンド鉱山地域"],
+   [-112, 54, "oil", "カナダ・アルバータ州", "オイルサンド"],
+   [-105, 40, "coal", "米国ロッキー東麓", "石炭産地"],
+   [-116, 34, "gold", "米国ネバダ州", "金鉱山地域"],
+   [-70, -23, "copper", "チリ北部アタカマ", "銅鉱山地域"],
+   [-69, -18, "tin", "ボリビア高原", "すず鉱山地域"],
+   [-44, -20, "iron", "ブラジル・ミナスジェライス", "鉄鉱石"],
+   [-51, -6, "iron", "ブラジル・カラジャス", "鉄鉱石"],
+   [12, -7, "oil", "アンゴラ沖", "海底油田"],
+   [27, -11, "copper", "コンゴ民主共和国南部", "銅・コバルト地帯"],
+   [28, -13, "copper", "ザンビア銅帯", "銅鉱山"],
+   [25, -25, "diamond", "ボツワナ", "ダイヤモンド"],
+   [29, -26, "gold", "南アフリカ・ハウテン", "金鉱山地域"],
+   [15, 49, "coal", "チェコ・ポーランド国境周辺", "石炭"],
+   [33, 68, "iron", "ロシア・コラ半島", "鉄鉱石"],
+   [61, 58, "iron", "ウラル山脈", "鉄鉱石"],
+   [66, 39, "gold", "ウズベキスタン", "金鉱山"],
+   [76, 30, "coal", "インド北部", "石炭"],
+   [86, 23, "coal", "インド・ジャールカンド", "石炭"],
+   [118, 40, "iron", "中国・河北省", "鉄鉱石"],
+   [106, 39, "coal", "中国・内モンゴル", "石炭"],
+   [118, -24, "iron", "オーストラリア・ピルバラ", "鉄鉱石"],
+   [149, -23, "coal", "オーストラリア・クイーンズランド", "石炭"],
    [-110,60,"oil","アラスカ","石油・天然ガス"],
    [-100,31,"oil","メキシコ湾岸","石油・天然ガス"],
    [-105,53,"coal","カナダ","石炭"],
@@ -2163,6 +2213,36 @@ const distributionModes={
    {key:"space",name:"宇宙産業",code:"宇",emoji:"🚀",color:"#5f3dc4"}
   ],
   points:[
+   [-122, 47, "aerospace", "米国シアトル", "航空機産業"],
+   [-118, 34, "aerospace", "米国ロサンゼルス", "航空宇宙産業"],
+   [-97, 33, "electronics", "米国テキサス", "電子・半導体産業"],
+   [-80, 26, "aerospace", "米国フロリダ", "航空宇宙産業"],
+   [-73, 46, "aerospace", "カナダ・ケベック", "航空機産業"],
+   [-101, 26, "auto", "メキシコ北部", "自動車産業"],
+   [-99, 20, "auto", "メキシコ中央部", "自動車組立"],
+   [-58, -35, "auto", "アルゼンチン・ブエノスアイレス", "自動車産業"],
+   [-70, -33, "machinery", "チリ・サンティアゴ", "機械・食品加工"],
+   [-46, -23, "aerospace", "ブラジル・サンジョゼドスカンポス", "航空機産業"],
+   [-1, 45, "aerospace", "フランス・ボルドー", "航空宇宙産業"],
+   [1, 44, "aerospace", "フランス・トゥールーズ", "航空機産業"],
+   [9, 48, "auto", "ドイツ・シュトゥットガルト", "自動車産業"],
+   [12, 45, "machinery", "イタリア北東部", "機械工業"],
+   [19, 50, "auto", "ポーランド南部", "自動車・機械工業"],
+   [30, 31, "textile", "エジプト・ナイルデルタ", "綿工業"],
+   [28, -26, "auto", "南アフリカ・ハウテン", "自動車工業"],
+   [3, 6, "textile", "ナイジェリア・ラゴス", "繊維・食品工業"],
+   [55, 25, "aluminum", "アラブ首長国連邦", "アルミ製錬"],
+   [73, 19, "petro", "インド・ムンバイ周辺", "石油化学"],
+   [77, 13, "electronics", "インド・ベンガルール", "IT・電子産業"],
+   [88, 23, "textile", "インド・コルカタ", "繊維工業"],
+   [106, 11, "textile", "ベトナム南部", "繊維・電子組立"],
+   [101, 3, "electronics", "マレーシア西岸", "電子機器"],
+   [107, -6, "auto", "インドネシア・ジャカルタ周辺", "自動車組立"],
+   [121, 14, "electronics", "フィリピン・マニラ周辺", "電子機器"],
+   [121, 24, "electronics", "台湾北部", "半導体産業"],
+   [127, 37, "electronics", "韓国・首都圏", "半導体産業"],
+   [141, 43, "machinery", "日本・北海道", "食品・機械工業"],
+   [147, -38, "auto", "オーストラリア・メルボルン", "機械工業"],
    [-85,42,"auto","アメリカ五大湖周辺","自動車・機械工業"],
    [-83,35,"auto","アメリカ南東部","自動車工業"],
    [-75,40,"electronics","アメリカ北東部・西海岸","先端技術・電子工業"],
