@@ -3124,6 +3124,13 @@ function atlasBasicPack(id){
  return {rc:{capital:[v[0]],languages:{main:v[1]},flag:flag,cca2:v[2]},entries:[],trend:[],offline:true};
 }
 
+const atlasWorldBasic={};
+function atlasWorldBasicPack(id){
+ const b=atlasWorldBasic[id];if(!b)return null;
+ const flag=b.code?[...b.code].map(c=>String.fromCodePoint(127397+c.charCodeAt(0))).join(''):'';
+ return {rc:{capital:b.capital?[b.capital]:[],languages:{main:b.lang.join('・')},area:b.area,flag,cca2:b.code},entries:[],trend:[]};
+}
+
 const atlasCache=new Map();
 const atlasReligionVerified={
  204:[['キリスト教', 53.2], ['イスラム教', 31.4], ['無宗教', 4.9], ['その他の宗教', 10.5]],
@@ -3228,7 +3235,7 @@ function initializeAtlasComparison(root){
 async function atlasRender(id){
  const target=document.getElementById('country-description');
  const token=Symbol();atlasPending.token=token;
- const original=countryInfo[id]||'この国の詳しい説明は準備中です。';
+ const original=countryInfo[id]||'この国の基本情報を表示します。詳細な地理・歴史情報は確認中です。';
  const code=String(id).padStart(3,'0');
  target.innerHTML=`<p>${original}</p><div class="atlas-note">保存済みの国別情報を表示しています。</div>`;
  let rc=null,entries=[],trend=[];
@@ -3236,6 +3243,8 @@ async function atlasRender(id){
   ({rc,entries,trend}=atlasOfflinePack(id));
  }else if(atlasBasicMore[id]){
   ({rc,entries,trend}=atlasBasicPack(id));
+ }else if(atlasWorldBasic[id]){
+  ({rc,entries,trend}=atlasWorldBasicPack(id));
  }else{
   // 未登録国は通信せず、既存の国別説明を表示する。
   rc={capital:[],languages:{},name:{common:countryNames[id]||''}};
@@ -3243,13 +3252,13 @@ async function atlasRender(id){
 
  if(atlasPending.token!==token||currentMode!=='normal'||!currentCountry||Number(currentCountry.id)!==Number(id))return;
  const d=Object.fromEntries(entries), flag=rc?.flag?`<span style="font-size:48px">${rc.flag}</span>`:rc?.flags?.svg?`<img src="${atlasEsc(rc.flags.svg)}" alt="国旗" style="width:100px;max-width:30%;border:1px solid #ddd;border-radius:4px">`:'';
- const capital=(rc?.capital||[]).join('・');const langs=rc?.languages?Object.values(rc.languages).join('・'):'';
+ const capital=(rc?.capital||[]).join('・')||'首都情報を確認中';const langs=rc?.languages?Object.values(rc.languages).join('・'):'';
  const orgs=[rc?.unMember?'国際連合（UN）':'',...(rc?.continents||[])].filter(Boolean).join('・');
  const emp=['agri','industry','service'].map((k,i)=>[['第一次産業','第二次産業','第三次産業'][i],d[k]?.value]);
  const placeholder=['人口ピラミッド','使用言語内訳','宗教内訳','民族・人種構成','主要生産物内訳','輸出品上位','輸入品上位','輸出相手国','輸入相手国'];
  const missing=placeholder.map(x=>atlasRow(x,'未収録（資料確認後に追加）')).join('');
  target.innerHTML=`<div class="atlas-note">横のタブで分野を選び、見出しをタップして詳しく確認できます。統計年が異なる項目は個別に表示します。</div><div class="atlas-grid">
- ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(countryNames[id]||rc?.name?.common||''))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'未収録')}</div></div>`)}
+ ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(countryNames[id]||rc?.name?.common||''))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'面積データを確認中')}</div></div>`)}
  ${atlasCard('👥 人口・人口動態',atlasMetric(d,'pop','人')+atlasMetric(d,'growth','%')+atlasMetric(d,'density','人/km²')+atlasMetric(d,'fertility','人')+atlasMetric(d,'infant','‰')+atlasTrend(trend))}
  ${atlasCard('💰 経済',atlasMetric(d,'gni','US$')+atlasMetric(d,'gniPc','US$')+atlasMetric(d,'gdp','US$')+atlasMetric(d,'gdpPc','US$'))}
  ${atlasCard('🏭 第一次・第二次・第三次産業の就業者割合',atlasPie(emp)+`<small>産業別就業者の実数値が未収録の国は、円グラフを表示しません。出典候補：世界銀行 WDI / ILOSTAT。</small>`)}
