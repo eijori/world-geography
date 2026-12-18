@@ -405,6 +405,19 @@ body.distribution-region-picked .distribution-marker{pointer-events:all;cursor:p
 body.distribution-region-picked .distribution-marker circle{pointer-events:visiblePainted}
 #region-marker-help{font-size:13px;line-height:1.6;color:#215a43;background:#eaf5ee;border:1px solid #c5ddcf;border-radius:9px;padding:8px 12px;margin:8px 0}
 
+
+#production-rank-panel{margin:12px 0;padding:14px;background:#fff;border:1px solid #cfded6;border-radius:14px;box-shadow:0 2px 8px #203b3020}
+#production-rank-panel[hidden]{display:none}
+#production-rank-panel h3{margin:0 0 9px;color:#1c513b;font-size:17px}
+#production-rank-panel label{display:block;font-size:13px;color:#425c4d;margin:8px 0 5px}
+#production-rank-category{width:100%;max-width:420px;padding:10px;border:1px solid #b9cfc3;border-radius:9px;background:#fff;color:#173c2b;font-size:15px}
+.production-band{display:flex;width:100%;height:34px;border-radius:9px;overflow:hidden;background:#e5e9ec;margin:12px 0 10px}
+.production-band span{display:block;min-width:0;flex-shrink:0}
+.production-band-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px 12px}
+.production-band-list div{font-size:13px;line-height:1.5;color:#213b30}
+.production-band-list i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.production-band-note{font-size:12px;line-height:1.6;color:#566a5f;margin-top:10px}
+
 </style>
 </head>
 
@@ -513,6 +526,12 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 </div>
 <details style="margin-top:10px;font-size:13px"><summary>海流名をすべて確認する</summary><div id="all-current-names" style="line-height:1.8;margin-top:8px"></div></details>
 </div>
+<section id="production-rank-panel" aria-label="生産上位国の帯グラフ" hidden>
+ <h3>生産上位国の比較</h3>
+ <label for="production-rank-category">比較する品目</label>
+ <select id="production-rank-category"></select>
+ <div id="production-rank-chart" aria-live="polite"></div>
+</section>
 
 <div id="soil-legend" class="legend-box">
 <h3>🌱 世界の土壌分布</h3>
@@ -2561,6 +2580,7 @@ function createDistributionLegend(mode){
  const box=document.getElementById("distribution-legend");
  const content=document.getElementById("distribution-legend-content");
  document.getElementById("distribution-legend-title").textContent=data.title+"｜凡例";
+ setupProductionRanking(mode);
  content.innerHTML="";
 
  if(mode==="agriculture"&&currentDistributionRegion==="africa"){
@@ -2624,6 +2644,55 @@ function createDistributionLegend(mode){
  box.style.display="block";
 }
 
+
+/* 生産上位国の比較。上位5か国の合計を100%とした帯グラフ（世界シェアではない）。 */
+const productionRankings={"agriculture":{"rice":{"year":"2024","unit":"百万トン","source":"FAOSTAT（もみ米）","countries":[["インド",217.868],["中国",207.53],["バングラデシュ",60.57],["インドネシア",53.143],["ベトナム",43.45]]},"wheat":{"year":"2024","unit":"百万トン","source":"FAOSTAT","countries":[["中国",140.1],["インド",113.292],["ロシア",82.6],["アメリカ",53.65],["カナダ",35.939]]},"corn":{"year":"2024","unit":"百万トン","source":"FAOSTAT","countries":[["アメリカ",377.63],["中国",294.9],["ブラジル",115.0],["アルゼンチン",57.5],["インド",40.2]]},"soybean":{"year":"2024","unit":"百万トン","source":"FAOSTAT","countries":[["ブラジル",144.47],["アメリカ",118.8],["アルゼンチン",48.2],["中国",20.6],["インド",15.1]]},"coffee":{"year":"2024","unit":"百万トン","source":"FAOSTAT（生豆）","countries":[["ブラジル",3.388],["ベトナム",2.015],["コロンビア",0.84],["インドネシア",0.808],["エチオピア",0.576]]},"cocoa":{"year":"2024","unit":"百万トン","source":"FAOSTAT（カカオ豆）","countries":[["コートジボワール",1.89],["インドネシア",0.633],["ガーナ",0.53],["エクアドル",0.404],["ナイジェリア",0.35]]}},"mining":{"copper":{"year":"2024","unit":"百万トン","source":"USGS（銅鉱山の銅含有量）","countries":[["チリ",5.51],["コンゴ民主共和国",2.99],["ペルー",2.74],["中国",1.84],["アメリカ",1.05]]},"iron":{"year":"2024","unit":"百万トン","source":"USGS（利用可能鉄鉱石）","countries":[["オーストラリア",982],["ブラジル",428],["中国",293],["インド",282],["ロシア",91]]},"bauxite":{"year":"2024","unit":"百万トン","source":"USGS MCS 2026（ボーキサイト）","countries":[["ギニア",142],["オーストラリア",100],["中国",80.5],["ブラジル",33],["インド",25]]}},"industry":{"auto":{"year":"2024","unit":"百万台","source":"OICA（乗用車・商用車合計）","countries":[["中国",31.282],["アメリカ",10.562],["日本",8.235],["インド",6.015],["メキシコ",4.203]]}}};
+const productionBandColors=["#0b946b","#3b78bb","#d69b34","#9c65b5","#dd6f73"];
+let selectedProductionRankKey=null;
+function renderProductionRanking(mode,key){
+ const chart=document.getElementById("production-rank-chart");
+ const d=productionRankings[mode]?.[key];
+ chart.replaceChildren();
+ if(!d){
+  const note=document.createElement("p");note.className="production-band-note";
+  note.textContent="この品目は比較可能な国別生産量をまだ収録していません。統計の定義・年次を確認して追加します。";
+  chart.appendChild(note);return;
+ }
+ const total=d.countries.reduce((a,row)=>a+row[1],0);
+ if(!Number.isFinite(total)||total<=0)return;
+ const band=document.createElement("div");band.className="production-band";
+ band.setAttribute("role","img");band.setAttribute("aria-label",d.countries.map((r,i)=>`${i+1}位 ${r[0]} ${r[1]}${d.unit}`).join("、"));
+ const list=document.createElement("div");list.className="production-band-list";
+ d.countries.forEach(([country,value],i)=>{
+  const segment=document.createElement("span");segment.style.width=(value/total*100)+"%";
+  segment.style.background=productionBandColors[i];segment.title=`${i+1}位 ${country} ${value}${d.unit}`;
+  band.appendChild(segment);
+  const item=document.createElement("div");
+  const color=document.createElement("i");color.style.background=productionBandColors[i];
+  const text=document.createElement("span");text.textContent=`${i+1}位 ${country}：${Number(value).toLocaleString("ja-JP",{maximumFractionDigits:3})}${d.unit}`;
+  item.append(color,text);list.appendChild(item);
+ });
+ const note=document.createElement("p");note.className="production-band-note";
+ note.textContent=`${d.year}年・出典：${d.source}。帯の幅は上位5か国の生産量合計に対する比率で、世界全体の割合ではありません。`;
+ chart.append(band,list,note);
+}
+function setupProductionRanking(mode){
+ const panel=document.getElementById("production-rank-panel");
+ if(!isDistributionMode(mode)){panel.hidden=true;return;}
+ panel.hidden=false;
+ const select=document.getElementById("production-rank-category");
+ const categories=distributionModes[mode].categories;
+ const old=selectedProductionRankKey;
+ select.replaceChildren();
+ categories.forEach(c=>{const option=document.createElement("option");option.value=c.key;option.textContent=c.name;select.appendChild(option);});
+ const key=categories.some(c=>c.key===old)?old:(Object.keys(productionRankings[mode]||{})[0]||categories[0].key);
+ select.value=key;selectedProductionRankKey=key;
+ renderProductionRanking(mode,key);
+}
+document.getElementById("production-rank-category").addEventListener("change",function(){
+ selectedProductionRankKey=this.value;renderProductionRanking(currentMode,this.value);
+});
+
 function markerScale(k){
  return Math.pow(k||1,-0.7);
 }
@@ -2657,6 +2726,8 @@ function drawDistributionMarkers(mode){
   .on("click",(event,d)=>{
    if(currentDistributionRegion==="world")return;
    event.stopPropagation();
+   selectedProductionRankKey=d.category.key;
+   const rankSelect=document.getElementById("production-rank-category");if(rankSelect){rankSelect.value=d.category.key;renderProductionRanking(currentMode,d.category.key);}
    showDistributionInfo(d.point,d.category);
   })
   .on("keydown",(event,d)=>{
@@ -2796,6 +2867,7 @@ function showDistributionInfo(point,category){
 }
 
 async function changeMode(mode){
+ if(!["agriculture","mining","industry"].includes(mode))document.getElementById("production-rank-panel").hidden=true;
 
  mode=String(mode||"normal").trim();
  if(!["normal","climate","terrain","currents","soil","religion",...DISTRIBUTION_MODE_KEYS].includes(mode)){
