@@ -448,7 +448,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 
 #distribution-return-top{margin:5px 12px 10px}
 #distribution-return-top #return-world-button.visible{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:10px;font-weight:700;background:#e5f3ea;color:#16583b;border:1px solid #a4cbb3}
-</style>
+#country-description .atlas-exam-points{padding-left:20px;margin:5px 0}#country-description .atlas-exam-points li{padding:7px 0;line-height:1.6;border-bottom:1px solid #e4eae6}</style>
 </head>
 
 <body>
@@ -3254,6 +3254,13 @@ function atlasFillVerifiedStats(id,d){
  }
 }
 
+const atlasExamFocus={"392":["少子高齢化と人口ピラミッド","太平洋側と日本海側の気候差","自動車・機械工業と輸入資源","環太平洋造山帯の地震・火山"],"156":["沿海部と内陸部の経済格差","季節風・黄河と長江","世界的な製造業の集積","人口構造と都市化"],"356":["南西・北東モンスーン","デカン高原とガンジス平原","ITサービスと農業就業","人口増加と都市問題"],"840":["コーンベルトと小麦地帯","サンベルトと五大湖周辺","移民・民族構成","ロッキー山脈とハリケーン"],"76":["アマゾン熱帯雨林とセラード","大豆・コーヒー・鉄鉱石","南東部への人口・産業集中","森林減少と土地利用"],"36":["乾燥した内陸部と沿岸部","鉄鉱石・石炭の輸出","羊毛・小麦・牧畜","グレートバリアリーフ"],"276":["自動車・化学工業","再生可能エネルギーの拡大","ライン川・ルール工業地域","人口高齢化と移民"],"250":["原子力発電と電源構成","パリ盆地の農業","地中海性気候と西岸海洋性気候","EUと交通・観光"],"826":["北海油田とエネルギー","ロンドンの金融・サービス業","西岸海洋性気候","産業革命と工業地域の変化"],"643":["シベリアの永久凍土","石油・天然ガス・鉄鉱石","人口の西部集中","大陸性気候とタイガ"],"360":["火山帯と地震","ジャワ島の人口集中","アブラヤシと天然ゴム","熱帯雨林"],"682":["原油・石油化学と輸出","乾燥帯と水資源","イスラームの聖地","産油国の産業多角化"],"818":["ナイル川と灌漑農業","スエズ運河の国際交通","乾燥気候と人口集中","古代文明と観光"],"710":["金・白金・ダイヤモンド","鉱工業と地域格差","高原と地中海性気候","アパルトヘイトの歴史"],"404":["東アフリカ大地溝帯","茶・コーヒー・園芸作物","標高による気温差","サバナと野生動物保護"],"566":["原油・天然ガスの産地","ギニア湾岸と北部サヘル","急速な人口増加","南北の宗教・植生差"],"124":["五大湖・セントローレンス水路","小麦・林業・鉱産資源","移民と多文化社会","ツンドラ・タイガと寒冷気候"],"484":["米国との貿易・工業連携","中央高原と乾燥地域","トウモロコシと農業","首都圏の人口集中"],"32":["パンパの穀物栽培・牧畜","大豆・牛肉の輸出","アンデス山脈とパタゴニア","南北の気候差"],"152":["アタカマ砂漠と銅鉱山","アンデス山脈","中央部の地中海性気候","ペルー海流と漁業"],"604":["アンデスの高度差と農業","銅鉱業","ペルー海流と湧昇流","エルニーニョ現象"],"704":["メコンデルタの稲作","ドイモイと工業化","コーヒー輸出","熱帯モンスーン"],"764":["チャオプラヤ川の稲作","自動車・電子産業","観光と上座部仏教","季節風"],"50":["ガンジス・ブラマプトラデルタ","洪水とサイクロン","衣料品工業","高い人口密度"],"586":["インダス川の灌漑","綿花・小麦と繊維","乾燥地域と氷河融水","人口増加"],"410":["半導体・自動車・造船","人口減少と少子化","輸出主導の工業化","朝鮮半島の地形"],"458":["アブラヤシと天然ゴム","半導体・電子部品","多民族・多宗教社会","マラッカ海峡"],"554":["酪農・羊毛と輸出","偏西風と西岸海洋性気候","氷河地形と山地","マオリ文化"],"528":["ポルダーと干拓","施設園芸と農産物輸出","ロッテルダム港","ライン川河口の物流"],"752":["針葉樹林と林業","鉄鉱石・機械工業","福祉国家と人口","バルト海と氷河地形"],"784":["石油・天然ガスと都市開発","外国人労働者","乾燥地の水利用","国際航空・物流拠点"],"398":["内陸のステップ気候","石油・ウラン・小麦","カスピ海と中央アジア","遊牧と灌漑"],"231":["エチオピア高原","コーヒー原産地","ナイル川の源流域","高地と乾燥低地の差"],"288":["カカオと金","ギニア湾岸の熱帯気候","森林とサバナ","一次産品輸出"],"170":["コーヒーと標高差","アンデス北部","石油・石炭","熱帯高地の都市"],"702":["マラッカ海峡の中継貿易","金融・港湾・電子産業","高密度都市国家","水資源の確保"]};
+function atlasExamFocusCard(id){
+ const items=atlasExamFocus[Number(id)];
+ if(!items)return '<p>この国の資料読解ポイントは今後追加します。</p>';
+ return '<ul class="atlas-exam-points">'+items.map(x=>'<li>'+atlasEsc(x)+'</li>').join('')+'</ul><p class="atlas-data-note">共通テスト地理の学習向けテーマ例。実際の出題頻度や将来の出題を保証するものではありません。</p>';
+}
+
 async function atlasRender(id){
  const target=document.getElementById('country-description');
  const token=Symbol();atlasPending.token=token;
@@ -3295,12 +3302,13 @@ async function atlasRender(id){
  ${atlasCard('📈 人間開発指数（HDI）',atlasHdiCard(id))}
  ${atlasCard('📊 2か国の人口・GDP比較',atlasComparisonCard(id))}
  ${atlasCard('🧬 平均寿命・教育指標',atlasDemographyCard(id))}
+ ${atlasCard('📖 共通テスト資料読解ポイント',atlasExamFocusCard(id))}
  </div><p class="atlas-note">出典：世界銀行 WDI、UNDP HDR、Pew Research Center、Our World in Data ほか。保存済みデータはオフラインで表示できます。統計年は項目ごとに異なります。</p>`;
  // Categories filter existing cards; the details remain individually expandable.
  const groups=[
  ['概要',[0,8]],['人口',[1,13,14]],['経済',[2,12,13,14]],['産業',[3]],
  ['貿易',[4]],['資源',[6]],['社会',[5,7]],['気候',[9]],
- ['農業',[4]],['地理対策',[10,11]]
+ ['農業',[4]],['地理対策',[10,11,15]]
  ];
  const tabs=document.createElement('nav');tabs.className='atlas-tabs';tabs.setAttribute('aria-label','国別情報の分類');
  const cards=[...target.querySelectorAll('.atlas-grid > .atlas-card')];
