@@ -387,6 +387,14 @@ button:disabled{opacity:.4}
 .religion-legend-items .legend-item{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:1.4;margin:0}
 .religion-legend-items .legend-color{display:inline-block;width:18px;height:18px;min-width:18px;border:1px solid #58636b;border-radius:4px;box-shadow:0 0 0 1px #fff inset}
 
+
+#map-selected-country-name{display:none;padding:9px 12px;background:#eaf5ee;border:1px solid #a9c9b7;border-radius:9px;color:#1c513b;font-weight:700;margin:8px 0}
+body:has(#soil-legend[style*="block"]) #map-selected-country-name.visible,body:has(#religion-legend[style*="block"]) #map-selected-country-name.visible{display:block}
+body.distribution-region-picked #distribution-legend{position:relative;max-height:120px;overflow:auto;opacity:.92;border:1px solid #dce6df;border-radius:12px}
+body.distribution-region-picked #distribution-legend #distribution-legend-content{display:none}
+body.distribution-region-picked #distribution-legend:focus-within #distribution-legend-content,body.distribution-region-picked #distribution-legend.expanded #distribution-legend-content{display:block}
+#distribution-legend-toggle{display:none}
+body.distribution-region-picked #distribution-legend-toggle{display:inline-block;margin:5px 0;padding:7px 12px;border-radius:999px;border:1px solid #a9c9b7;background:#fff;color:#175b3f}
 </style>
 </head>
 
@@ -514,9 +522,9 @@ button:disabled{opacity:.4}
 </div>
 
 <div id="distribution-legend" class="legend-box">
-<div id="selected-country-name"></div>
+<div id="selected-country-name"></div><div id="map-selected-country-name" aria-live="polite"></div>
 <button id="return-world-button" onclick="selectDistributionRegion('world')">🌍 世界地図に戻る</button>
-<h3 id="distribution-legend-title">分布図の凡例</h3>
+<h3 id="distribution-legend-title">分布図の凡例</h3><button id="distribution-legend-toggle" type="button" aria-expanded="false">凡例を開く</button>
 <div id="distribution-legend-content" class="legend-items"></div>
 <p class="source-note">色は農業地域の区分、絵文字は作物や資源・工業の主な産地です。色分けは学習用の概略です。</p>
 </div>
@@ -1387,6 +1395,8 @@ function createSimpleLegend(containerId,typeData,includeNoData=false){
 ※太平洋をまたぐ海流は経度180〜-180をまたがず、180付近で折り返すか分けることでSVG座標の飛びを防止
 ========================= */
 
+document.getElementById("distribution-legend-toggle").addEventListener("click",function(){const box=document.getElementById("distribution-legend");const expanded=box.classList.toggle("expanded");this.textContent=expanded?"凡例を閉じる":"凡例を開く";this.setAttribute("aria-expanded",String(expanded));});
+
 const currentStreams=[
  /* 暖流（赤） */
  {name:"黒潮",type:"warm",path:[[124,23],[128,27],[134,31],[141,34],[148,37],[156,40]],labelPos:[142,29]},
@@ -1809,6 +1819,7 @@ function openCountry(country){
  if(selectedName){
   selectedName.textContent="選択中："+name;
   selectedName.classList.add("visible");
+  const mapName=document.getElementById("map-selected-country-name");if(mapName){mapName.textContent="選択中："+name;mapName.classList.add("visible");}
  }
 
  const infoBox=document.getElementById("info");
@@ -1881,6 +1892,7 @@ function showWorld(){
  if(selectedName){
   selectedName.textContent="";
   selectedName.classList.remove("visible");
+  const mapName=document.getElementById("map-selected-country-name");if(mapName){mapName.textContent="";mapName.classList.remove("visible");}
  }
  document.getElementById("info").classList.add("hidden");
 
@@ -2252,15 +2264,15 @@ function drawAfricaAgricultureImage(){
  layer.append("path")
   .datum(polygon([[-20,-38],[55,-38],[55,38],[-20,38],[-20,-38]]))
   .attr("d",path)
-  .attr("fill","#F5D57A")
+  .attr("fill","#EAD39A")
   .attr("fill-opacity",.85)
   .attr("stroke","none");
 
  const zones=[
-  {color:"#B7DE8C",opacity:.88,coords:[
+  {color:"#B7D8A3",opacity:.88,coords:[
    [-15,11],[-4,9],[4,8],[14,7],[25,6],[34,2],[34,-12],[22,-18],[12,-14],[2,-6],[-10,2],[-15,11]
   ]},
-  {color:"#84C7AE",opacity:.92,coords:[
+  {color:"#8BCBB3",opacity:.92,coords:[
    [-11,36],[12,38],[35,34],[35,29],[22,31],[6,34],[-11,33],[-11,36]
   ]}
  ];
@@ -2279,7 +2291,7 @@ function drawAfricaAgricultureImage(){
  layer.append("path")
   .attr("d",d3.line().curve(d3.curveCatmullRom)(nile.map(projection)))
   .attr("fill","none")
-  .attr("stroke","#C39CE0")
+  .attr("stroke","#B9B5DE")
   .attr("stroke-width",7.5)
   .attr("stroke-linecap","round")
   .attr("opacity",.96);
@@ -2291,10 +2303,10 @@ function drawAfricaAgricultureImage(){
 ========================= */
 
 const agriZoneTypes={
- mediterranean:{name:"地中海式農業",color:"#84C7AE",note:"夏は乾燥・冬は雨。オリーブ・ぶどう・柑橘類"},
- irrigation:{name:"灌漑農業",color:"#C39CE0",note:"河川や地下水を引いて行う農業"},
- subsistDry:{name:"自給的農業（乾燥・畑作）",color:"#F5D57A",note:"雨が少なめの地域の畑作・牧畜"},
- subsistWet:{name:"自給的農業（湿潤・焼畑など）",color:"#B7DE8C",note:"熱帯の焼畑・いも類などの栽培"},
+ mediterranean:{name:"地中海式農業",color:"#8BCBB3",note:"夏は乾燥・冬は雨。オリーブ・ぶどう・柑橘類"},
+ irrigation:{name:"灌漑農業",color:"#B9B5DE",note:"河川や地下水を引いて行う農業"},
+ subsistDry:{name:"自給的農業（乾燥・畑作）",color:"#EAD39A",note:"雨が少なめの地域の畑作・牧畜"},
+ subsistWet:{name:"自給的農業（湿潤・焼畑など）",color:"#B7D8A3",note:"熱帯の焼畑・いも類などの栽培"},
  paddyRice:{name:"アジア式稲作農業",color:"#8EC9E8",note:"モンスーンの雨を利用した稲作"},
  grain:{name:"企業的穀物農業",color:"#F9EC9E",note:"大型機械で小麦・とうもろこしを大規模に栽培"},
  mixed:{name:"混合農業",color:"#F5C29B",note:"穀物栽培と家畜の飼育を組み合わせる"},
@@ -2465,10 +2477,10 @@ function createDistributionLegend(mode){
   zoneHeading.textContent="■ 背景色：農業地域の区分";
   content.appendChild(zoneHeading);
   const zoneItems=[
-   ["#84C7AE","地中海式農業","夏は乾燥・冬は雨。北アフリカ沿岸"],
-   ["#C39CE0","灌漑農業","ナイル川などの水を利用"],
-   ["#F5D57A","自給的農業（乾燥地域）","サヘルなど。乾燥に強い作物・牧畜"],
-   ["#B7DE8C","自給的農業（湿潤地域）","ギニア湾岸・コンゴ盆地周辺"]
+   ["#8BCBB3","地中海式農業","夏は乾燥・冬は雨。北アフリカ沿岸"],
+   ["#B9B5DE","灌漑農業","ナイル川などの水を利用"],
+   ["#EAD39A","自給的農業（乾燥地域）","サヘルなど。乾燥に強い作物・牧畜"],
+   ["#B7D8A3","自給的農業（湿潤地域）","ギニア湾岸・コンゴ盆地周辺"]
   ];
   zoneItems.forEach(([color,name,explanation])=>{
    const item=document.createElement("div");
@@ -2640,6 +2652,7 @@ function selectDistributionRegion(regionKey){
  if(!distributionRegions[regionKey])return;
 
  currentDistributionRegion=regionKey;
+ document.body.classList.toggle("distribution-region-picked",regionKey!=="world");
 
  createDistributionLegend(currentMode);
 
@@ -2717,6 +2730,7 @@ async function changeMode(mode){
  if(selectedName){
   selectedName.textContent="";
   selectedName.classList.remove("visible");
+  const mapName=document.getElementById("map-selected-country-name");if(mapName){mapName.textContent="";mapName.classList.remove("visible");}
  }
 
  const returnButton=document.getElementById("return-world-button");
@@ -2724,6 +2738,7 @@ async function changeMode(mode){
 
  const message=document.getElementById("mode-message");
  const regionSelector=document.getElementById("region-selector");
+ document.body.classList.toggle("distribution-region-picked",false);
  regionSelector.classList.remove("visible");
  currentDistributionRegion="world";
  document.querySelectorAll(".region-button").forEach(button=>{
