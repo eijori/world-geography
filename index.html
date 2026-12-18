@@ -431,20 +431,6 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 .production-country-row strong{font-size:14px;color:#213b30}
 .production-country-row span{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:#174d37}
 @media(max-width:420px){.production-country-row{grid-template-columns:14px 1fr;gap:4px 9px}.production-country-row span{grid-column:2;text-align:left;font-size:14px}.production-band>span b{font-size:10px}}
-
-#country-description .atlas-hdi-number{font-size:28px;font-weight:800;color:#174b39;margin:8px 0 12px}
-#country-description .atlas-hdi-number small{font-size:14px;font-weight:600;color:#50695a}
-#country-description .atlas-meter{background:#e3ece6;height:15px;border-radius:9px;overflow:hidden;min-width:40px;flex:1}
-#country-description .atlas-meter span,#country-description .atlas-meter i{display:block;height:100%;background:#0b986b;border-radius:9px}
-#country-description .atlas-data-note{font-size:12px;color:#566a5f;line-height:1.6;margin:12px 0 0}
-#country-description .atlas-compare-label{display:block;font-size:14px;font-weight:700;color:#294a39;margin:8px 0 14px}
-#country-description .atlas-compare-select{display:block;width:100%;padding:10px;margin-top:7px;border-radius:9px;border:1px solid #bdd2c6;background:white;color:#163e2b;font-size:15px}
-#country-description .atlas-compare-metric{border-top:1px solid #dce8e0;padding:13px 0}
-#country-description .atlas-compare-metric>b{font-size:15px;color:#234c36}
-#country-description .atlas-compare-line{display:grid;grid-template-columns:minmax(70px,1fr) minmax(70px,2fr) auto;gap:8px;align-items:center;margin:9px 0;font-size:12px}
-#country-description .atlas-compare-line strong{font-size:12px;white-space:nowrap;color:#213b2c}
-@media(max-width:400px){#country-description .atlas-compare-line{grid-template-columns:1fr 1.2fr;gap:5px}#country-description .atlas-compare-line strong{grid-column:2}}
-
 </style>
 </head>
 
@@ -3125,4 +3111,104 @@ function atlasBasicPack(id){
 
 const atlasCache=new Map();
 const atlasReligionVerified={
- 204:[['キリスト教', 53.2], 
+ 204:[['キリスト教', 53.2], ['イスラム教', 31.4], ['無宗教', 4.9], ['その他の宗教', 10.5]],
+ 64:[['仏教', 74.7], ['ヒンドゥー教', 22.5], ['その他の宗教', 1.9]],
+ 68:[['キリスト教', 88.9], ['無宗教', 9.5], ['その他の宗教', 1.5]],
+ 70:[['イスラム教', 53.6], ['キリスト教', 44.7], ['無宗教', 1]],
+ 72:[['キリスト教', 82.3], ['無宗教', 14.7], ['その他の宗教', 2.3]],
+ 96:[['イスラム教', 82.2], ['キリスト教', 6.7], ['仏教', 6.3], ['その他の宗教', 3.4], ['ヒンドゥー教', 1.3]],
+ 100:[['キリスト教', 79.5], ['イスラム教', 10.3], ['無宗教', 10]],
+ 854:[['イスラム教', 67.4], ['キリスト教', 28], ['その他の宗教', 4]],
+ 108:[['キリスト教', 95], ['イスラム教', 3], ['無宗教', 1.3]],
+ 120:[['キリスト教', 69.8], ['イスラム教', 25.2], ['無宗教', 2.1], ['その他の宗教', 2.9]],
+  392:[['無宗教', 57.5], ['仏教', 37.2], ['その他の宗教', 2.9], ['キリスト教', 2.2]],
+  840:[['キリスト教', 64], ['無宗教', 29.7]],
+  156:[['無宗教', 89.6], ['仏教', 3.7]],
+  356:[['ヒンドゥー教', 79.4], ['イスラム教', 15.2]],
+  76:[['キリスト教', 80.7], ['無宗教', 13.5]],
+  276:[['キリスト教', 56.2], ['無宗教', 36.1]],
+  826:[['キリスト教', 49.4], ['無宗教', 40.2]],
+  360:[['イスラム教', 87], ['キリスト教', 10.3]],
+  36:[['キリスト教', 46.8], ['無宗教', 42.3]],
+  8:[['イスラム教', 74.5], ['キリスト教', 17.8]],
+  12:[['イスラム教', 98.4]],
+  24:[['キリスト教', 93]],
+  32:[['キリスト教', 88.5]],
+  40:[['キリスト教', 68.2]],
+  4:[['イスラム教', 99.9]],
+  31:[['イスラム教', 94.7]],
+  380:[['キリスト教', 80.5], ['イスラム教', 4.4], ['無宗教', 13.3]],
+  376:[['ユダヤ教', 77], ['イスラム教', 14.7], ['無宗教', 4.4], ['キリスト教', 1.9], ['その他の宗教', 1.8]],
+  704:[['無宗教', 67.7], ['仏教', 23], ['キリスト教', 8.3]],
+  152:[['キリスト教', 68.3], ['無宗教', 30.3], ['その他の宗教', 1.2]],
+  170:[['キリスト教', 86.2], ['無宗教', 9.9], ['その他の宗教', 3.8]],
+  116:[['仏教', 97.1], ['イスラム教', 2]],
+  400:[['イスラム教', 97.1], ['キリスト教', 2.8]],
+  398:[['イスラム教', 77.9], ['キリスト教', 19.3], ['無宗教', 2.5]],
+  404:[['キリスト教', 85.7], ['イスラム教', 10.9], ['無宗教', 1.6], ['その他の宗教', 1.7]],
+  804:[['キリスト教', 83.4], ['無宗教', 15.1]],
+  784:[['イスラム教', 72.9], ['キリスト教', 14.3], ['ヒンドゥー教', 11.8]],
+  858:[['無宗教', 52.4], ['キリスト教', 44.5], ['その他の宗教', 2.5]],
+  364:[['イスラム教', 99.8]],
+  368:[['イスラム教', 99.5]]
+};
+function atlasReligionCard(id){const a=atlasReligionVerified[Number(id)];if(!a)return '<p>宗教割合の実統計は未収録です。</p>';return a.slice().sort((x,y)=>y[1]-x[1]).map(([name,v])=>`<div style="margin:9px 0"><div>${atlasEsc(name)} <b>${v.toFixed(1)}%</b></div><div style="background:#e9eeec;border-radius:8px;height:12px"><div style="background:#169c71;width:${v}%;height:100%;border-radius:8px"></div></div></div>`).join('')+'<small>2020年推計：Pew Research Center。1%未満等の分類は一部省略。</small>';}
+
+const atlasRenewable2024={"392":22.94,"156":33.7,"356":19.81,"76":87.33,"276":58.64,"250":27.18,"124":64.27,"36":35.08,"360":18.09,"4":86.87,"8":100,"12":1.07,"24":73.7,"32":34.38,"51":31.89,"40":86.22,"31":11.75,"48":0.26,"50":1.89,"52":9.01,"112":3.08,"56":35.23,"84":87.23,"204":3.96,"64":100,"68":34.0,"70":40.35,"72":0.29,"96":0.18,"100":29.92,"854":17.16,"108":75.51,"116":35.66,"120":73.14,"140":100,"148":5.41,"152":70.04,"170":61.34,"174":0,"178":20.88,"188":99.91,"191":73.45,"192":4.01,"196":24.01,"203":16.89,"180":100,"208":89.19,"262":35,"214":18.85,"218":72.44,"818":11.2,"222":90.81,"226":26.85,"232":11.11,"233":55.75,"748":96.72,"231":100,"242":63.48,"246":55.86,"266":35.38,"270":0,"268":79.83,"288":36.22,"300":49.23,"320":68.33,"324":75.19,"328":2.9,"332":18.6,"340":55.45,"348":31.47,"352":100,"364":5.32,"368":1.62,"372":46.53,"376":13.81,"380":50.17,"388":12.6,"400":24.08,"398":15.21,"404":91.48,"414":2.24,"417":88.78,"418":76.72,"428":73.46,"422":43.82,"426":100,"430":54.39,"434":0.03,"440":84.3,"442":90.73,"450":42.39,"454":95.63,"458":20.37,"462":7.06};
+function atlasElectricityCard(id){
+ const v=atlasRenewable2024[Number(id)];
+ if(v===undefined)return '<p>発電構成の比較可能な数値は未収録です。</p>';
+ const other=Math.round((100-v)*100)/100;
+ return `<div style="margin:8px 0"><b>再生可能エネルギー ${v.toFixed(1)}%</b> ／ その他 ${other.toFixed(1)}%<div role="img" aria-label="再生可能エネルギー ${v.toFixed(1)}%、その他 ${other.toFixed(1)}%" style="display:flex;height:22px;border-radius:8px;overflow:hidden;margin-top:9px"><span style="width:${v}%;background:#0b9f71"></span><span style="flex:1;background:#9ca3af"></span></div></div><small>発電電力量に占める割合（2024年）。出典：Our World in Data / Ember。その他には化石燃料・原子力などを含みます。個別電源の内訳ではありません。</small>`;
+}
+
+async function atlasRender(id){
+ const target=document.getElementById('country-description');
+ const token=Symbol();atlasPending.token=token;
+ const original=countryInfo[id]||'この国の詳しい説明は準備中です。';
+ const code=String(id).padStart(3,'0');
+ target.innerHTML=`<p>${original}</p><div class="atlas-note">保存済みの国別情報を表示しています。</div>`;
+ let rc=null,entries=[],trend=[];
+ if(atlasOffline[id]){
+  ({rc,entries,trend}=atlasOfflinePack(id));
+ }else if(atlasBasicMore[id]){
+  ({rc,entries,trend}=atlasBasicPack(id));
+ }else{
+  // 未登録国は通信せず、既存の国別説明を表示する。
+  rc={capital:[],languages:{},name:{common:countryNames[id]||''}};
+ }
+
+ if(atlasPending.token!==token||currentMode!=='normal'||!currentCountry||Number(currentCountry.id)!==Number(id))return;
+ const d=Object.fromEntries(entries), flag=rc?.flag?`<span style="font-size:48px">${rc.flag}</span>`:rc?.flags?.svg?`<img src="${atlasEsc(rc.flags.svg)}" alt="国旗" style="width:100px;max-width:30%;border:1px solid #ddd;border-radius:4px">`:'';
+ const capital=(rc?.capital||[]).join('・');const langs=rc?.languages?Object.values(rc.languages).join('・'):'';
+ const orgs=[rc?.unMember?'国際連合（UN）':'',...(rc?.continents||[])].filter(Boolean).join('・');
+ const emp=['agri','industry','service'].map((k,i)=>[['第一次産業','第二次産業','第三次産業'][i],d[k]?.value]);
+ const placeholder=['人口ピラミッド','使用言語内訳','宗教内訳','民族・人種構成','主要生産物内訳','輸出品上位','輸入品上位','輸出相手国','輸入相手国'];
+ const missing=placeholder.map(x=>atlasRow(x,'未収録（資料確認後に追加）')).join('');
+ target.innerHTML=`<div class="atlas-note">見出しをタップすると詳細が開きます。保存済み情報を表示し、未収録の数値は推測しません。</div><div class="atlas-grid">
+ ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(countryNames[id]||rc?.name?.common||''))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'未収録')}</div></div>`)}
+ ${atlasCard('👥 人口・人口動態',atlasMetric(d,'pop','人')+atlasMetric(d,'growth','%')+atlasMetric(d,'density','人/km²')+atlasMetric(d,'fertility','人')+atlasMetric(d,'infant','‰')+atlasTrend(trend))}
+ ${atlasCard('💰 経済',atlasMetric(d,'gni','US$')+atlasMetric(d,'gniPc','US$')+atlasMetric(d,'gdp','US$')+atlasMetric(d,'gdpPc','US$'))}
+ ${atlasCard('🏭 第一次・第二次・第三次産業の就業者割合',atlasPie(emp)+`<small>世界銀行の各産業就業比率。統計年は必ずしも一致しません。</small>`)}
+ ${atlasCard('🚢 貿易・農業・工業の代表例',atlasTradeCard(id))}
+ ${atlasCard('🕌 宗教構成比',atlasReligionCard(id))}
+ ${atlasCard('⚡ 発電電力量の構成',atlasElectricityCard(id))}
+ ${atlasCard('📜 独立・エネルギー・国際機関',atlasExtraCard(id))}
+ ${atlasCard('🧭 主要国の地理・歴史・産業',atlasFactsCard(id))}
+ ${atlasCard('🌦️ 首都の雨温図',atlasClimateChart(id))}
+ ${atlasCard('📚 共通テスト地理のポイント',`<p>${original}</p>`)}
+ ${atlasCard('📋 今後の詳細データ',missing)}
+ </div><p class="atlas-note">出典：世界銀行 World Development Indicators、REST Countries。保存済みデータはオフラインで表示できます。各統計の年は項目ごとに異なります。</p>`;
+ // Categories filter existing cards; the details remain individually expandable.
+ const groups=[['概要',[0,9]],['人口',[1]],['経済',[2,3,4]],['宗教',[5]],['社会',[6,7]],['気候',[8]],['未収録',[10]]];
+ const tabs=document.createElement('nav');tabs.className='atlas-tabs';tabs.setAttribute('aria-label','国別情報の分類');
+ const cards=[...target.querySelectorAll('.atlas-grid > .atlas-card')];
+ groups.forEach(([label,indices],i)=>{const b=document.createElement('button');b.type='button';b.className='atlas-tab'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');cards.forEach((c,j)=>{c.hidden=!indices.includes(j)});};tabs.appendChild(b)});
+ target.insertBefore(tabs,target.querySelector('.atlas-grid'));
+ cards.forEach((c,j)=>{c.hidden=![0,9].includes(j)});
+
+}
+
+</script>
+</body>
+</html>
