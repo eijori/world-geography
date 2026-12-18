@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -497,6 +498,7 @@ button:disabled{opacity:.4}
 <div id="religion-legend" class="legend-box">
 <h3>🕌 世界の宗教分布</h3>
 <div id="religion-legend-content" class="legend-items"></div>
+<div class="source-note">※学習用の概略分類です。国内の宗派混在や地域差、無宗教人口を正確に表す統計地図ではありません。チベット仏教系は大乗仏教に由来する金剛乗として別表示しています。</div>
 <div class="source-note">
 国ごとの主な宗教を簡略化して表示しています。<br>
 国内に複数の宗教や宗派が存在します。
@@ -1269,6 +1271,57 @@ const religionCountryMap=buildCountryCategoryMap(
  religionCountryOverrides,
  ["hindu","buddhist","judaism","islam","nonreligious","christian","mixed"]
 );
+
+/* 宗派別の世界宗教分布。国単位の学習用模式図であり、国内の少数派・地域差は表現しない。
+   単純に宗教人口の多数派と宗派の多数派を混同しないため、複雑な国は混在区分を残す。 */
+Object.assign(religionTypes,{
+ catholic:{name:"キリスト教：カトリック系",color:"#F2B45D",ids:[]},
+ protestant:{name:"キリスト教：プロテスタント系",color:"#EAD66A",ids:[]},
+ orthodox:{name:"キリスト教：正教会系",color:"#D49BE3",ids:[]},
+ sunni:{name:"イスラーム：スンナ派",color:"#66C9A8",ids:[]},
+ shia:{name:"イスラーム：シーア派",color:"#278B80",ids:[]},
+ mahayana:{name:"仏教：大乗仏教系",color:"#F0A2C3",ids:[]},
+ theravada:{name:"仏教：上座部仏教",color:"#E879A5",ids:[]},
+ vajrayana:{name:"仏教：チベット仏教系",color:"#BA7CCB",ids:[]}
+});
+religionTypes.christian.name="キリスト教（宗派混在・未判定）";
+religionTypes.islam.name="イスラーム（宗派混在・未判定）";
+religionTypes.buddhist.name="仏教（宗派混在・未判定）";
+religionTypes.mixed.name="多宗教・地域差が大きい";
+
+const religionSubtypeOverrides={
+ // カトリックの歴史的・文化的影響が強い国（実際の信仰人口とは異なる場合がある）
+ 76:"catholic",32:"catholic",152:"catholic",170:"catholic",218:"catholic",68:"catholic",
+ 600:"catholic",604:"catholic",858:"catholic",862:"catholic",484:"catholic",188:"catholic",
+ 591:"catholic",214:"catholic",340:"catholic",332:"catholic",192:"catholic",222:"catholic",
+ 250:"catholic",380:"catholic",724:"catholic",620:"catholic",372:"catholic",56:"catholic",
+ 40:"catholic",616:"catholic",191:"catholic",705:"catholic",440:"catholic",608:"catholic",
+  // プロテスタント諸派・国教会系の影響が強い国
+ 826:"protestant",208:"protestant",578:"protestant",752:"protestant",246:"protestant",
+ 352:"protestant",840:"protestant",554:"protestant",
+  // 東方正教会（アルメニア使徒教会等の東方諸教会とは区別）
+ 643:"orthodox",804:"orthodox",112:"orthodox",300:"orthodox",100:"orthodox",
+ 642:"orthodox",688:"orthodox",499:"orthodox",807:"orthodox",196:"orthodox",268:"orthodox",
+  // スンナ派が優勢なイスラーム地域
+ 682:"sunni",784:"sunni",634:"sunni",414:"sunni",512:"sunni",887:"sunni",
+  760:"sunni",4:"sunni",586:"sunni",50:"sunni",360:"sunni",818:"sunni",
+  12:"sunni",504:"sunni",434:"sunni",788:"sunni",729:"sunni",706:"sunni",
+  478:"sunni",686:"sunni",270:"sunni",562:"sunni",854:"sunni",466:"sunni",
+  400:"sunni",792:"sunni",398:"sunni",860:"sunni",795:"sunni",762:"sunni",
+  417:"sunni",458:"sunni",96:"sunni",324:"sunni",
+  // シーア派が優勢な国（イラク・バーレーンは宗派間の地域差にも注意）
+ 364:"shia",368:"shia",31:"shia",48:"shia",
+  // 大乗仏教系の文化的影響が強い地域
+ 392:"mahayana",410:"mahayana",156:"nonreligious",704:"mahayana",408:"nonreligious",
+  // 上座部仏教が優勢な地域
+ 764:"theravada",104:"theravada",116:"theravada",418:"theravada",144:"theravada",
+  // チベット仏教（大乗仏教の流れをくむ金剛乗）
+ 496:"vajrayana",64:"vajrayana"
+};
+Object.assign(religionCountryMap,religionSubtypeOverrides);
+// 国内に宗教・宗派の大きな多様性がある国は単一宗派で塗り分けない。
+Object.assign(religionCountryMap,{124:"christian",36:"mixed",566:"mixed",148:"mixed",276:"christian",756:"christian",528:"christian",710:"mixed"});
+
 
 
 /* =========================
