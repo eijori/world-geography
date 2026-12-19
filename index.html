@@ -456,7 +456,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 .trade-visual-dot{width:11px;height:11px;border-radius:50%;flex:none}
 .trade-chip-list{display:flex;flex-wrap:wrap;gap:6px}
 .trade-chip{background:white;border:1px solid #d1e0d7;color:#264d3b;border-radius:7px;padding:5px 8px;font-size:13px;line-height:1.4}
-</style>
+#plates-legend .plate-legend-list{display:grid;gap:8px;margin:10px 0}#plates-legend .plate-legend-row{display:flex;align-items:center;gap:9px;font-size:14px}#plates-legend .plate-swatch{width:28px;height:5px;border-radius:4px;flex:none}</style>
 </head>
 
 <body>
@@ -548,7 +548,11 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 </div>
 </div>
 
-<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>灰：PB2002の全境界（種類未分類）。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線はPB2002境界点へ近接補正した代表区間、矢印は模式表示）。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002全境界は灰色で、3色の境界は代表区間の模式表示です。</p></div>
+<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><div class="plate-legend-list">
+<div class="plate-legend-row"><span class="plate-swatch" style="background:#e23b3b"></span>広がる境界（発散）</div>
+<div class="plate-legend-row"><span class="plate-swatch" style="background:#2463d6"></span>狭まる境界（収束）</div>
+<div class="plate-legend-row"><span class="plate-swatch" style="background:#27b94d"></span>ずれる境界（横ずれ）</div>
+<div class="plate-legend-row"><span class="plate-swatch" style="background:#748394"></span>種類未分類</div></div><p>灰：PB2002の全境界（種類未分類）。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線はPB2002境界線の実際の区間に一致します。境界の種類は代表区間に基づく暫定分類です）。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002の実際の線分を色分けします。種類の判定は代表区間への近さによる暫定分類で、地質学的に全区間を検証したものではありません。</p></div>
 <div id="currents-legend" class="legend-box">
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
@@ -1794,29 +1798,47 @@ function drawPlateOverlay(){
  mapGroup.selectAll('.plates-layer,.plate-name-layer').remove();
  if(currentMode!=='plates')return;
  const g=mapGroup.append('g').attr('class','plates-layer').attr('pointer-events','none');
- // PB2002 full boundaries: neutral background, not falsely classified as convergent.
- if(plateGeo){
-  g.selectAll('path.plate-real').data(plateGeo.features).enter().append('path')
-   .attr('class','plate-real').attr('d',d=>path(d)).attr('fill','none')
-   .attr('stroke','#64748b').attr('stroke-width',1.25).attr('stroke-opacity',.7);
+ const colors={'収束':'#2463d6','発散':'#e23b3b','横ずれ':'#27b94d'};
+ if(plateGeo?.features){
+  // Exact alignment: colored segments are taken directly from PB2002 geometry,
+  // never drawn from separate approximate curves.
+  const examples=plateLines.map(([kind,points])=>({kind,points}));
+  function distToSegment(p,a,b){
+   const c=Math.cos(p[1]*Math.PI/180);
+   const x=p[0]*c,y=p[1],ax=a[0]*c,ay=a[1],bx=b[0]*c,by=b[1];
+   const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));
+   return Math.hypot(x-ax-t*dx,y-ay-t*dy);
+  }
+  function kindAt(p){
+   let best=1.8,kind=null;
+   for(const e of examples)for(let i=1;i<e.points.length;i++){
+    const d=distToSegment(p,e.points[i-1],e.points[i]);
+    if(d<best){best=d;kind=e.kind;}
+   }
+   return kind;
+  }
+  const features=plateGeo.features;
+  const linePath=d3.geoPath().projection(projection);
+  features.forEach(f=>{
+   const geo=f.geometry;if(!geo)return;
+   const lines=geo.type==='LineString'?[geo.coordinates]:geo.type==='MultiLineString'?geo.coordinates:[];
+   for(const line of lines){
+    if(line.length<2)continue;
+    for(let i=1;i<line.length;i++){
+     const a=line[i-1],b=line[i];
+     if(Math.abs(a[0]-b[0])>180)continue;
+     const midpoint=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+     const kind=kindAt(midpoint);
+     const shape=linePath({type:'LineString',coordinates:[a,b]});
+     if(!shape)continue;
+     g.append('path').attr('d',shape).attr('fill','none')
+      .attr('stroke',kind?colors[kind]:'#748394').attr('stroke-width',kind?2.8:1.1)
+      .attr('stroke-opacity',kind?1:.65);
+    }
+   }
+  });
  }else if(!plateError){loadPlateGeo();}
- // Geographic reference paths for clearly identifiable boundary types.
- // These are illustrative sections, not a classification of the entire PB2002 dataset.
- const colors={'収束':'#245bd6','発散':'#e23b3b','横ずれ':'#25b84c'};
- plateLines.forEach(([kind,points])=>{
-  const coords=points.map(p=>projection(p)).filter(Boolean);
-    // Snap representative sections to the nearest PB2002 boundary vertices where within 2.5 degrees.
-    const real=[];
-    if(plateGeo?.features){for(const f of plateGeo.features){const geom=f.geometry;if(!geom)continue;const lines=geom.type==='LineString'?[geom.coordinates]:geom.type==='MultiLineString'?geom.coordinates:[];for(const line of lines)for(const q of line){if(Array.isArray(q)&&q.length>=2)real.push(q);}}}
-    const snapped=points.map(q=>{let best=q,dist=2.5*2.5;for(const r of real){const dx=(r[0]-q[0])*Math.cos(q[1]*Math.PI/180),dy=r[1]-q[1],d=dx*dx+dy*dy;if(d<dist){dist=d;best=r;}}return projection(best);});
-  if(coords.length<2)return;
-  const shape=d3.line().curve(d3.curveCatmullRom.alpha(.3))(real.length?snapped:coords);
-  g.append('path').attr('d',shape).attr('fill','none')
-   .attr('stroke','#ffffff').attr('stroke-width',4.6).attr('stroke-opacity',.9);
-  g.append('path').attr('d',shape).attr('fill','none')
-   .attr('stroke',colors[kind]).attr('stroke-width',2.8)
-   .attr('stroke-dasharray',kind==='横ずれ'?'7 4':null);
- });
+ // Motion arrows are schematic, not measured vectors.
  drawPlateLabels();
 }
 function drawPlateLabels(){
