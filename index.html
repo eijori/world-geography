@@ -1765,7 +1765,7 @@ function drawMicroCountryDots(){
  microCountries.forEach(([id,name,lon,lat])=>{
   const xy=projection([lon,lat]);if(!xy)return;
   const g=layer.append('g').attr('class','micro-country-dot').attr('data-micro-id',id).attr('transform',`translate(${xy[0]},${xy[1]})`).attr('role','button').attr('tabindex',0).attr('aria-label',name+'の情報を開く');
-  g.append('circle').attr('r',8).attr('fill','transparent').attr('stroke','none');
+  g.append('circle').attr('r',2.8).attr('fill','transparent').attr('stroke','none');
   g.append('circle').attr('r',1.35).attr('fill','#a8d5a2').attr('stroke','#ffffff').attr('stroke-width',0.65).style('pointer-events','none');
   g.append('title').text(name);
   const activate=e=>{e.stopPropagation();openCountryById(id);};
@@ -2045,6 +2045,7 @@ function getFocusBounds(country){
 ========================= */
 
 function openCountry(country){
+ if(["plates","agriculture","mining","industry"].includes(currentMode))return;
 
  currentCountry=country;
 
