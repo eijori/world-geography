@@ -552,7 +552,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#e23b3b"></span>広がる境界（発散）</div>
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#2463d6"></span>狭まる境界（収束）</div>
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#27b94d"></span>ずれる境界（横ずれ）</div>
-<div class="plate-legend-row"><span class="plate-swatch" style="background:#748394"></span>種類未分類</div></div><p>薄い背景色：各プレートの領域（PB2002）。灰：種類未分類の境界。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線はPB2002境界線の実際の区間に一致します。境界の種類は代表区間に基づく暫定分類です）。1.35倍以上でプレート名、さらに拡大すると代表的な断層・海溝・海嶺名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002のプレート領域を淡色で塗り、実際の境界線分を色分けします。色分けの対象を代表区間から約4.2度以内へ拡張した暫定分類で、地質学的に全区間を検証したものではありません。</p></div>
+<div class="plate-legend-row"><span class="plate-swatch" style="background:#748394"></span>種類未分類</div></div><p>薄い背景色：各プレートの領域（PB2002）。灰：種類未分類の境界。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線はPB2002境界線の実際の区間に一致します。境界の種類は代表区間に基づく暫定分類です）。1.12倍以上でプレート名、さらに拡大すると代表的な断層・海溝・海嶺名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002のプレート領域を淡色で塗り、実際の境界線分を色分けします。色分けの対象を代表区間から約4.2度以内へ拡張した暫定分類で、地質学的に全区間を検証したものではありません。</p></div>
 <div id="currents-legend" class="legend-box">
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
@@ -1869,10 +1869,10 @@ const famousFaultLabels=[
 ];
 function drawPlateLabels(){
  mapGroup.selectAll('.plate-name-layer').remove();
- if(currentMode!=='plates'||currentZoomK<1.35)return;
+ if(currentMode!=='plates'||currentZoomK<1.12)return;
  const layer=mapGroup.append('g').attr('class','plate-name-layer').attr('pointer-events','none');
  const k=currentZoomK, t=d3.zoomTransform(svg.node()), occupied=[];
- const items=[...plateNames.map(v=>[v[0],v[1],v[2],1.35,'#173d54']),...famousFaultLabels.map(v=>[v[0],v[1],v[2],v[3],'#7c2d33'])];
+ const items=[...plateNames.map(v=>[v[0],v[1],v[2],1.12,'#173d54']),...famousFaultLabels.map(v=>[v[0],v[1],v[2],v[3],'#7c2d33'])];
  items.sort((a,b)=>a[3]-b[3]);
  for(const [lon,lat,name,minimum,color] of items){
   if(k<minimum)continue;
@@ -2113,6 +2113,7 @@ const zoom=d3.zoom()
   updateMarkerScale();
   drawTerrainLabels();
   drawCurrentLabels();
+  drawPlateLabels();
   addLabels(currentCountry,event.transform.k);
  });
 
