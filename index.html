@@ -448,7 +448,8 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 
 #distribution-return-top{margin:5px 12px 10px}
 #distribution-return-top #return-world-button.visible{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:10px;font-weight:700;background:#e5f3ea;color:#16583b;border:1px solid #a4cbb3}
-#country-description .atlas-exam-points{padding-left:20px;margin:5px 0}#country-description .atlas-exam-points li{padding:7px 0;line-height:1.6;border-bottom:1px solid #e4eae6}</style>
+#country-description .atlas-exam-points{padding-left:20px;margin:5px 0}#country-description .atlas-exam-points li{padding:7px 0;line-height:1.6;border-bottom:1px solid #e4eae6}.micro-country-dot{cursor:pointer;outline:none}.micro-country-dot:focus circle:last-of-type{stroke:#164b35;stroke-width:2.5px}
+</style>
 </head>
 
 <body>
@@ -1637,7 +1638,7 @@ function openCountryById(id){
  const country=worldData.find(d=>Number(d.id)===Number(id));
  if(country){openCountry(country);return;}
  // 小さな島国は110m地図にポリゴンがない場合がある。国別情報を直接開く。
- const name=countryNames[id]||'国名確認中';
+ const name=countryNames[id]||microCountries.find(r=>r[0]===Number(id))?.[1]||'国名確認中';
  currentCountry={id:Number(id)};
  document.getElementById('country-name').textContent=name;
  const badge=document.getElementById('map-selected-country-name');
@@ -1737,6 +1738,22 @@ function getCountryFill(d){
 /* =========================
 世界地図描画
 ========================= */
+
+
+const microCountries=[[702, "シンガポール", 103.82, 1.35], [336, "バチカン市国", 12.45, 41.9], [492, "モナコ", 7.42, 43.74], [438, "リヒテンシュタイン", 9.55, 47.15], [674, "サンマリノ", 12.45, 43.94], [20, "アンドラ", 1.52, 42.51], [470, "マルタ", 14.38, 35.94], [690, "セーシェル", 55.45, -4.62], [480, "モーリシャス", 57.55, -20.2], [462, "モルディブ", 73.51, 4.18], [174, "コモロ", 43.26, -11.7], [296, "キリバス", 172.98, 1.45], [520, "ナウル", 166.93, -0.52], [798, "ツバル", 179.19, -8.52], [584, "マーシャル諸島", 171.38, 7.1], [585, "パラオ", 134.48, 7.5], [583, "ミクロネシア連邦", 158.22, 6.92], [90, "ソロモン諸島", 159.95, -9.43], [548, "バヌアツ", 168.32, -17.73], [242, "フィジー", 178.45, -18.14], [882, "サモア", -171.75, -13.83], [776, "トンガ", -175.2, -21.14], [598, "パプアニューギニア", 147.18, -9.44], [626, "東ティモール", 125.57, -8.56], [670, "セントビンセント", -61.2, 13.15], [659, "セントクリストファー・ネービス", -62.72, 17.3], [662, "セントルシア", -60.98, 14.0], [212, "ドミニカ国", -61.38, 15.3], [308, "グレナダ", -61.75, 12.05], [28, "アンティグア・バーブーダ", -61.8, 17.1], [52, "バルバドス", -59.62, 13.1]];
+function drawMicroCountryDots(){
+ mapGroup.selectAll('.micro-country-layer').remove();
+ const layer=mapGroup.append('g').attr('class','micro-country-layer');
+ microCountries.forEach(([id,name,lon,lat])=>{
+  const xy=projection([lon,lat]);if(!xy)return;
+  const g=layer.append('g').attr('class','micro-country-dot').attr('transform',`translate(${xy[0]},${xy[1]})`).attr('role','button').attr('tabindex',0).attr('aria-label',name+'の情報を開く');
+  g.append('circle').attr('r',8).attr('fill','transparent').attr('stroke','none');
+  g.append('circle').attr('r',3.8).attr('fill','#25a56b').attr('stroke','#ffffff').attr('stroke-width',1.8).style('pointer-events','none');
+  g.append('title').text(name);
+  const activate=e=>{e.stopPropagation();openCountryById(id);};
+  g.on('click',activate).on('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(e);}});
+ });
+}
 
 function drawWorld(){
 
@@ -1838,6 +1855,7 @@ function drawWorld(){
  if(currentMode==="terrain"){
   drawTerrainLabels();
  }
+ drawMicroCountryDots();
 }
 
 
@@ -2955,6 +2973,7 @@ function showDistributionInfo(point,category){
 }
 
 async function changeMode(mode){
+ setTimeout(drawMicroCountryDots,0);
  if(!["agriculture","mining","industry"].includes(mode))document.getElementById("production-rank-panel").hidden=true;
 
  mode=String(mode||"normal").trim();
