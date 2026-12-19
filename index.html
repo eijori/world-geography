@@ -1657,7 +1657,7 @@ function openCountryById(id){
  const badge=document.getElementById('map-selected-country-name');
  badge.textContent='選択中：'+name;badge.classList.add('visible');
  document.getElementById('info').classList.remove('hidden');
- if(currentMode!=='normal')changeMode('normal');
+ // Keep the current map mode when opening a marker-only country.
  atlasRender(Number(id));
  document.getElementById('info').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
