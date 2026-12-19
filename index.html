@@ -498,7 +498,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 <input id="country-search" list="country-list" placeholder="国名を入力（例：日本）">
 <datalist id="country-list"></datalist>
 <button id="search-button" onclick="searchCountry()">検索</button>
-<button type="button" onclick="openCountryById(702)">シンガポール</button>
+
 </div>
 
 <div id="climate-status"></div>
@@ -1748,7 +1748,7 @@ function drawMicroCountryDots(){
   const xy=projection([lon,lat]);if(!xy)return;
   const g=layer.append('g').attr('class','micro-country-dot').attr('transform',`translate(${xy[0]},${xy[1]})`).attr('role','button').attr('tabindex',0).attr('aria-label',name+'の情報を開く');
   g.append('circle').attr('r',8).attr('fill','transparent').attr('stroke','none');
-  g.append('circle').attr('r',3.8).attr('fill','#25a56b').attr('stroke','#ffffff').attr('stroke-width',1.8).style('pointer-events','none');
+  g.append('circle').attr('r',2.7).attr('fill','#a8d5a2').attr('stroke','#ffffff').attr('stroke-width',1.15).style('pointer-events','none');
   g.append('title').text(name);
   const activate=e=>{e.stopPropagation();openCountryById(id);};
   g.on('click',activate).on('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(e);}});
