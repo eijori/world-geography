@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -548,7 +549,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 </div>
 </div>
 
-<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>実際のプレート境界を赤い線で表示します。収束・発散・横ずれの正確な分類は今後対応します。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。境界の種類の正確な色分けは未対応です。</p></div>
+<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>灰：PB2002の全境界（種類未分類）。赤：狭まる境界、青：広がる境界、紫：ずれる境界（色付きは代表区間のみ）。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002全境界は灰色で、3色の境界は代表区間の模式表示です。</p></div>
 <div id="currents-legend" class="legend-box">
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
@@ -1794,15 +1795,25 @@ function drawPlateOverlay(){
  mapGroup.selectAll('.plates-layer,.plate-name-layer').remove();
  if(currentMode!=='plates')return;
  const g=mapGroup.append('g').attr('class','plates-layer').attr('pointer-events','none');
- if(!plateGeo){
-  if(!plateError)loadPlateGeo();
-  document.getElementById('mode-message').textContent=plateError?'実際のプレート境界を読み込めませんでした。通信環境を確認して再度選択してください。':'実際のプレート境界データを読み込み中…';
-  return;
- }
- // Bird PB2002: real coordinate-based boundary geometry; same projection as countries.
- g.selectAll('path').data(plateGeo.features).enter().append('path')
- .attr('d',d=>path(d)).attr('fill','none').attr('stroke','#b94440')
- .attr('stroke-width',1.45).attr('stroke-opacity',.92).attr('stroke-linejoin','round');
+ // PB2002 full boundaries: neutral background, not falsely classified as convergent.
+ if(plateGeo){
+  g.selectAll('path.plate-real').data(plateGeo.features).enter().append('path')
+   .attr('class','plate-real').attr('d',d=>path(d)).attr('fill','none')
+   .attr('stroke','#64748b').attr('stroke-width',1.25).attr('stroke-opacity',.7);
+ }else if(!plateError){loadPlateGeo();}
+ // Geographic reference paths for clearly identifiable boundary types.
+ // These are illustrative sections, not a classification of the entire PB2002 dataset.
+ const colors={'収束':'#dc3e3e','発散':'#0878c5','横ずれ':'#8b49c5'};
+ plateLines.forEach(([kind,points])=>{
+  const coords=points.map(p=>projection(p)).filter(Boolean);
+  if(coords.length<2)return;
+  const shape=d3.line().curve(d3.curveCatmullRom.alpha(.3))(coords);
+  g.append('path').attr('d',shape).attr('fill','none')
+   .attr('stroke','#ffffff').attr('stroke-width',4.6).attr('stroke-opacity',.9);
+  g.append('path').attr('d',shape).attr('fill','none')
+   .attr('stroke',colors[kind]).attr('stroke-width',2.8)
+   .attr('stroke-dasharray',kind==='横ずれ'?'7 4':null);
+ });
  drawPlateLabels();
 }
 function drawPlateLabels(){
