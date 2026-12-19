@@ -548,7 +548,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 </div>
 </div>
 
-<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>灰：PB2002の全境界（種類未分類）。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線と矢印は代表区間の模式表示）。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002全境界は灰色で、3色の境界は代表区間の模式表示です。</p></div>
+<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>灰：PB2002の全境界（種類未分類）。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線はPB2002境界点へ近接補正した代表区間、矢印は模式表示）。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002全境界は灰色で、3色の境界は代表区間の模式表示です。</p></div>
 <div id="currents-legend" class="legend-box">
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
@@ -1805,8 +1805,12 @@ function drawPlateOverlay(){
  const colors={'収束':'#245bd6','発散':'#e23b3b','横ずれ':'#25b84c'};
  plateLines.forEach(([kind,points])=>{
   const coords=points.map(p=>projection(p)).filter(Boolean);
+    // Snap representative sections to the nearest PB2002 boundary vertices where within 2.5 degrees.
+    const real=[];
+    if(plateGeo?.features){for(const f of plateGeo.features){const geom=f.geometry;if(!geom)continue;const lines=geom.type==='LineString'?[geom.coordinates]:geom.type==='MultiLineString'?geom.coordinates:[];for(const line of lines)for(const q of line){if(Array.isArray(q)&&q.length>=2)real.push(q);}}}
+    const snapped=points.map(q=>{let best=q,dist=2.5*2.5;for(const r of real){const dx=(r[0]-q[0])*Math.cos(q[1]*Math.PI/180),dy=r[1]-q[1],d=dx*dx+dy*dy;if(d<dist){dist=d;best=r;}}return projection(best);});
   if(coords.length<2)return;
-  const shape=d3.line().curve(d3.curveCatmullRom.alpha(.3))(coords);
+  const shape=d3.line().curve(d3.curveCatmullRom.alpha(.3))(real.length?snapped:coords);
   g.append('path').attr('d',shape).attr('fill','none')
    .attr('stroke','#ffffff').attr('stroke-width',4.6).attr('stroke-opacity',.9);
   g.append('path').attr('d',shape).attr('fill','none')
