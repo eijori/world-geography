@@ -497,6 +497,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 <input id="country-search" list="country-list" placeholder="国名を入力（例：日本）">
 <datalist id="country-list"></datalist>
 <button id="search-button" onclick="searchCountry()">検索</button>
+<button type="button" onclick="openCountryById(702)">シンガポール</button>
 </div>
 
 <div id="climate-status"></div>
@@ -1632,6 +1633,20 @@ d3.json(
 国名検索
 ========================= */
 
+function openCountryById(id){
+ const country=worldData.find(d=>Number(d.id)===Number(id));
+ if(country){openCountry(country);return;}
+ // 小さな島国は110m地図にポリゴンがない場合がある。国別情報を直接開く。
+ const name=countryNames[id]||'国名確認中';
+ currentCountry={id:Number(id)};
+ document.getElementById('country-name').textContent=name;
+ const badge=document.getElementById('map-selected-country-name');
+ badge.textContent='選択中：'+name;badge.classList.add('visible');
+ document.getElementById('info').classList.remove('hidden');
+ if(currentMode!=='normal')changeMode('normal');
+ atlasRender(Number(id));
+ document.getElementById('info').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 function searchCountry(){
 
  const name=document.getElementById("country-search").value.trim();
@@ -1648,7 +1663,7 @@ function searchCountry(){
   d=>Number(d.id)===Number(entry[0])
  );
 
- if(country)openCountry(country);
+ if(country)openCountry(country);else openCountryById(Number(entry[0]));
 }
 
 
