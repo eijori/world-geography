@@ -113,7 +113,7 @@ svg{
 }
 .country{
  stroke:#ffffff;
- stroke-width:.65px;
+ stroke-width:1px;
  cursor:pointer;
 }
 .country:hover{filter:brightness(.94)}
@@ -121,6 +121,8 @@ svg{
 .selected-country{
  stroke:#163d29!important;
  stroke-width:2px!important;
+ stroke-linejoin:round;
+ vector-effect:non-scaling-stroke;
 }
 .country.image-country{
  pointer-events:all;
@@ -2072,6 +2074,8 @@ function openCountry(country){
 
  mapGroup.selectAll(".country")
   .classed("selected-country",d=>Number(d.id)===id);
+ mapGroup.selectAll(".country.selected-country").raise();
+ refreshWorldWrap();
 
  const bounds=getFocusBounds(country);
 
