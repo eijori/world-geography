@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -548,7 +549,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 </div>
 </div>
 
-<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>赤：収束境界　青：発散境界　紫：横ずれ境界。参考画像を薄く重ね、境界の3種類は国の地図と同じ緯度・経度で描画しています。少し拡大するとプレート名が出ます。</p><p class="source-note">画像出典：Eric Gaba（Sting）, Wikimedia Commons, CC BY-SA 2.5。元画像を緯度帯ごとにメルカトル図法から正距円筒図法へ変換しています。元画像の地理範囲に起因する残差はあります。境界線は国の地図に合わせた代表的な模式線で、全境界を網羅しません。</p></div>
+<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>赤：収束境界　青：発散境界　紫：横ずれ境界。地図と同じ座標系のSVGレイヤーで3種類の境界を描画しています。少し拡大するとプレート名が出ます。</p><p class="source-note">画像出典：Eric Gaba（Sting）, Wikimedia Commons, CC BY-SA 2.5。プレート境界を地図と同じ正距円筒図法のSVGレイヤーに描画します。代表的な境界のみの模式図です。境界線は国の地図に合わせた代表的な模式線で、全境界を網羅しません。</p></div>
 <div id="currents-legend" class="legend-box">
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
@@ -1784,33 +1785,12 @@ function drawPlateOverlay(){
  mapGroup.selectAll('.plates-layer').remove();
  if(currentMode!=='plates')return;
  const g=mapGroup.append('g').attr('class','plates-layer').attr('pointer-events','none');
- // Mercator image is geographically reprojected to the site's equirectangular map.
- // The original source covers approximately 85 N to 85 S; 1-degree strips keep coastlines aligned.
- const sourceNorth=85,sourceSouth=-85;
- const merc=y=>Math.log(Math.tan(Math.PI/4+y*Math.PI/360));
- const northM=merc(sourceNorth),southM=merc(sourceSouth);
- const clipDefs=g.append('defs');
- for(let lat=-85;lat<85;lat+=1){
-  const upper=lat+1,lower=lat;
-  const yTop=projection([0,upper])[1],yBottom=projection([0,lower])[1];
-  const srcTop=(northM-merc(upper))/(northM-southM);
-  const srcBottom=(northM-merc(lower))/(northM-southM);
-  const stripH=yBottom-yTop,srcH=srcBottom-srcTop;
-  const clipId='plate-strip-'+(lat+85);
-  clipDefs.append('clipPath').attr('id',clipId).append('rect').attr('x',0).attr('y',yTop).attr('width',width).attr('height',stripH+.04);
-  g.append('image').attr('href',PLATE_IMAGE_URL).attr('x',0)
-   .attr('y',yTop-srcTop*stripH/srcH).attr('width',width).attr('height',stripH/srcH)
-   .attr('preserveAspectRatio','none').attr('clip-path','url(#'+clipId+')')
-   .attr('opacity',.62).attr('pointer-events','none');
- }
-
  const palette={'収束':'#d44f46','発散':'#2582b9','横ずれ':'#8a59a8'};
  plateLines.forEach(([kind,points])=>{
   const projected=points.map(p=>projection(p)).filter(Boolean);
-  g.append('path').attr('d',d3.line().curve(d3.curveCatmullRom.alpha(.3))(projected))
-   .attr('fill','none').attr('stroke','#fff').attr('stroke-width',3.7).attr('opacity',.85);
-  g.append('path').attr('d',d3.line().curve(d3.curveCatmullRom.alpha(.3))(projected))
-   .attr('fill','none').attr('stroke',palette[kind]).attr('stroke-width',2.2).attr('opacity',.95);
+  const shape=d3.line().curve(d3.curveCatmullRom.alpha(.3))(projected);
+  g.append('path').attr('d',shape).attr('fill','none').attr('stroke','#fff').attr('stroke-width',4);
+  g.append('path').attr('d',shape).attr('fill','none').attr('stroke',palette[kind]).attr('stroke-width',2.4);
  });
  drawPlateLabels();
 }
