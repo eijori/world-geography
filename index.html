@@ -476,6 +476,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 <button class="mode-button active" data-mode="normal" onclick="changeMode('normal')">一般</button>
 <button class="mode-button" data-mode="climate" onclick="changeMode('climate')">気候</button>
 <button class="mode-button" data-mode="terrain" onclick="changeMode('terrain')">地形</button>
+<button class="mode-button" data-mode="plates" onclick="changeMode('plates')">プレート</button>
 <button class="mode-button" data-mode="currents" onclick="changeMode('currents')">海流</button>
 <button class="mode-button" data-mode="soil" onclick="changeMode('soil')">土壌</button>
 <button class="mode-button" data-mode="religion" onclick="changeMode('religion')">宗教</button>
@@ -547,6 +548,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 </div>
 </div>
 
+<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>赤：収束境界　青：発散境界　紫：横ずれ境界。境界は学習用の概略線です。少し拡大するとプレート名が出ます。</p><p class="source-note">模式図。実際の境界は複雑で、線の位置・分類には地域差があります。</p></div>
 <div id="currents-legend" class="legend-box">
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
@@ -1764,6 +1766,48 @@ function drawMicroCountryDots(){
  });
 }
 
+
+const plateLines=[
+ ['収束',[[142,42],[145,35],[142,28],[132,19],[126,12],[124,3],[126,-8],[138,-16],[151,-27],[167,-37]]],
+ ['収束',[[-78,8],[-80,-5],[-76,-18],[-73,-30],[-75,-42],[-76,-52]]],
+ ['収束',[[-165,53],[-156,56],[-148,59],[-138,59]]],
+ ['収束',[[27,37],[40,39],[53,34],[68,35],[77,33],[86,29],[96,28],[101,25]]],
+ ['発散',[[-30,64],[-29,48],[-28,31],[-24,15],[-18,0],[-13,-15],[-13,-32],[-10,-48]]],
+ ['発散',[[43,12],[47,0],[54,-15],[65,-28],[77,-42]]],
+ ['発散',[[-111,28],[-108,17],[-107,5],[-105,-8],[-109,-23],[-113,-37],[-115,-50]]],
+ ['横ずれ',[[-124,40],[-122,35],[-119,31],[-115,28]]],
+ ['横ずれ',[[30,39],[32,40],[36,40],[41,39]]]
+];
+const plateNames=[[-145,2,'太平洋プレート'],[73,50,'ユーラシアプレート'],[-105,48,'北米プレート'],[-57,-18,'南米プレート'],[20,2,'アフリカプレート'],[82,-23,'インド・オーストラリアプレート'],[122,16,'フィリピン海プレート'],[0,-69,'南極プレート'],[-87,-17,'ナスカプレート'],[-80,18,'カリブプレート'],[43,18,'アラビアプレート'],[-104,17,'ココスプレート']];
+function drawPlateOverlay(){
+ mapGroup.selectAll('.plates-layer').remove();
+ if(currentMode!=='plates')return;
+ const g=mapGroup.append('g').attr('class','plates-layer').attr('pointer-events','none');
+ const palette={'収束':'#d44f46','発散':'#2582b9','横ずれ':'#8a59a8'};
+ plateLines.forEach(([kind,points])=>{
+  g.append('path').attr('d',d3.line().curve(d3.curveCatmullRom.alpha(.3))(points.map(p=>projection(p))))
+   .attr('fill','none').attr('stroke',palette[kind]).attr('stroke-width',2.1).attr('stroke-dasharray',kind==='横ずれ'?'5 3':null).attr('opacity',.9);
+ });
+ drawPlateLabels();
+}
+function drawPlateLabels(){
+ mapGroup.selectAll('.plate-name-layer').remove();
+ if(currentMode!=='plates'||currentZoomK<1.55)return;
+ const layer=mapGroup.append('g').attr('class','plate-name-layer').attr('pointer-events','none');
+ const k=currentZoomK;
+ const placed=[];
+ const transform=d3.zoomTransform(svg.node());
+ plateNames.forEach(([lon,lat,name])=>{
+  const p=projection([lon,lat]),q=transform.apply(p);
+  const w=name.length*12+12;
+  if(placed.some(x=>Math.abs(x[0]-q[0])<(w+x[2])/2+12&&Math.abs(x[1]-q[1])<25))return;
+  placed.push([q[0],q[1],w]);
+  layer.append('text').attr('x',p[0]).attr('y',p[1]).attr('text-anchor','middle')
+   .attr('fill','#173d54').attr('paint-order','stroke').attr('stroke','#ffffff')
+   .attr('stroke-width',3/k).style('font-size',(13/k)+'px').style('font-weight','700').text(name);
+ });
+}
+
 function drawWorld(){
 
  mapGroup.selectAll("*").remove();
@@ -1864,6 +1908,7 @@ function drawWorld(){
  if(currentMode==="terrain"){
   drawTerrainLabels();
  }
+ drawPlateOverlay();
  drawMicroCountryDots();
 }
 
@@ -2986,7 +3031,7 @@ async function changeMode(mode){
  if(!["agriculture","mining","industry"].includes(mode))document.getElementById("production-rank-panel").hidden=true;
 
  mode=String(mode||"normal").trim();
- if(!["normal","climate","terrain","currents","soil","religion",...DISTRIBUTION_MODE_KEYS].includes(mode)){
+ if(!["normal","climate","terrain","plates","currents","soil","religion",...DISTRIBUTION_MODE_KEYS].includes(mode)){
   console.warn("不明な地図モードです:",mode);
   mode="normal";
  }
@@ -3061,7 +3106,11 @@ async function changeMode(mode){
   }
  }
 
- else if(mode==="currents"){
+ else if(mode==="plates"){
+    document.getElementById("plates-legend").style.display="block";
+    message.textContent="プレート境界の模式図。拡大すると名前を表示します。";
+   }
+   else if(mode==="currents"){
 
   document.getElementById("currents-legend").style.display="block";
 
