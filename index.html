@@ -3177,6 +3177,7 @@ function atlasBasicPack(id){
 }
 
 const atlasWorldBasic={};
+const atlasBasicRemaining={"4":["カブール","ダリー語・パシュトー語","AF"],"8":["ティラナ","アルバニア語","AL"],"12":["アルジェ","アラビア語・アマジグ語","DZ"],"24":["ルアンダ","ポルトガル語","AO"],"64":["ティンプー","ゾンカ語","BT"],"68":["スクレ（政府所在地ラパス）","スペイン語・ケチュア語・アイマラ語など","BO"],"70":["サラエボ","ボスニア語・クロアチア語・セルビア語","BA"],"72":["ハボローネ","英語・ツワナ語","BW"],"100":["ソフィア","ブルガリア語","BG"],"104":["ネピドー","ビルマ語","MM"],"108":["ギテガ","キルンディ語・フランス語・英語","BI"],"112":["ミンスク","ベラルーシ語・ロシア語","BY"],"120":["ヤウンデ","フランス語・英語","CM"],"140":["バンギ","フランス語・サンゴ語","CF"],"148":["ンジャメナ","アラビア語・フランス語","TD"],"180":["キンシャサ","フランス語・リンガラ語・スワヒリ語など","CD"],"188":["サンホセ","スペイン語","CR"],"191":["ザグレブ","クロアチア語","HR"],"196":["ニコシア","ギリシャ語・トルコ語","CY"],"204":["ポルトノボ（政府所在地コトヌー）","フランス語","BJ"],"214":["サントドミンゴ","スペイン語","DO"],"232":["アスマラ","ティグリニャ語・アラビア語など","ER"],"233":["タリン","エストニア語","EE"],"242":["スバ","英語・フィジー語・フィジー・ヒンディー語","FJ"],"262":["ジブチ","アラビア語・フランス語","DJ"],"266":["リーブルビル","フランス語","GA"],"270":["バンジュール","英語","GM"],"288":["アクラ","英語","GH"],"324":["コナクリ","フランス語","GN"],"328":["ジョージタウン","英語","GY"],"332":["ポルトープランス","フランス語・ハイチ語","HT"],"340":["テグシガルパ","スペイン語","HN"],"352":["レイキャビク","アイスランド語","IS"],"376":["エルサレム（地位に国際的な争いあり）","ヘブライ語・アラビア語","IL"],"384":["ヤムスクロ（経済中心アビジャン）","フランス語","CI"],"400":["アンマン","アラビア語","JO"],"408":["平壌","朝鮮語","KP"],"414":["クウェート","アラビア語","KW"],"417":["ビシュケク","キルギス語・ロシア語","KG"],"418":["ビエンチャン","ラオス語","LA"],"422":["ベイルート","アラビア語","LB"],"428":["リガ","ラトビア語","LV"],"434":["トリポリ","アラビア語","LY"],"440":["ビリニュス","リトアニア語","LT"],"442":["ルクセンブルク","ルクセンブルク語・フランス語・ドイツ語","LU"],"450":["アンタナナリボ","マダガスカル語・フランス語","MG"],"454":["リロングウェ","英語・チェワ語","MW"],"466":["バマコ","バンバラ語などの国民言語（フランス語は作業言語）","ML"],"478":["ヌアクショット","アラビア語","MR"],"508":["マプト","ポルトガル語","MZ"],"512":["マスカット","アラビア語","OM"],"516":["ウィントフック","英語","NA"],"558":["マナグア","スペイン語","NI"],"562":["ニアメ","ハウサ語など（フランス語は作業言語）","NE"],"591":["パナマシティ","スペイン語","PA"],"598":["ポートモレスビー","英語・トクピシン・ヒリモツ語","PG"],"600":["アスンシオン","スペイン語・グアラニー語","PY"],"626":["ディリ","テトゥン語・ポルトガル語","TL"],"634":["ドーハ","アラビア語","QA"],"642":["ブカレスト","ルーマニア語","RO"],"646":["キガリ","キニアルワンダ語・英語・フランス語・スワヒリ語","RW"],"686":["ダカール","フランス語","SN"],"688":["ベオグラード","セルビア語","RS"],"694":["フリータウン","英語","SL"],"703":["ブラチスラバ","スロバキア語","SK"],"705":["リュブリャナ","スロベニア語","SI"],"706":["モガディシュ","ソマリ語・アラビア語","SO"],"716":["ハラレ","英語・ショナ語・ンデベレ語など","ZW"],"728":["ジュバ","英語","SS"],"729":["ハルツーム","アラビア語・英語","SD"],"740":["パラマリボ","オランダ語","SR"],"748":["ムババーネ（立法首都ロバンバ）","スワティ語・英語","SZ"],"760":["ダマスカス","アラビア語","SY"],"762":["ドゥシャンベ","タジク語","TJ"],"768":["ロメ","フランス語","TG"],"788":["チュニス","アラビア語","TN"],"795":["アシガバート","トルクメン語","TM"],"800":["カンパラ","英語・スワヒリ語","UG"],"807":["スコピエ","マケドニア語・アルバニア語","MK"],"854":["ワガドゥグー","モオレ語などの国民言語","BF"],"887":["サヌア（政治的分断あり）","アラビア語","YE"],"894":["ルサカ","英語","ZM"],"90":["ホニアラ","英語","SB"],"275":["ラマッラー（行政中心）・東エルサレム（首都と主張）","アラビア語","PS"]};
 function atlasWorldBasicPack(id){
  const b=atlasWorldBasic[id];if(!b)return null;
  const flag=b.code?[...b.code].map(c=>String.fromCodePoint(127397+c.charCodeAt(0))).join(''):'';
@@ -3328,7 +3329,7 @@ const atlasLiveIndicators=[
 ];
 function atlasLoadMeta(){
  if(atlasLiveCache.meta)return atlasLiveCache.meta;
- atlasLiveCache.meta=fetch('https://raw.githubusercontent.com/mledoze/countries/master/countries.json')
+ atlasLiveCache.meta=fetch('https://raw.githubusercontent.com/mledoze/countries/master/countries.json',{signal:AbortSignal.timeout(6000)})
   .then(r=>{if(!r.ok)throw Error('country metadata HTTP '+r.status);return r.json();})
   .then(rows=>{const out={};(rows||[]).forEach(c=>{const n=Number(c.ccn3);if(Number.isFinite(n))out[n]=c;});return out;})
   .catch(e=>{console.warn('国別基本データを取得できません',e);return {};});
@@ -3592,6 +3593,7 @@ async function atlasRender(id){
  if(atlasOffline[id])base=atlasOfflinePack(id);
  else if(atlasBasicMore[id])base=atlasBasicPack(id);
  else if(atlasWorldBasic[id])base=atlasWorldBasicPack(id);
+   else if(atlasBasicRemaining[id]){const b=atlasBasicRemaining[id];base={rc:{capital:[b[0]],languages:{main:b[1]},cca2:b[2],flag:[...b[2]].map(c=>String.fromCodePoint(127397+c.charCodeAt(0))).join('')},entries:[],trend:[]};}
  let rc=base?.rc||{};
  let entries=base?.entries||[];
  let trend=base?.trend||[];
@@ -3659,7 +3661,7 @@ async function atlasRender(id){
  ${atlasCard('👥 人口・人口動態',basePopulation+wbNote)}
  ${atlasCard('💰 経済',atlasMetric(d,'gni',' US$')+atlasMetric(d,'gniPc',' US$')+atlasMetric(d,'gdp',' US$')+atlasMetric(d,'gdpPc',' US$')+economyExtra+wbNote)}
  ${atlasCard('🏭 第一次・第二次・第三次産業の就業者割合',atlasPie(emp)+`<small>就業者に占める割合。各指標の公表年を確認してください。第三次産業は統計値がない場合に限り100%から差し引いた概数です。</small>`)}
- ${atlasCard('🚢 貿易・農業・工業の代表例',`<div id="atlas-trade-live">${atlasTradeCard(id)}<p class="atlas-data-note">UN Comtradeの公開プレビューを確認中です……</p></div>`)}
+ ${atlasCard('🚢 貿易・農業・工業の代表例',`<div id="atlas-trade-live">${atlasTradeCard(id)}<p class="atlas-data-note">UN Comtradeの公開プレビューを確認中です（取得できない場合は代表例を表示）。</p></div>`)}
  ${atlasCard('🕌 宗教構成比',`<div id="atlas-religion-live">${atlasReligionCard(id)}<p class="atlas-data-note">Pew Research Center / Our World in Dataの2020年推計を確認中です……</p></div>`)}
  ${atlasCard('⚡ 発電電力量の構成',atlasElectricityLiveCard(d,id))}
  ${atlasCard('📜 独立・エネルギー・国際機関',atlasExtraCard(id))}
