@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -549,7 +548,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 </div>
 </div>
 
-<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>灰：PB2002の全境界（種類未分類）。赤：狭まる境界、青：広がる境界、紫：ずれる境界（色付きは代表区間のみ）。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002全境界は灰色で、3色の境界は代表区間の模式表示です。</p></div>
+<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>灰：PB2002の全境界（種類未分類）。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線と矢印は代表区間の模式表示）。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002全境界は灰色で、3色の境界は代表区間の模式表示です。</p></div>
 <div id="currents-legend" class="legend-box">
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
@@ -1803,7 +1802,7 @@ function drawPlateOverlay(){
  }else if(!plateError){loadPlateGeo();}
  // Geographic reference paths for clearly identifiable boundary types.
  // These are illustrative sections, not a classification of the entire PB2002 dataset.
- const colors={'収束':'#dc3e3e','発散':'#0878c5','横ずれ':'#8b49c5'};
+ const colors={'収束':'#245bd6','発散':'#e23b3b','横ずれ':'#25b84c'};
  plateLines.forEach(([kind,points])=>{
   const coords=points.map(p=>projection(p)).filter(Boolean);
   if(coords.length<2)return;
