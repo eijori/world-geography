@@ -548,7 +548,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 </div>
 </div>
 
-<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>赤：収束境界　青：発散境界　紫：横ずれ境界。地図と同じ座標系のSVGレイヤーで3種類の境界を描画しています。少し拡大するとプレート名が出ます。</p><p class="source-note">画像出典：Eric Gaba（Sting）, Wikimedia Commons, CC BY-SA 2.5。プレート境界を地図と同じ正距円筒図法のSVGレイヤーに描画します。代表的な境界のみの模式図です。境界線は国の地図に合わせた代表的な模式線で、全境界を網羅しません。</p></div>
+<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>実際のプレート境界を赤い線で表示します。収束・発散・横ずれの正確な分類は今後対応します。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。境界の種類の正確な色分けは未対応です。</p></div>
 <div id="currents-legend" class="legend-box">
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
@@ -1780,21 +1780,29 @@ const plateLines=[
  ['横ずれ',[[30,39],[32,40],[36,40],[41,39]]]
 ];
 const plateNames=[[-145,2,'太平洋プレート'],[73,50,'ユーラシアプレート'],[-105,48,'北米プレート'],[-57,-18,'南米プレート'],[20,2,'アフリカプレート'],[82,-23,'インド・オーストラリアプレート'],[122,16,'フィリピン海プレート'],[0,-69,'南極プレート'],[-87,-17,'ナスカプレート'],[-80,18,'カリブプレート'],[43,18,'アラビアプレート'],[-104,17,'ココスプレート']];
+const PLATE_GEO_URL='https://raw.githubusercontent.com/fraxen/tectonicplates/master/GeoJSON/PB2002_boundaries.json';
+let plateGeo=null,platePromise=null,plateError=false;
+function loadPlateGeo(){
+ if(plateGeo||platePromise)return platePromise||Promise.resolve(plateGeo);
+ platePromise=fetch(PLATE_GEO_URL).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();})
+ .then(j=>{if(!Array.isArray(j.features))throw Error('Invalid GeoJSON');plateGeo=j;plateError=false;return j;})
+ .catch(e=>{plateError=true;console.warn('プレート境界を取得できません',e);return null;})
+ .finally(()=>{platePromise=null;if(currentMode==='plates')drawPlateOverlay();});
+ return platePromise;
+}
 function drawPlateOverlay(){
- mapGroup.selectAll('.plates-layer').remove();
+ mapGroup.selectAll('.plates-layer,.plate-name-layer').remove();
  if(currentMode!=='plates')return;
  const g=mapGroup.append('g').attr('class','plates-layer').attr('pointer-events','none');
- const palette={'収束':'#d44f46','発散':'#2582b9','横ずれ':'#8a59a8'};
- // Raster-like illustrated layer is drawn from projected geographic coordinates.
- // Unlike the previous external bitmap, its geometry uses the exact country-map projection.
- plateLines.forEach(([kind,points])=>{
-  const projected=points.map(p=>projection(p)).filter(Boolean);
-  const d=d3.line().curve(d3.curveCatmullRom.alpha(.3))(projected);
-  g.append('path').attr('d',d).attr('fill','none').attr('stroke',palette[kind])
-   .attr('stroke-width',13).attr('stroke-opacity',.16);
-  g.append('path').attr('d',d).attr('fill','none').attr('stroke','#fff').attr('stroke-width',4);
-  g.append('path').attr('d',d).attr('fill','none').attr('stroke',palette[kind]).attr('stroke-width',2.7);
- });
+ if(!plateGeo){
+  if(!plateError)loadPlateGeo();
+  document.getElementById('mode-message').textContent=plateError?'実際のプレート境界を読み込めませんでした。通信環境を確認して再度選択してください。':'実際のプレート境界データを読み込み中…';
+  return;
+ }
+ // Bird PB2002: real coordinate-based boundary geometry; same projection as countries.
+ g.selectAll('path').data(plateGeo.features).enter().append('path')
+ .attr('d',d=>path(d)).attr('fill','none').attr('stroke','#b94440')
+ .attr('stroke-width',1.45).attr('stroke-opacity',.92).attr('stroke-linejoin','round');
  drawPlateLabels();
 }
 function drawPlateLabels(){
@@ -3034,7 +3042,7 @@ function showDistributionInfo(point,category){
 }
 
 async function changeMode(mode){
- setTimeout(drawMicroCountryDots,0);
+ 
  if(!["agriculture","mining","industry"].includes(mode))document.getElementById("production-rank-panel").hidden=true;
 
  mode=String(mode||"normal").trim();
@@ -3116,7 +3124,7 @@ async function changeMode(mode){
 
  else if(mode==="plates"){
     document.getElementById("plates-legend").style.display="block";
-    message.textContent="プレート境界の模式図。拡大すると名前を表示します。";
+    message.textContent="プレート境界を読み込みます。拡大すると名前を表示します。";
    }
    else if(mode==="currents"){
 
@@ -3154,7 +3162,7 @@ async function changeMode(mode){
 
 
  currentMode=mode;
- if(mode==="plates")requestAnimationFrame(drawPlateOverlay);
+ 
 
  /* 農業・鉱業・工業モードでは品目別の生産上位国カードを表示 */
  if(isDistributionMode(currentMode)){
