@@ -552,7 +552,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#e23b3b"></span>広がる境界（発散）</div>
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#2463d6"></span>狭まる境界（収束）</div>
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#27b94d"></span>ずれる境界（横ずれ）</div>
-<div class="plate-legend-row"><span class="plate-swatch" style="background:#748394"></span>種類未分類</div></div><p>灰：PB2002の全境界（種類未分類）。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線はPB2002境界線の実際の区間に一致します。境界の種類は代表区間に基づく暫定分類です）。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002の実際の線分を色分けします。種類の判定は代表区間への近さによる暫定分類で、地質学的に全区間を検証したものではありません。</p></div>
+<div class="plate-legend-row"><span class="plate-swatch" style="background:#748394"></span>種類未分類</div></div><p>薄い背景色：各プレートの領域（PB2002）。灰：種類未分類の境界。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線はPB2002境界線の実際の区間に一致します。境界の種類は代表区間に基づく暫定分類です）。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002のプレート領域を淡色で塗り、実際の境界線分を色分けします。種類の判定は代表区間への近さによる暫定分類で、地質学的に全区間を検証したものではありません。</p></div>
 <div id="currents-legend" class="legend-box">
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
@@ -1794,10 +1794,28 @@ function loadPlateGeo(){
  .finally(()=>{platePromise=null;if(currentMode==='plates')drawPlateOverlay();});
  return platePromise;
 }
+
+const PLATE_AREA_URL='https://raw.githubusercontent.com/fraxen/tectonicplates/master/GeoJSON/PB2002_plates.json';
+const plateAreaColors=['#edc9dd','#b7dff0','#c6e8c5','#f9dfb5','#d6c9f2','#bfe7dd','#f0d1b5','#d4e4ae','#f4d4ec','#c7d8f4'];
+let plateAreaGeo=null,plateAreaPending=false,plateAreaError=false;
+async function loadPlateAreas(){
+ if(plateAreaGeo||plateAreaPending||plateAreaError)return;
+ plateAreaPending=true;
+ try{const r=await fetch(PLATE_AREA_URL);if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j.features))throw Error('Invalid plates');plateAreaGeo=j;}
+ catch(e){plateAreaError=true;console.warn('プレート領域を取得できません',e);}
+ finally{plateAreaPending=false;if(currentMode==='plates')drawPlateOverlay();}
+}
+
 function drawPlateOverlay(){
  mapGroup.selectAll('.plates-layer,.plate-name-layer').remove();
  if(currentMode!=='plates')return;
  const g=mapGroup.append('g').attr('class','plates-layer').attr('pointer-events','none');
+ // Plate areas from PB2002 plate polygons: same map projection, subtle fills.
+ if(plateAreaGeo?.features){
+  g.selectAll('path.plate-area').data(plateAreaGeo.features).enter().append('path')
+   .attr('class','plate-area').attr('d',d=>path(d)).attr('fill',(d,i)=>plateAreaColors[i%plateAreaColors.length])
+   .attr('fill-opacity',.24).attr('stroke','none');
+ }else if(!plateAreaError)loadPlateAreas();
  const colors={'収束':'#2463d6','発散':'#e23b3b','横ずれ':'#27b94d'};
  if(plateGeo?.features){
   // Exact alignment: colored segments are taken directly from PB2002 geometry,
@@ -1843,7 +1861,7 @@ function drawPlateOverlay(){
 }
 function drawPlateLabels(){
  mapGroup.selectAll('.plate-name-layer').remove();
- if(currentMode!=='plates'||currentZoomK<1.55)return;
+ if(currentMode!=='plates'||currentZoomK<1.35)return;
  const layer=mapGroup.append('g').attr('class','plate-name-layer').attr('pointer-events','none');
  const k=currentZoomK;
  const placed=[];
