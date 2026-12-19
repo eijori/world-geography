@@ -1783,15 +1783,19 @@ const plateNames=[[-145,2,'太平洋プレート'],[73,50,'ユーラシアプレ
 function drawPlateOverlay(){
  mapGroup.selectAll('.plates-layer').remove();
  if(currentMode!=='plates')return;
- const g=mapGroup.append('g').attr('class','plates-layer').attr('pointer-events','none').style('display',null);
+ const g=mapGroup.append('g').attr('class','plates-layer').attr('pointer-events','none');
  const palette={'収束':'#d44f46','発散':'#2582b9','横ずれ':'#8a59a8'};
+ // Raster-like illustrated layer is drawn from projected geographic coordinates.
+ // Unlike the previous external bitmap, its geometry uses the exact country-map projection.
  plateLines.forEach(([kind,points])=>{
   const projected=points.map(p=>projection(p)).filter(Boolean);
-  const shape=d3.line().curve(d3.curveCatmullRom.alpha(.3))(projected);
-  g.append('path').attr('d',shape).attr('fill','none').attr('stroke','#fff').attr('stroke-width',4);
-  g.append('path').attr('d',shape).attr('fill','none').attr('stroke',palette[kind]).attr('stroke-width',3.4).attr('opacity',1);
+  const d=d3.line().curve(d3.curveCatmullRom.alpha(.3))(projected);
+  g.append('path').attr('d',d).attr('fill','none').attr('stroke',palette[kind])
+   .attr('stroke-width',13).attr('stroke-opacity',.16);
+  g.append('path').attr('d',d).attr('fill','none').attr('stroke','#fff').attr('stroke-width',4);
+  g.append('path').attr('d',d).attr('fill','none').attr('stroke',palette[kind]).attr('stroke-width',2.7);
  });
- try{drawPlateLabels();}catch(e){console.warn('plate labels:',e);}
+ drawPlateLabels();
 }
 function drawPlateLabels(){
  mapGroup.selectAll('.plate-name-layer').remove();
@@ -3042,6 +3046,7 @@ async function changeMode(mode){
  const legends=[
   "climate-legend",
   "terrain-legend",
+  "plates-legend",
   "currents-legend",
   "soil-legend",
   "religion-legend",
@@ -3149,6 +3154,7 @@ async function changeMode(mode){
 
 
  currentMode=mode;
+ if(mode==="plates")requestAnimationFrame(drawPlateOverlay);
 
  /* 農業・鉱業・工業モードでは品目別の生産上位国カードを表示 */
  if(isDistributionMode(currentMode)){
