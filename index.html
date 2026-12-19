@@ -552,7 +552,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#e23b3b"></span>広がる境界（発散）</div>
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#2463d6"></span>狭まる境界（収束）</div>
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#27b94d"></span>ずれる境界（横ずれ）</div>
-<div class="plate-legend-row"><span class="plate-swatch" style="background:#748394"></span>種類未分類</div></div><p>薄い背景色：各プレートの領域（PB2002）。灰：種類未分類の境界。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線はPB2002境界線の実際の区間に一致します。境界の種類は代表区間に基づく暫定分類です）。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002のプレート領域を淡色で塗り、実際の境界線分を色分けします。種類の判定は代表区間への近さによる暫定分類で、地質学的に全区間を検証したものではありません。</p></div>
+<div class="plate-legend-row"><span class="plate-swatch" style="background:#748394"></span>種類未分類</div></div><p>薄い背景色：各プレートの領域（PB2002）。灰：種類未分類の境界。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線はPB2002境界線の実際の区間に一致します。境界の種類は代表区間に基づく暫定分類です）。1.35倍以上でプレート名、さらに拡大すると代表的な断層・海溝・海嶺名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002のプレート領域を淡色で塗り、実際の境界線分を色分けします。色分けの対象を代表区間から約4.2度以内へ拡張した暫定分類で、地質学的に全区間を検証したものではありません。</p></div>
 <div id="currents-legend" class="legend-box">
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
@@ -1828,7 +1828,7 @@ function drawPlateOverlay(){
    return Math.hypot(x-ax-t*dx,y-ay-t*dy);
   }
   function kindAt(p){
-   let best=1.8,kind=null;
+   let best=4.2,kind=null;
    for(const e of examples)for(let i=1;i<e.points.length;i++){
     const d=distToSegment(p,e.points[i-1],e.points[i]);
     if(d<best){best=d;kind=e.kind;}
@@ -1859,24 +1859,39 @@ function drawPlateOverlay(){
  // Motion arrows are schematic, not measured vectors.
  drawPlateLabels();
 }
+const famousFaultLabels=[
+ [-119.5,35.5,'サンアンドレアス断層',2.2],[-73,-20,'ペルー・チリ海溝',2.0],
+ [143,39,'日本海溝',2.0],[140,32,'伊豆・小笠原海溝',2.8],
+ [94,13,'スンダ海溝',2.3],[26,39,'北アナトリア断層',3.0],
+ [36,1,'東アフリカ大地溝帯',2.1],[30,0,'東アフリカリフト',3.4],
+ [-29,28,'大西洋中央海嶺',1.8],[-111,12,'東太平洋海膨',2.0],
+ [175,-39,'アルパイン断層',3.0],[-154,56,'アリューシャン海溝',2.4]
+];
 function drawPlateLabels(){
  mapGroup.selectAll('.plate-name-layer').remove();
  if(currentMode!=='plates'||currentZoomK<1.35)return;
  const layer=mapGroup.append('g').attr('class','plate-name-layer').attr('pointer-events','none');
- const k=currentZoomK;
- const placed=[];
- const transform=d3.zoomTransform(svg.node());
- plateNames.forEach(([lon,lat,name])=>{
-  const p=projection([lon,lat]),q=transform.apply(p);
-  const w=name.length*12+12;
-  if(placed.some(x=>Math.abs(x[0]-q[0])<(w+x[2])/2+12&&Math.abs(x[1]-q[1])<25))return;
-  placed.push([q[0],q[1],w]);
-  layer.append('text').attr('x',p[0]).attr('y',p[1]).attr('text-anchor','middle')
-   .attr('fill','#173d54').attr('paint-order','stroke').attr('stroke','#ffffff')
-   .attr('stroke-width',3/k).style('font-size',(13/k)+'px').style('font-weight','700').text(name);
- });
+ const k=currentZoomK, t=d3.zoomTransform(svg.node()), occupied=[];
+ const items=[...plateNames.map(v=>[v[0],v[1],v[2],1.35,'#173d54']),...famousFaultLabels.map(v=>[v[0],v[1],v[2],v[3],'#7c2d33'])];
+ items.sort((a,b)=>a[3]-b[3]);
+ for(const [lon,lat,name,minimum,color] of items){
+  if(k<minimum)continue;
+  const p=projection([lon,lat]);if(!p)continue;
+  const q=t.apply(p),font=13,wide=Array.from(name).length*font+12;
+  if(q[0]<-100||q[0]>1100||q[1]<-50||q[1]>550)continue;
+  const offsets=[[0,0],[0,-24],[0,24],[-wide*.6,0],[wide*.6,0],[0,-48],[0,48]];
+  for(const [dx,dy] of offsets){
+   const x=q[0]+dx,y=q[1]+dy,box=[x-wide/2-6,y-13,x+wide/2+6,y+9];
+   if(occupied.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3])))continue;
+   occupied.push(box);
+   layer.append('text').attr('x',p[0]+dx/k).attr('y',p[1]+dy/k)
+    .attr('text-anchor','middle').attr('fill',color).attr('paint-order','stroke')
+    .attr('stroke','#fff').attr('stroke-width',3.2/k)
+    .style('font-size',(font/k)+'px').style('font-weight','700').text(name);
+   break;
+  }
+ }
 }
-
 function drawWorld(){
 
  mapGroup.selectAll("*").remove();
