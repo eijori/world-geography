@@ -1994,6 +1994,7 @@ function drawWorld(){
  }
  drawMicroCountryDots();
  drawPlateOverlay();
+ refreshWorldWrap();
 }
 
 
@@ -2105,10 +2106,36 @@ function openCountry(country){
 拡大・縮小
 ========================= */
 
+
+/* Seamless horizontal world wrap. Clones are visual+interactive copies of the current map. */
+const WRAP_WIDTH=1000;
+let wrapUpdating=false;
+function refreshWorldWrap(){
+ mapFrame.selectAll('.world-wrap-copy').remove();
+ const originals=[...mapGroup.node().childNodes];
+ for(const offset of [-WRAP_WIDTH,WRAP_WIDTH]){
+  const copy=mapFrame.append('g').attr('class','world-wrap-copy').attr('transform',mapGroup.attr('transform')||'');
+  const shift=copy.append('g').attr('transform',`translate(${offset},0)`);
+  originals.forEach(n=>{if(n.nodeType===1 && n.tagName.toLowerCase()!=='defs')shift.node().appendChild(n.cloneNode(true));});
+  // Delegated click handling for countries in the duplicated world.
+  shift.selectAll('.country').on('click',function(event,d){
+   event.stopPropagation();
+   const id=Number(this.__data__?.id||this.getAttribute('data-country-id'));
+   const country=worldData.find(x=>Number(x.id)===id);
+   if(country)openCountry(country);
+  });
+ }
+}
+function syncWrapTransform(t){
+ mapFrame.selectAll('.world-wrap-copy').attr('transform',t);
+}
+
 const zoom=d3.zoom()
  .scaleExtent([1,18])
  .on("zoom",event=>{
   mapGroup.attr("transform",event.transform);
+    syncWrapTransform(event.transform);
+    if(Math.abs(event.transform.x)>WRAP_WIDTH*event.transform.k*1.5&&!wrapUpdating){wrapUpdating=true;const x=event.transform.x-Math.round(event.transform.x/(WRAP_WIDTH*event.transform.k))*WRAP_WIDTH*event.transform.k;svg.call(zoom.transform,d3.zoomIdentity.translate(x,event.transform.y).scale(event.transform.k));wrapUpdating=false;return;}
   currentZoomK=event.transform.k;
   updateMarkerScale();
   drawTerrainLabels();
