@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -1784,15 +1783,15 @@ const plateNames=[[-145,2,'太平洋プレート'],[73,50,'ユーラシアプレ
 function drawPlateOverlay(){
  mapGroup.selectAll('.plates-layer').remove();
  if(currentMode!=='plates')return;
- const g=mapGroup.append('g').attr('class','plates-layer').attr('pointer-events','none');
+ const g=mapGroup.append('g').attr('class','plates-layer').attr('pointer-events','none').style('display',null);
  const palette={'収束':'#d44f46','発散':'#2582b9','横ずれ':'#8a59a8'};
  plateLines.forEach(([kind,points])=>{
   const projected=points.map(p=>projection(p)).filter(Boolean);
   const shape=d3.line().curve(d3.curveCatmullRom.alpha(.3))(projected);
   g.append('path').attr('d',shape).attr('fill','none').attr('stroke','#fff').attr('stroke-width',4);
-  g.append('path').attr('d',shape).attr('fill','none').attr('stroke',palette[kind]).attr('stroke-width',2.4);
+  g.append('path').attr('d',shape).attr('fill','none').attr('stroke',palette[kind]).attr('stroke-width',3.4).attr('opacity',1);
  });
- drawPlateLabels();
+ try{drawPlateLabels();}catch(e){console.warn('plate labels:',e);}
 }
 function drawPlateLabels(){
  mapGroup.selectAll('.plate-name-layer').remove();
@@ -1912,8 +1911,8 @@ function drawWorld(){
  if(currentMode==="terrain"){
   drawTerrainLabels();
  }
- drawPlateOverlay();
  drawMicroCountryDots();
+ drawPlateOverlay();
 }
 
 
