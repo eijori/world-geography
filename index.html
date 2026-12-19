@@ -548,7 +548,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 </div>
 </div>
 
-<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>赤：収束境界　青：発散境界　紫：横ずれ境界。Wikimedia Commonsのプレート分布画像を地図に重ねています。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Eric Gaba（Sting）, Wikimedia Commons, CC BY-SA 2.5。画像の投影法とサイトの地図は完全には一致しないため、位置は参考表示です。</p></div>
+<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>赤：収束境界　青：発散境界　紫：横ずれ境界。緯度・経度から国の地図と同じ投影法でプレート境界を描画しています。少し拡大するとプレート名が出ます。</p><p class="source-note">国との位置合わせを優先した代表的な境界の模式図です。全てのプレート境界を網羅したものではありません。</p></div>
 <div id="currents-legend" class="legend-box">
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
@@ -1783,11 +1783,15 @@ const plateNames=[[-145,2,'太平洋プレート'],[73,50,'ユーラシアプレ
 function drawPlateOverlay(){
  mapGroup.selectAll('.plates-layer').remove();
  if(currentMode!=='plates')return;
- const g=mapGroup.insert('g','.country').attr('class','plates-layer').attr('pointer-events','none');
- // Wikimedia Commons detailed map is approximately equirectangular, 2:1.
- g.append('image').attr('href',PLATE_IMAGE_URL).attr('x',0).attr('y',0)
-  .attr('width',width).attr('height',height).attr('preserveAspectRatio','none')
-  .attr('opacity',.86).attr('pointer-events','none');
+ const g=mapGroup.append('g').attr('class','plates-layer').attr('pointer-events','none');
+ const palette={'収束':'#d44f46','発散':'#2582b9','横ずれ':'#8a59a8'};
+ plateLines.forEach(([kind,points])=>{
+  const projected=points.map(p=>projection(p)).filter(Boolean);
+  g.append('path').attr('d',d3.line().curve(d3.curveCatmullRom.alpha(.3))(projected))
+   .attr('fill','none').attr('stroke','#fff').attr('stroke-width',3.7).attr('opacity',.85);
+  g.append('path').attr('d',d3.line().curve(d3.curveCatmullRom.alpha(.3))(projected))
+   .attr('fill','none').attr('stroke',palette[kind]).attr('stroke-width',2.2).attr('opacity',.95);
+ });
  drawPlateLabels();
 }
 function drawPlateLabels(){
