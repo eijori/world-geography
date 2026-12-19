@@ -548,7 +548,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 </div>
 </div>
 
-<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>赤：収束境界　青：発散境界　紫：横ずれ境界。境界は学習用の概略線です。少し拡大するとプレート名が出ます。</p><p class="source-note">模式図。実際の境界は複雑で、線の位置・分類には地域差があります。</p></div>
+<div id="plates-legend" class="legend-box"><h3>地球の主なプレート</h3><p>赤：収束境界　青：発散境界　紫：横ずれ境界。Wikimedia Commonsのプレート分布画像を地図に重ねています。少し拡大するとプレート名が出ます。</p><p class="source-note">出典：Eric Gaba（Sting）, Wikimedia Commons, CC BY-SA 2.5。画像の投影法とサイトの地図は完全には一致しないため、位置は参考表示です。</p></div>
 <div id="currents-legend" class="legend-box">
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
@@ -1767,6 +1767,7 @@ function drawMicroCountryDots(){
 }
 
 
+const PLATE_IMAGE_URL='https://commons.wikimedia.org/wiki/Special:FilePath/Tectonic_plates_boundaries_detailed-en.svg?width=1920';
 const plateLines=[
  ['収束',[[142,42],[145,35],[142,28],[132,19],[126,12],[124,3],[126,-8],[138,-16],[151,-27],[167,-37]]],
  ['収束',[[-78,8],[-80,-5],[-76,-18],[-73,-30],[-75,-42],[-76,-52]]],
@@ -1782,12 +1783,11 @@ const plateNames=[[-145,2,'太平洋プレート'],[73,50,'ユーラシアプレ
 function drawPlateOverlay(){
  mapGroup.selectAll('.plates-layer').remove();
  if(currentMode!=='plates')return;
- const g=mapGroup.append('g').attr('class','plates-layer').attr('pointer-events','none');
- const palette={'収束':'#d44f46','発散':'#2582b9','横ずれ':'#8a59a8'};
- plateLines.forEach(([kind,points])=>{
-  g.append('path').attr('d',d3.line().curve(d3.curveCatmullRom.alpha(.3))(points.map(p=>projection(p))))
-   .attr('fill','none').attr('stroke',palette[kind]).attr('stroke-width',2.1).attr('stroke-dasharray',kind==='横ずれ'?'5 3':null).attr('opacity',.9);
- });
+ const g=mapGroup.insert('g','.country').attr('class','plates-layer').attr('pointer-events','none');
+ // Wikimedia Commons detailed map is approximately equirectangular, 2:1.
+ g.append('image').attr('href',PLATE_IMAGE_URL).attr('x',0).attr('y',0)
+  .attr('width',width).attr('height',height).attr('preserveAspectRatio','none')
+  .attr('opacity',.86).attr('pointer-events','none');
  drawPlateLabels();
 }
 function drawPlateLabels(){
