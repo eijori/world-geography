@@ -1838,26 +1838,13 @@ function drawPlateOverlay(){
    }
    return kind;
   }
-  const features=plateGeo.features;
-  const linePath=d3.geoPath().projection(projection);
-  features.forEach(f=>{
-   const geo=f.geometry;if(!geo)return;
-   const lines=geo.type==='LineString'?[geo.coordinates]:geo.type==='MultiLineString'?geo.coordinates:[];
-   for(const line of lines){
-    if(line.length<2)continue;
-    for(let i=1;i<line.length;i++){
-     const a=line[i-1],b=line[i];
-     if(Math.abs(a[0]-b[0])>180)continue;
-     const midpoint=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-     const kind=kindAt(midpoint);
-     const shape=linePath({type:'LineString',coordinates:[a,b]});
-     if(!shape)continue;
-     g.append('path').attr('d',shape).attr('fill','none')
-      .attr('stroke',kind?colors[kind]:'#748394').attr('stroke-width',kind?2.8:1.1)
-      .attr('stroke-opacity',kind?1:.65);
-    }
-   }
-  });
+  const buckets={'収束':[],'発散':[],'横ずれ':[],other:[]};
+  function distance(p,a,b){const c=Math.cos(p[1]*Math.PI/180);const x=p[0]*c,y=p[1],ax=a[0]*c,ay=a[1],bx=b[0]*c,by=b[1];const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-ax-t*dx,y-ay-t*dy);}
+  function classify(p){let best=4.2,kind='other';for(const e of examples)for(let j=1;j<e.points.length;j++){const d=distance(p,e.points[j-1],e.points[j]);if(d<best){best=d;kind=e.kind;}}return kind;}
+  const geoPath=d3.geoPath().projection(projection);
+  for(const f of plateGeo.features){const geo=f.geometry;if(!geo)continue;const lines=geo.type==='LineString'?[geo.coordinates]:geo.type==='MultiLineString'?geo.coordinates:[];for(const line of lines){for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i];if(Math.abs(a[0]-b[0])>180)continue;const kind=classify([(a[0]+b[0])/2,(a[1]+b[1])/2]);const d=geoPath({type:'LineString',coordinates:[a,b]});if(d)buckets[kind].push(d);}}}
+  for(const [kind,parts] of Object.entries(buckets)){if(!parts.length)continue;g.append('path').attr('d',parts.join('')).attr('fill','none').attr('stroke',colors[kind]||'#748394').attr('stroke-width',kind==='other'?1.1:2.8).attr('stroke-opacity',kind==='other'?.65:1);}
+
  }else if(!plateError){loadPlateGeo();}
  // Motion arrows are schematic, not measured vectors.
  drawPlateLabels();
@@ -1945,6 +1932,7 @@ function drawWorld(){
 
   })
   .attr("d",path)
+  .attr("data-country-id",d=>d.id)
   .attr("fill",d=>getCountryFill(d))
   .on("click",(event,d)=>{
    if(isDistributionMode(currentMode)&&currentDistributionRegion==="world"){
@@ -2126,7 +2114,9 @@ function refreshWorldWrap(){
   clone.removeAttribute('id');clone.removeAttribute('transform');
   // All layers including climate/terrain images, plate fills, ocean currents,
   // agriculture backgrounds and plot markers are copied as one complete map.
+  if(currentMode==='plates')d3.select(clone).selectAll('.plates-layer').remove();
   shift.node().appendChild(clone);
+  if(currentMode==='plates'){const plate=original.querySelector('.plates-layer');if(plate){if(!plate.id)plate.id='plate-master-layer';shift.append('use').attr('href','#plate-master-layer');}}
   const copied=d3.select(clone);
   copied.selectAll('.country').on('click',function(event){
    event.stopPropagation();
