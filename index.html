@@ -2066,9 +2066,36 @@ function openCountry(country){
  mapGroup.selectAll(".country.selected-country").raise();
  refreshWorldWrap();
 
- // Keep the current world copy in view when a country is tapped.
- // Do not automatically zoom back to the original map.
+ const bounds=getFocusBounds(country);
 
+ const minX=bounds[0][0],minY=bounds[0][1];
+ const maxX=bounds[1][0],maxY=bounds[1][1];
+
+ const centerX=(minX+maxX)/2;
+ const centerY=(minY+maxY)/2;
+
+ const regionWidth=Math.max((maxX-minX)*1.7,40);
+ const regionHeight=Math.max((maxY-minY)*1.7,30);
+
+ const scale=Math.min(
+  12,
+  width*.85/regionWidth,
+  height*.85/regionHeight
+ );
+
+ const activeCopy=window.lastTappedWorldOffset||0;
+ const focusedCenterX=centerX+activeCopy;
+ window.lastTappedWorldOffset=0;
+ const transform=d3.zoomIdentity
+  .translate(
+   width/2-scale*focusedCenterX,
+   height/2-scale*centerY
+  )
+  .scale(scale);
+
+ svg.transition()
+  .duration(750)
+  .call(zoom.transform,transform);
 }
 
 
@@ -2098,7 +2125,7 @@ function refreshWorldWrap(){
    event.stopPropagation();
    const id=Number(this.getAttribute('data-country-id'));
    const country=worldData.find(x=>Number(x.id)===id);
-   if(country)openCountry(country);
+   if(country){window.lastTappedWorldOffset=offset;openCountry(country);}
   });
   copied.selectAll('.micro-country-dot').on('click',function(event){
    event.stopPropagation();const id=Number(this.getAttribute('data-micro-id'));
