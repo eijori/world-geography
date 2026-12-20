@@ -3489,6 +3489,14 @@ function atlasHdiCard(id){
  const [value,rank]=item;
  return `<div class="atlas-hdi-number">${value.toFixed(3)} <small>（世界${rank}位・2023年）</small></div><div class="atlas-meter"><span style="width:${value*100}%"></span></div><p class="atlas-data-note">HDIは健康・教育・所得を組み合わせた指数（0～1）。出典：UNDP『Human Development Report 2025』、2023年値。</p>`;
 }
+function atlasPopulationEconomySnapshot(id){
+ const r=atlasOffline[Number(id)];if(!r)return '<p>2024年の人口・GDPの保存済み統計はありません。</p>';
+ const rows=[];
+ if(Number.isFinite(r.pop)&&r.pop>0)rows.push(['人口',r.pop.toLocaleString('ja-JP')+'人']);
+ if(Number.isFinite(r.gdp)&&r.gdp>0){rows.push(['名目GDP',(r.gdp/1e12).toLocaleString('ja-JP',{maximumFractionDigits:2})+'兆USドル']);
+  if(r.pop>0)rows.push(['1人当たり名目GDP',Math.round(r.gdp/r.pop).toLocaleString('ja-JP')+'USドル']);}
+ return rows.map(([k,v])=>atlasRow(k,v)).join('')+'<p class="atlas-data-note">2024年・保存済み世界銀行WDIスナップショット。1人当たりGDPはGDP÷人口で算出。</p>';
+}
 function atlasComparisonCard(id){
  const ids=Object.keys(atlasOffline).map(Number).filter(k=>atlasOffline[k]?.pop>0);
  const base=atlasOffline[Number(id)];
@@ -3928,6 +3936,7 @@ async function atlasRender(id){
  const basePopulation=atlasMetric(d,'pop','人')+atlasMetric(d,'growth','%')+atlasMetric(d,'density','人/km²')+atlasMetric(d,'fertility','人')+atlasMetric(d,'infant','‰')+atlasTrend(trend);
  const wbNote=wb?'<small>World Bank WDIから取得した最新の公表値。指標ごとに統計年が異なります。</small>':'<small>統計APIに接続できない場合は、保存済みのデータを表示します。</small>';
  target.innerHTML=`<div class="atlas-note">横のタブで分野を選び、見出しをタップして詳しく確認できます。統計年が異なる項目は個別に表示します。通信できる場合は国際統計を追加取得します。</div><div class="atlas-grid">
+ ${atlasCard('💹 人口・経済の2024年比較資料',atlasPopulationEconomySnapshot(id))}
  ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(displayName))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'面積データを確認中')}</div></div>${extraBasic}`)}
  ${atlasCard('👥 人口・人口動態',basePopulation+wbNote)}
  ${atlasCard('💰 経済',atlasMetric(d,'gni',' US$')+atlasMetric(d,'gniPc',' US$')+atlasMetric(d,'gdp',' US$')+atlasMetric(d,'gdpPc',' US$')+economyExtra+wbNote)}
