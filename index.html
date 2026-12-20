@@ -458,7 +458,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 .trade-visual-dot{width:11px;height:11px;border-radius:50%;flex:none}
 .trade-chip-list{display:flex;flex-wrap:wrap;gap:6px}
 .trade-chip{background:white;border:1px solid #d1e0d7;color:#264d3b;border-radius:7px;padding:5px 8px;font-size:13px;line-height:1.4}
-#plates-legend .plate-legend-list{display:grid;gap:8px;margin:10px 0}#plates-legend .plate-legend-row{display:flex;align-items:center;gap:9px;font-size:14px}#plates-legend .plate-swatch{width:28px;height:5px;border-radius:4px;flex:none}</style>
+#plates-legend .plate-legend-list{display:grid;gap:8px;margin:10px 0}#plates-legend .plate-legend-row{display:flex;align-items:center;gap:9px;font-size:14px}#plates-legend .plate-swatch{width:28px;height:5px;border-radius:4px;flex:none}.power-pie-layout{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:8px 0}.power-pie{width:160px;height:160px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 1px 7px #0002}.power-legend{flex:1;min-width:165px}.power-legend>div{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid #e5ebe8;font-size:13px}.power-legend strong{margin-left:auto;white-space:nowrap}.power-swatch{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none}@media(max-width:380px){.power-pie{width:138px;height:138px}}</style>
 </head>
 
 <body>
@@ -3452,12 +3452,22 @@ const atlasReligionVerified={
 function atlasReligionCard(id){const a=atlasReligionVerified[Number(id)];if(!a)return '<p>宗教割合の実統計は未収録です。</p>';return a.slice().sort((x,y)=>y[1]-x[1]).map(([name,v])=>`<div style="margin:9px 0"><div>${atlasEsc(name)} <b>${v.toFixed(1)}%</b></div><div style="background:#e9eeec;border-radius:8px;height:12px"><div style="background:#169c71;width:${v}%;height:100%;border-radius:8px"></div></div></div>`).join('')+'<small>2020年推計：Pew Research Center。1%未満等の分類は一部省略。</small>';}
 
 const atlasRenewable2024={"392":22.94,"156":33.7,"356":19.81,"76":87.33,"276":58.64,"250":27.18,"124":64.27,"36":35.08,"360":18.09,"4":86.87,"8":100,"12":1.07,"24":73.7,"32":34.38,"51":31.89,"40":86.22,"31":11.75,"48":0.26,"50":1.89,"52":9.01,"112":3.08,"56":35.23,"84":87.23,"204":3.96,"64":100,"68":34.0,"70":40.35,"72":0.29,"96":0.18,"100":29.92,"854":17.16,"108":75.51,"116":35.66,"120":73.14,"140":100,"148":5.41,"152":70.04,"170":61.34,"174":0,"178":20.88,"188":99.91,"191":73.45,"192":4.01,"196":24.01,"203":16.89,"180":100,"208":89.19,"262":35,"214":18.85,"218":72.44,"818":11.2,"222":90.81,"226":26.85,"232":11.11,"233":55.75,"748":96.72,"231":100,"242":63.48,"246":55.86,"266":35.38,"270":0,"268":79.83,"288":36.22,"300":49.23,"320":68.33,"324":75.19,"328":2.9,"332":18.6,"340":55.45,"348":31.47,"352":100,"364":5.32,"368":1.62,"372":46.53,"376":13.81,"380":50.17,"388":12.6,"400":24.08,"398":15.21,"404":91.48,"414":2.24,"417":88.78,"418":76.72,"428":73.46,"422":43.82,"426":100,"430":54.39,"434":0.03,"440":84.3,"442":90.73,"450":42.39,"454":95.63,"458":20.37,"462":7.06};
+const atlasElectricityDetailed={};
 function atlasElectricityCard(id){
  const v=atlasRenewable2024[Number(id)];
- if(v===undefined)return '<p>発電構成の比較可能な数値は未収録です。</p>';
- const other=Math.round((100-v)*100)/100;
- return `<div style="margin:8px 0"><b>再生可能エネルギー ${v.toFixed(1)}%</b> ／ その他 ${other.toFixed(1)}%<div role="img" aria-label="再生可能エネルギー ${v.toFixed(1)}%、その他 ${other.toFixed(1)}%" style="display:flex;height:22px;border-radius:8px;overflow:hidden;margin-top:9px"><span style="width:${v}%;background:#0b9f71"></span><span style="flex:1;background:#9ca3af"></span></div></div><small>発電電力量に占める割合（2024年）。出典：Our World in Data / Ember。その他には化石燃料・原子力などを含みます。個別電源の内訳ではありません。</small>`;
+ const data=atlasElectricityDetailed[Number(id)];
+ if(data){
+  const labels=['火力（化石燃料）','水力','原子力','その他再生可能エネルギー','その他'];
+  const colors=['#e18a55','#398fc2','#a678c7','#38aa76','#9ca3af'];
+  const parts=data.values.map((n,i)=>[labels[i],n,colors[i]]).filter(p=>p[1]>0);
+  let start=0;
+  const stops=parts.map(([label,n,color])=>{const from=start;start+=n;return `${color} ${from}% ${start}%`;});
+  return `<div class="power-pie-layout"><div class="power-pie" role="img" aria-label="${atlasEsc(parts.map(p=>p[0]+' '+p[1].toFixed(1)+'%').join('、'))}" style="background:conic-gradient(${stops.join(',')})"></div><div class="power-legend">${parts.map(([label,n,color])=>`<div><span class="power-swatch" style="background:${color}"></span>${label}<strong>${n.toFixed(1)}%</strong></div>`).join('')}</div></div><p class="atlas-data-note">${data.year}年の発電電力量構成比。出典：${atlasEsc(data.source)}。水力は再生可能エネルギーに重複計上していません。</p>`;
+ }
+ if(v===undefined)return '<p>電源別の構成比は未収録です。</p>';
+ return `<p>再生可能エネルギーの割合：<strong>${v.toFixed(1)}%</strong>（2024年）</p><p class="atlas-data-note">火力・水力・原子力などの内訳は未確認のため、円グラフにはしていません。出典：Our World in Data / Ember。</p>`;
 }
+
 
 
 /* UNDP Human Development Report 2025: 2023年のHDI値・193か国地域中の順位。 */
