@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -3772,7 +3773,39 @@ function atlasPyramidCard(pyramid){
  }).join('');
  return `<svg viewBox="0 0 244 344" style="width:100%;max-width:360px;height:auto;display:block;margin:auto" role="img" aria-label="${pyramid.year}年の男女別人口ピラミッド">${bars}<line x1="122" y1="17" x2="122" y2="335" stroke="#777" stroke-width="1"/><text x="64" y="13" font-size="10" text-anchor="middle" fill="#4d91c9">男性</text><text x="176" y="13" font-size="10" text-anchor="middle" fill="#d9789b">女性</text></svg><small>年齢階級別人口（人）・${pyramid.year}年。青：男性、赤：女性。出典：World Bank WDI / 国連人口推計。</small>`;
 }
+const emberSummaryURL='https://worldpowermonitor.com/data/files/ember-annual-summary.csv';
+let emberSummaryPromise=null,emberSummaryRows=null;
+function emberCSVRows(text){
+ const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+ const parse=line=>{const cells=[];let v='',quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){v+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){cells.push(v);v='';}else v+=c;}cells.push(v);return cells;};
+ const headers=parse(lines.shift());return lines.map(line=>Object.fromEntries(parse(line).map((v,i)=>[headers[i],v])));
+}
+function emberFetchSummary(){
+ if(emberSummaryPromise)return emberSummaryPromise;
+ emberSummaryPromise=fetch(emberSummaryURL).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text();})
+ .then(text=>{emberSummaryRows=emberCSVRows(text);return emberSummaryRows;})
+ .catch(e=>{console.warn('Ember発電データ取得不可',e);return [];});
+ return emberSummaryPromise;
+}
+function emberPowerMix(row){
+ const val=k=>{const n=Number(row[k]);return row[k]!==''&&Number.isFinite(n)?Math.max(0,n):null;};
+ const keys=['share_coal_pct','share_gas_pct','share_other_fossil_pct','share_nuclear_pct','share_hydro_pct','share_wind_pct','share_solar_pct','share_bioenergy_pct','share_other_renewables_pct'];
+ const a=keys.map(val);if(a.some(x=>x===null))return null;
+ const sum=a.reduce((x,y)=>x+y,0);if(sum<98||sum>102)return null;
+ return [a[0]+a[1]+a[2],a[4],a[3],a[5]+a[6]+a[7]+a[8],Math.max(0,100-sum)].map(x=>Math.round(x/sum*10000)/100);
+}
+function emberCountryCard(id){
+ const iso=atlasIso3ByNumeric[Number(id)];if(!iso||!emberSummaryRows)return null;
+ const row=emberSummaryRows.find(r=>r.iso3===iso);if(!row)return null;
+ const values=emberPowerMix(row);if(!values)return null;
+ atlasElectricityDetailed[Number(id)]={year:Number(row.year),source:'Ember（World Power Monitor公開集計、CC BY 4.0）',values};
+ return atlasElectricityCard(id);
+}
+const atlasIso3ByNumeric={"392":"JPN","156":"CHN","840":"USA","356":"IND","276":"DEU","250":"FRA","826":"GBR","124":"CAN","76":"BRA","36":"AUS","410":"KOR","643":"RUS","380":"ITA","724":"ESP","484":"MEX","360":"IDN","710":"ZAF","818":"EGY","682":"SAU","792":"TUR","32":"ARG","152":"CHL","170":"COL","604":"PER","566":"NGA","404":"KEN","231":"ETH","704":"VNM","764":"THA","458":"MYS","608":"PHL","702":"SGP","554":"NZL","578":"NOR","752":"SWE","246":"FIN","208":"DNK","528":"NLD","56":"BEL","756":"CHE","40":"AUT","616":"POL","203":"CZE","804":"UKR","300":"GRC","620":"PRT","348":"HUN","642":"ROU","50":"BGD","586":"PAK","364":"IRN","368":"IRQ","784":"ARE","376":"ISR","504":"MAR","12":"DZA","24":"AGO","4":"AFG","84":"BLZ","204":"BEN","48":"BHR","52":"BRB","44":"BHS","28":"ATG","51":"ARM","31":"AZE","268":"GEO","498":"MDA","499":"MNE","807":"MKD","158":"TWN","344":"HKG","398":"KAZ","860":"UZB","417":"KGZ","762":"TJK","795":"TKM","496":"MNG","104":"MMR","116":"KHM","418":"LAO","144":"LKA","524":"NPL","64":"BTN","462":"MDV","834":"TZA","800":"UGA","646":"RWA","108":"BDI","180":"COD","178":"COG","266":"GAB","120":"CMR","288":"GHA","384":"CIV","686":"SEN","466":"MLI","562":"NER","148":"TCD","729":"SDN","728":"SSD","788":"TUN","434":"LBY","894":"ZMB","716":"ZWE","508":"MOZ","450":"MDG","480":"MUS","690":"SYC","72":"BWA","516":"NAM","426":"LSO","748":"SWZ","858":"URY","600":"PRY","68":"BOL","218":"ECU","862":"VEN","328":"GUY","740":"SUR","192":"CUB","214":"DOM","332":"HTI","388":"JAM","780":"TTO","188":"CRI","591":"PAN","320":"GTM","340":"HND","222":"SLV","558":"NIC","352":"ISL","372":"IRL","233":"EST","428":"LVA","440":"LTU","112":"BLR","703":"SVK","705":"SVN","191":"HRV","70":"BIH","688":"SRB","8":"ALB","196":"CYP","470":"MLT","442":"LUX","634":"QAT","414":"KWT","512":"OMN","887":"YEM","400":"JOR","422":"LBN","760":"SYR","275":"PSE","96":"BRN","626":"TLS","598":"PNG","242":"FJI","90":"SLB","548":"VUT","776":"TON","882":"WSM","296":"KIR","798":"TUV","520":"NRU","585":"PLW","584":"MHL","583":"FSM"};
 function atlasElectricityLiveCard(d,id){
+ const emberCard=emberCountryCard(id);if(emberCard)return emberCard;
+ if(!emberSummaryPromise){emberFetchSummary().then(()=>{if(currentCountry&&Number(currentCountry.id)===Number(id))atlasRender(Number(id));});}
+
  if(atlasElectricityDetailed[Number(id)])return atlasElectricityCard(id);
  const names=[['石炭','EG.ELC.COAL.ZS'],['天然ガス','EG.ELC.NGAS.ZS'],['石油','EG.ELC.PETR.ZS'],['水力','EG.ELC.HYRO.ZS'],['原子力','EG.ELC.NUCL.ZS']];
  const parts=names.map(([label,code])=>[label,d?.[code]?.value]).filter(x=>Number.isFinite(x[1]));
