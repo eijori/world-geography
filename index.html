@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -3784,7 +3783,7 @@ function emberFetchSummary(){
  if(emberSummaryPromise)return emberSummaryPromise;
  emberSummaryPromise=fetch(emberSummaryURL).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text();})
  .then(text=>{emberSummaryRows=emberCSVRows(text);return emberSummaryRows;})
- .catch(e=>{console.warn('Ember発電データ取得不可',e);return [];});
+ .catch(e=>{console.warn('Ember発電データ取得不可',e);emberSummaryRows=[];return [];});
  return emberSummaryPromise;
 }
 function emberPowerMix(row){
@@ -3803,8 +3802,8 @@ function emberCountryCard(id){
 }
 const atlasIso3ByNumeric={"392":"JPN","156":"CHN","840":"USA","356":"IND","276":"DEU","250":"FRA","826":"GBR","124":"CAN","76":"BRA","36":"AUS","410":"KOR","643":"RUS","380":"ITA","724":"ESP","484":"MEX","360":"IDN","710":"ZAF","818":"EGY","682":"SAU","792":"TUR","32":"ARG","152":"CHL","170":"COL","604":"PER","566":"NGA","404":"KEN","231":"ETH","704":"VNM","764":"THA","458":"MYS","608":"PHL","702":"SGP","554":"NZL","578":"NOR","752":"SWE","246":"FIN","208":"DNK","528":"NLD","56":"BEL","756":"CHE","40":"AUT","616":"POL","203":"CZE","804":"UKR","300":"GRC","620":"PRT","348":"HUN","642":"ROU","50":"BGD","586":"PAK","364":"IRN","368":"IRQ","784":"ARE","376":"ISR","504":"MAR","12":"DZA","24":"AGO","4":"AFG","84":"BLZ","204":"BEN","48":"BHR","52":"BRB","44":"BHS","28":"ATG","51":"ARM","31":"AZE","268":"GEO","498":"MDA","499":"MNE","807":"MKD","158":"TWN","344":"HKG","398":"KAZ","860":"UZB","417":"KGZ","762":"TJK","795":"TKM","496":"MNG","104":"MMR","116":"KHM","418":"LAO","144":"LKA","524":"NPL","64":"BTN","462":"MDV","834":"TZA","800":"UGA","646":"RWA","108":"BDI","180":"COD","178":"COG","266":"GAB","120":"CMR","288":"GHA","384":"CIV","686":"SEN","466":"MLI","562":"NER","148":"TCD","729":"SDN","728":"SSD","788":"TUN","434":"LBY","894":"ZMB","716":"ZWE","508":"MOZ","450":"MDG","480":"MUS","690":"SYC","72":"BWA","516":"NAM","426":"LSO","748":"SWZ","858":"URY","600":"PRY","68":"BOL","218":"ECU","862":"VEN","328":"GUY","740":"SUR","192":"CUB","214":"DOM","332":"HTI","388":"JAM","780":"TTO","188":"CRI","591":"PAN","320":"GTM","340":"HND","222":"SLV","558":"NIC","352":"ISL","372":"IRL","233":"EST","428":"LVA","440":"LTU","112":"BLR","703":"SVK","705":"SVN","191":"HRV","70":"BIH","688":"SRB","8":"ALB","196":"CYP","470":"MLT","442":"LUX","634":"QAT","414":"KWT","512":"OMN","887":"YEM","400":"JOR","422":"LBN","760":"SYR","275":"PSE","96":"BRN","626":"TLS","598":"PNG","242":"FJI","90":"SLB","548":"VUT","776":"TON","882":"WSM","296":"KIR","798":"TUV","520":"NRU","585":"PLW","584":"MHL","583":"FSM"};
 function atlasElectricityLiveCard(d,id){
- const emberCard=emberCountryCard(id);if(emberCard)return emberCard;
- if(!emberSummaryPromise){emberFetchSummary().then(()=>{if(currentCountry&&Number(currentCountry.id)===Number(id))atlasRender(Number(id));});}
+ let emberCard=null;try{emberCard=emberCountryCard(id);}catch(e){console.warn('発電統計',e);}if(emberCard)return emberCard;
+ if(!emberSummaryPromise&&!emberSummaryRows){emberFetchSummary().then(()=>{if(currentCountry&&Number(currentCountry.id)===Number(id))atlasRender(Number(id));});}
 
  if(atlasElectricityDetailed[Number(id)])return atlasElectricityCard(id);
  const names=[['石炭','EG.ELC.COAL.ZS'],['天然ガス','EG.ELC.NGAS.ZS'],['石油','EG.ELC.PETR.ZS'],['水力','EG.ELC.HYRO.ZS'],['原子力','EG.ELC.NUCL.ZS']];
