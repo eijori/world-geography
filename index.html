@@ -3542,7 +3542,8 @@ function atlasHdiCard(id){
  const [value,rank]=item;
  return `<div class="atlas-hdi-number">${value.toFixed(3)} <small>（世界${rank}位・2023年）</small></div><div class="atlas-meter"><span style="width:${value*100}%"></span></div><p class="atlas-data-note">HDIは健康・教育・所得を組み合わせた指数（0～1）。出典：UNDP『Human Development Report 2025』、2023年値。</p>`;
 }
-function atlasPopulationGrowthNote(){return '<p class="atlas-data-note">人口増加率は世界銀行WDIのSP.POP.GROW（年間％）。対象年の値が取得できない場合は未収録として表示します。</p>';}
+const atlasVerifiedGrowth2024={"392":-0.4356516993,"156":-0.1230634074,"356":0.890706547,"840":0.960096779,"276":0.274957829,"826":1.095746303,"76":0.405467028};
+function atlasPopulationGrowthNote(id){const v=atlasVerifiedGrowth2024[Number(id)];return v===undefined?'<p>2024年の人口増加率は未収録です。</p>':`<p style="font-size:1.25rem;font-weight:700">${v>=0?'+':''}${v.toFixed(2)}%</p><p class="atlas-data-note">2024年、世界銀行WDI（SP.POP.GROW）。マイナスは人口減少を示します。</p>`;}
 function atlasPopulationEconomySnapshot(id){
  const r=atlasOffline[Number(id)];if(!r)return '<p>2024年の人口・GDPの保存済み統計はありません。</p>';
  const rows=[];
@@ -4001,7 +4002,7 @@ async function atlasRender(id){
  const wbNote=wb?'<small>World Bank WDIから取得した最新の公表値。指標ごとに統計年が異なります。</small>':'<small>統計APIに接続できない場合は、保存済みのデータを表示します。</small>';
  target.innerHTML=`<div class="atlas-note">横のタブで分野を選び、見出しをタップして詳しく確認できます。統計年が異なる項目は個別に表示します。通信できる場合は国際統計を追加取得します。</div><div class="atlas-grid">
  ${atlasCard('💹 人口・経済の2024年比較資料',atlasPopulationEconomySnapshot(id))}
- ${atlasCard('👥 人口増加率の統計について',atlasPopulationGrowthNote())}
+ ${atlasCard('👥 人口増加率の統計について',atlasPopulationGrowthNote(id))}
  ${atlasCard('💴 GNI追加統計','<div id="atlas-gni-extra-'+id+'">'+atlasGniExtraCard(id)+'</div>')}
  ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(displayName))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'面積データを確認中')}</div></div>${extraBasic}`)}
  ${atlasCard('👥 人口・人口動態',basePopulation+wbNote)}
