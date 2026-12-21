@@ -3308,6 +3308,29 @@ function atlasEsc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 function atlasCard(title,body){const open=/基本情報|人口・人口動態/.test(title)?' open':'';return `<details class="atlas-card"${open}><summary>${title}</summary><div class="atlas-card-body">${body}</div></details>`;}
 function atlasRow(name,value){return `<div class="atlas-row"><span>${name}</span><strong>${value||'未収録'}</strong></div>`;}
 function atlasNum(n,unit=''){return Number.isFinite(n)?Number(n).toLocaleString('ja-JP',{maximumFractionDigits:unit==='人'||unit==='US$'?0:2})+unit:'未収録';}
+const atlasGniExtraCache={};
+async function atlasFillGniMissing(id,iso3){
+ if(!iso3||atlasGniExtraCache[id])return;
+ atlasGniExtraCache[id]='loading';
+ try{
+  const codes=['NY.GNP.MKTP.CD','NY.GNP.PCAP.CD','NY.GNP.PCAP.PP.CD'];
+  const result=await Promise.all(codes.map(async code=>{
+   const r=await fetch('https://api.worldbank.org/v2/country/'+encodeURIComponent(iso3)+'/indicator/'+code+'?format=json&per_page=12');
+   if(!r.ok)return null;const j=await r.json();return Array.isArray(j[1])?j[1].find(x=>x.value!==null&&Number.isFinite(Number(x.value))):null;
+  }));
+  atlasGniExtraCache[id]=result;
+  if(currentCountry&&Number(currentCountry.id)===Number(id)&&currentMode==='normal'){
+   const box=document.getElementById('atlas-gni-extra-'+id);
+   if(box)box.innerHTML=atlasGniExtraCard(id);
+  }
+ }catch(e){atlasGniExtraCache[id]=[];console.warn('GNI追加取得失敗',e);}
+}
+function atlasGniExtraCard(id){
+ const r=atlasGniExtraCache[id];if(!Array.isArray(r))return 'GNI統計を確認中…';
+ const labels=['GNI（名目・USドル）','1人当たりGNI（USドル）','1人当たりGNI（購買力平価・国際ドル）'];
+ const valid=r.map((v,i)=>v?atlasRow(labels[i],Number(v.value).toLocaleString('ja-JP',{maximumFractionDigits:0})+' <small>('+v.date+'年)</small>'):'').join('');
+ return valid+'<p class="atlas-data-note">出典：世界銀行WDI。取得できない項目は未収録のままです。</p>';
+}
 function atlasMetric(d,key,unit=''){const a=d[key];return atlasRow(atlasIndicators[key][0],a?atlasNum(a.value,unit)+` <small>(${a.date}年)</small>`:'未収録（確認済みの数値なし）');}
 function atlasPie(parts){const valid=parts.filter(p=>Number.isFinite(p[1])&&p[1]>=0);const total=valid.reduce((a,b)=>a+b[1],0);if(!total)return '<p>内訳データなし</p>';const colors=['#377db7','#e9a94c','#57a784','#a986ce','#d66d72'];let at=0;const stops=valid.map((p,i)=>{const a=at;at+=p[1]/total*100;return `${colors[i%colors.length]} ${a}% ${at}%`;});return `<div class="atlas-pie-wrap"><div class="atlas-pie" style="background:conic-gradient(${stops.join(',')})" role="img" aria-label="${atlasEsc(valid.map(p=>p[0]+':'+p[1].toFixed(1)+'%').join('、'))}"></div><div>${valid.map((p,i)=>`<div><span style="color:${colors[i%colors.length]}">●</span> ${atlasEsc(p[0])} ${p[1].toFixed(1)}%</div>`).join('')}</div></div>`;}
 function atlasTrend(points){const a=points.filter(x=>Number.isFinite(x.value)).sort((x,y)=>+x.date-+y.date);if(a.length<2)return '<p>人口推移データなし</p>';const lo=Math.min(...a.map(x=>x.value)),hi=Math.max(...a.map(x=>x.value));const coords=a.map((x,i)=>`${10+i*300/(a.length-1)},${95-80*(x.value-lo)/(hi-lo||1)}`).join(' ');return `<svg viewBox="0 0 320 115" style="width:100%;height:auto;touch-action:auto" role="img" aria-label="人口推移グラフ"><polyline points="${coords}" fill="none" stroke="#287d61" stroke-width="3"/><text x="8" y="111" font-size="11">${a[0].date}年</text><text x="310" y="111" font-size="11" text-anchor="end">${a[a.length-1].date}年</text></svg><small>${atlasNum(a[0].value,'人')} → ${atlasNum(a[a.length-1].value,'人')}</small>`;}
@@ -3909,6 +3932,7 @@ async function atlasRender(id){
   if(rc.cca3)wb=await atlasLoadLiveWB(rc.cca3);
  }catch(e){console.warn('国別データの一部を読み込めません',e);}
  if(atlasPending.token!==token||currentMode!=='normal'||!currentCountry||Number(currentCountry.id)!==Number(id))return;
+ if(rc?.cca3)atlasFillGniMissing(id,rc.cca3);
  const d=Object.fromEntries(entries);
  atlasFillVerifiedStats(id,d);
  if(wb?.latest){
@@ -3944,6 +3968,7 @@ async function atlasRender(id){
  const wbNote=wb?'<small>World Bank WDIから取得した最新の公表値。指標ごとに統計年が異なります。</small>':'<small>統計APIに接続できない場合は、保存済みのデータを表示します。</small>';
  target.innerHTML=`<div class="atlas-note">横のタブで分野を選び、見出しをタップして詳しく確認できます。統計年が異なる項目は個別に表示します。通信できる場合は国際統計を追加取得します。</div><div class="atlas-grid">
  ${atlasCard('💹 人口・経済の2024年比較資料',atlasPopulationEconomySnapshot(id))}
+ ${atlasCard('💴 GNI追加統計','<div id="atlas-gni-extra-'+id+'">'+atlasGniExtraCard(id)+'</div>')}
  ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(displayName))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'面積データを確認中')}</div></div>${extraBasic}`)}
  ${atlasCard('👥 人口・人口動態',basePopulation+wbNote)}
  ${atlasCard('💰 経済',atlasMetric(d,'gni',' US$')+atlasMetric(d,'gniPc',' US$')+atlasMetric(d,'gdp',' US$')+atlasMetric(d,'gdpPc',' US$')+economyExtra+wbNote)}
@@ -3965,8 +3990,8 @@ async function atlasRender(id){
  ${atlasCard('📖 共通テスト資料読解ポイント',atlasExamFocusCard(id))}
  </div><p class="atlas-note">出典：世界銀行 WDI、UNDP HDR、Pew Research Center / Our World in Data、UN Comtrade、mledoze/countries ほか。通信できない場合や統計未公表の国では一部項目が表示されません。</p>`;
  const groups=[
- ['概要',[1,8,9]],['人口',[2,13,18]],['経済',[0,3,17]],
- ['産業',[4]],['貿易',[5]],['資源',[7]],['社会',[6,15,16]],
+ ['概要',[1,8,9]],['人口',[2,13,18]],['経済',[0,3,17,18]],
+ ['貿易',[5]],['資源',[7]],['社会',[6,15,16]],
  ['気候',[11]],['農工業',[4,14]],['地理対策',[10,12,19]]
  ];
  const tabs=document.createElement('nav');tabs.className='atlas-tabs';tabs.setAttribute('aria-label','国別情報の分類');
