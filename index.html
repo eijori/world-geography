@@ -3387,7 +3387,7 @@ const atlasCapitalClimate={
 };
 function atlasClimateChart(id){
  const d=atlasCapitalClimate[id];
- if(!d)return '<p>首都の月別気温・降水量は資料確認中です。推測値は表示しません。</p>';
+ if(!d)return '<p>雨温図：首都の月平均気温・月降水量（各12か月）は未収録です。</p><p class="atlas-data-note">月別の観測値と観測期間が確認できるまで、グラフを作成しません。</p>';
  const width=340,height=195,top=15,bottom=164,left=35,right=325;
  const maxP=Math.ceil(Math.max(...d.p)/50)*50;
  const minT=Math.min(-10,Math.floor(Math.min(...d.t)/10)*10),maxT=Math.max(30,Math.ceil(Math.max(...d.t)/10)*10);
@@ -3542,6 +3542,7 @@ function atlasHdiCard(id){
  const [value,rank]=item;
  return `<div class="atlas-hdi-number">${value.toFixed(3)} <small>（世界${rank}位・2023年）</small></div><div class="atlas-meter"><span style="width:${value*100}%"></span></div><p class="atlas-data-note">HDIは健康・教育・所得を組み合わせた指数（0～1）。出典：UNDP『Human Development Report 2025』、2023年値。</p>`;
 }
+function atlasPopulationGrowthNote(){return '<p class="atlas-data-note">人口増加率は世界銀行WDIのSP.POP.GROW（年間％）。対象年の値が取得できない場合は未収録として表示します。</p>';}
 function atlasPopulationEconomySnapshot(id){
  const r=atlasOffline[Number(id)];if(!r)return '<p>2024年の人口・GDPの保存済み統計はありません。</p>';
  const rows=[];
@@ -3833,7 +3834,7 @@ function atlasTradeLiveCard(id,trade,metaMap){
  <small>公開プレビューは最大500件の制限があるため、完全な順位表ではありません。取得できた範囲での上位候補です。既存の代表例は下記に残しています。</small>${staticText}`;
 }
 function atlasPyramidCard(pyramid){
- if(!pyramid)return '<p>人口ピラミッドの年齢別データを取得できませんでした。World Bankの国別統計が公開されていない場合があります。</p>';
+ if(!pyramid)return '<p>人口ピラミッド：男女別・5歳階級の数値を取得できていません。推測の形は描画しません。</p><p class="atlas-data-note">出典候補：世界銀行WDI。取得できた国では統計年を表示します。</p>';
  const vals=atlasAgeBands.slice().reverse().map(([age,label])=>({label,m:Number(pyramid.values[`SP.POP.${age}.MA.5Y`]),f:Number(pyramid.values[`SP.POP.${age}.FE.5Y`])}));
  const max=Math.max(1,...vals.flatMap(x=>[x.m,x.f]));
  const y0=24,step=18,barMax=92;
@@ -4000,6 +4001,7 @@ async function atlasRender(id){
  const wbNote=wb?'<small>World Bank WDIから取得した最新の公表値。指標ごとに統計年が異なります。</small>':'<small>統計APIに接続できない場合は、保存済みのデータを表示します。</small>';
  target.innerHTML=`<div class="atlas-note">横のタブで分野を選び、見出しをタップして詳しく確認できます。統計年が異なる項目は個別に表示します。通信できる場合は国際統計を追加取得します。</div><div class="atlas-grid">
  ${atlasCard('💹 人口・経済の2024年比較資料',atlasPopulationEconomySnapshot(id))}
+ ${atlasCard('👥 人口増加率の統計について',atlasPopulationGrowthNote())}
  ${atlasCard('💴 GNI追加統計','<div id="atlas-gni-extra-'+id+'">'+atlasGniExtraCard(id)+'</div>')}
  ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(displayName))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'面積データを確認中')}</div></div>${extraBasic}`)}
  ${atlasCard('👥 人口・人口動態',basePopulation+wbNote)}
@@ -4042,6 +4044,7 @@ async function atlasRender(id){
   if(/主要国の地理・歴史・産業|国の位置・自然・産業（追加資料）/.test(title))category=rules.find(r=>r[0]==='概要');
   if(/HDI|人間開発/.test(title))category=rules.find(r=>r[0]==='社会');
   if(/GNI/.test(title))category=rules.find(r=>r[0]==='経済');
+  if(/人口増加率の統計について/.test(title))category=rules.find(r=>r[0]==='人口');
   if(category)groups.find(g=>g[0]===category[0])[1].push(i);
   else groups[0][1].push(i);
  });
@@ -4061,7 +4064,7 @@ async function atlasRender(id){
   });
  }
 }
- 
+
 </script>
 </body>
 </html>
