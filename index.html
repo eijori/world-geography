@@ -3989,13 +3989,11 @@ async function atlasRender(id){
  ${atlasCard('🧬 平均寿命・教育・都市化',atlasDemographyLiveCard(id,wb?.latest?Object.fromEntries(Object.entries(wb.latest).map(([k,v])=>[k,v])):{}))}
  ${atlasCard('📖 共通テスト資料読解ポイント',atlasExamFocusCard(id))}
  </div><p class="atlas-note">出典：世界銀行 WDI、UNDP HDR、Pew Research Center / Our World in Data、UN Comtrade、mledoze/countries ほか。通信できない場合や統計未公表の国では一部項目が表示されません。</p>`;
- const gniCardIndex=cards.findIndex(c=>c.textContent.includes('GNI追加統計'));
  const groups=[
  ['概要',[1,8,9]],['人口',[2,13,18]],['経済',[0,3,17,18]],
  ['貿易',[5]],['資源',[7]],['社会',[6,15,16]],
  ['気候',[11]],['農工業',[4,14]],['地理対策',[10,12,19]]
  ];
- if(gniCardIndex>=0){groups.find(g=>g[0]==='経済')[1].push(gniCardIndex);for(const g of groups){if(g[0]!=='経済')g[1]=g[1].filter(i=>i!==gniCardIndex);}}
  const tabs=document.createElement('nav');tabs.className='atlas-tabs';tabs.setAttribute('aria-label','国別情報の分類');
  const cards=[...target.querySelectorAll('.atlas-grid > .atlas-card')];
  groups.forEach(([label,indices],i)=>{const b=document.createElement('button');b.type='button';b.className='atlas-tab'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');cards.forEach((c,j)=>{c.hidden=!indices.includes(j)});};tabs.appendChild(b)});
