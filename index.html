@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -557,7 +556,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#2463d6"></span>狭まる境界（収束）</div>
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#27b94d"></span>ずれる境界（横ずれ）</div>
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#748394"></span>種類未分類</div></div><p>薄い背景色：各プレートの領域（PB2002）。灰：種類未分類の境界。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線はPB2002境界線の実際の区間に一致します。境界の種類は代表区間に基づく暫定分類です）。1.12倍以上でプレート名、さらに拡大すると代表的な断層・海溝・海嶺名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002のプレート領域を淡色で塗り、実際の境界線分を色分けします。色分けの対象を代表区間から約4.2度以内へ拡張した暫定分類で、地質学的に全区間を検証したものではありません。</p></div>
-<div id="atmosphere-legend" class="legend-box"><h3>気圧帯と恒常風（年平均の模式図）</h3><p>赤道低圧帯（0°）、亜熱帯高圧帯（南北30°）、亜寒帯低圧帯（南北60°）、極高圧帯（南北90°）。</p><p>赤道・南北回帰線（約23.4°）・南北極圏（約66.6°）を表示。矢印は貿易風・偏西風・極偏東風の代表的な向き。季節移動やモンスーンは簡略化しています。</p></div>
+<div id="atmosphere-legend" class="legend-box"><h3>気圧帯と恒常風（年平均の模式図）</h3><p>赤道低圧帯（0°）、亜熱帯高圧帯（南北30°）、亜寒帯低圧帯（南北60°）、極高圧帯（南北90°）。</p><p>赤道・南北回帰線（約23.4°）・南北極圏（約66.6°）を表示。矢印は貿易風・偏西風・極偏東風の代表的な向き。季節移動やモンスーンは簡略化しています。4つの丸印は指定地域の回帰線上に置いた学習用の概略地点で、国境の厳密な交点を示すものではありません。</p></div>
 <div id="currents-legend" class="legend-box">
 <h3>🌊 世界の海流</h3>
 <div class="legend-items">
@@ -1885,6 +1884,7 @@ function drawPlateLabels(){
   }
  }
 }
+const tropicStudyPoints=[["台湾・北回帰線", 120.75, 23.44], ["サウジ・UAE国境付近・北回帰線", 55.2, 23.44], ["リオデジャネイロ付近・南回帰線", -43.2, -23.44], ["マダガスカル南部・南回帰線", 46.5, -23.44]];
 function drawAtmosphere(){
  if(currentMode!=='atmosphere')return;
  const g=mapGroup.append('g').attr('class','atmosphere-layer').attr('pointer-events','none');
@@ -1892,6 +1892,7 @@ function drawAtmosphere(){
  bands.forEach(([lo,hi,color])=>{const y1=projection([0,hi])[1],y2=projection([0,lo])[1];g.append('rect').attr('x',0).attr('y',y1).attr('width',width).attr('height',y2-y1).attr('fill',color).attr('opacity',.55);});
  const lines=[[-66.56,'南極圏'],[-23.44,'南回帰線'],[0,'赤道'],[23.44,'北回帰線'],[66.56,'北極圏']];
  lines.forEach(([lat,name])=>{const y=projection([0,lat])[1];g.append('line').attr('x1',0).attr('x2',width).attr('y1',y).attr('y2',y).attr('stroke',lat===0?'#b52932':'#9b6c2d').attr('stroke-width',lat===0?1.8:1.1).attr('stroke-dasharray',lat===0?null:'5 4');g.append('text').attr('x',8).attr('y',y-4).attr('font-size',11).attr('fill','#263d4c').attr('paint-order','stroke').attr('stroke','#fff').attr('stroke-width',3).text(name);});
+ tropicStudyPoints.forEach(([label,lon,lat])=>{const p=projection([lon,lat]);if(!p)return;const marker=g.append('g').attr('transform',`translate(${p[0]},${p[1]})`);marker.append('circle').attr('r',4).attr('fill','#f8f8f2').attr('stroke','#1b5261').attr('stroke-width',1.6);marker.append('title').text(label);});
  const arrows=[[-75,-1,-1],[-45,1,1],[-20,-1,1],[20,-1,-1],[45,1,-1],[75,-1,1]];
  for(const lon of [-145,-75,0,75,145])for(const [lat,dx,dy] of arrows){const p=projection([lon,lat]),ex=p[0]+dx*22,ey=p[1]+dy*9;g.append('path').attr('d',`M${p[0]},${p[1]}L${ex},${ey}l${-dx*7-dy*3},${-dy*7+dx*3}M${ex},${ey}l${-dx*7+dy*3},${-dy*7-dx*3}`).attr('stroke','#265b78').attr('stroke-width',1.7).attr('fill','none');}
  [['北東貿易風',15],['南東貿易風',-15],['偏西風',45],['偏西風',-45],['極偏東風',75],['極偏東風',-75]].forEach(([name,lat])=>{const p=projection([100,lat]);g.append('text').attr('x',p[0]).attr('y',p[1]-12).attr('font-size',12).attr('fill','#21445a').attr('paint-order','stroke').attr('stroke','#fff').attr('stroke-width',3).text(name);});
