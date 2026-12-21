@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -3385,6 +3386,43 @@ const atlasCapitalClimate={
 356:{city:'ニューデリー',t:[13.8,17.4,22.7,28.9,32.7,33.3,31.5,30.4,29.5,26.2,20.5,15.6],p:[19.1,21.3,17.4,16.3,30.7,74.1,209.7,233.1,123.5,15.1,6,8.1],source:'インド気象局・サフダルジャン（1991～2020年）'},
 36:{city:'キャンベラ空港',t:[21.75,20.75,17.85,13.65,9.65,7.1,6.15,7.3,10.25,13.45,16.7,19.45],p:[57.4,58.7,47.2,29.4,29.1,49.9,39.5,44.2,53.4,49.8,67.3,61.6],source:'WMO平年値・キャンベラ空港（1991～2020年、平均気温は平均最高・最低の中間値）'}
 };
+const atlasChartRequests={};
+const atlasCityCoords={392:[35.68,139.69,'東京'],156:[39.90,116.40,'北京'],840:[38.90,-77.04,'ワシントンD.C.'],356:[28.61,77.21,'ニューデリー'],276:[52.52,13.41,'ベルリン'],250:[48.86,2.35,'パリ'],826:[51.51,-.13,'ロンドン'],76:[-15.79,-47.88,'ブラジリア'],643:[55.75,37.62,'モスクワ'],36:[-35.28,149.13,'キャンベラ'],124:[45.42,-75.70,'オタワ'],410:[37.57,126.98,'ソウル'],360:[-6.21,106.85,'ジャカルタ'],818:[30.04,31.24,'カイロ'],566:[9.08,7.49,'アブジャ'],710:[-25.75,28.19,'プレトリア'],484:[19.43,-99.13,'メキシコシティ'],32:[-34.60,-58.38,'ブエノスアイレス'],682:[24.71,46.68,'リヤド'],764:[13.76,100.50,'バンコク']};
+async function atlasLoadRealCharts(id){
+ const numeric=Number(id),iso=atlasIso3ByNumeric[numeric];
+ if(atlasChartRequests[numeric])return;
+ atlasChartRequests[numeric]=true;
+ const tasks=[];
+ const c=atlasCityCoords[numeric];
+ if(c&&!atlasCapitalClimate[numeric])tasks.push((async()=>{
+  const url='https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=T2M,PRECTOTCORR&community=AG&longitude='+c[1]+'&latitude='+c[0]+'&format=JSON';
+  const r=await fetch(url);if(!r.ok)throw Error('NASA '+r.status);const j=await r.json();
+  const p=j.properties?.parameter||{};const months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const t=months.map(m=>Number(p.T2M?.[m]));const rain=months.map(m=>Number(p.PRECTOTCORR?.[m]));
+  if(t.every(Number.isFinite)&&rain.every(v=>Number.isFinite(v)&&v>=0)){
+   // NASA PRECTOTCORR climatology is mm/day; convert to monthly totals.
+   const days=[31,28.25,31,30,31,30,31,31,30,31,30,31];
+   atlasCapitalClimate[numeric]={city:c[2],t,p:rain.map((v,i)=>Math.round(v*days[i]*10)/10)};
+   const box=document.getElementById('atlas-real-climate-'+numeric);if(box)box.innerHTML=atlasClimateChart(numeric)+'<p class="atlas-data-note">出典：NASA POWER気候平年値（再解析・格子点）。降水量は日平均×月日数。</p>';
+  }
+ })());
+ if(iso)tasks.push((async()=>{
+  const bands=['0004','0509','1014','1519','2024','2529','3034','3539','4044','4549','5054','5559','6064','6569','7074','7579','80UP'];
+  const fetchSex=async sex=>{
+   const indicators=bands.map(b=>'SP.POP.'+b+'.'+sex+'.5Y').join(';');
+   const url='https://api.worldbank.org/v2/country/'+iso+'/indicator/'+indicators+'?format=json&source=2&per_page=2000&date=2024';
+   const r=await fetch(url);if(!r.ok)throw Error('WDI '+r.status);const j=await r.json();
+   const lookup=new Map((j[1]||[]).filter(x=>x.value!==null).map(x=>[x.indicator?.id,Number(x.value)]));
+   return bands.map(b=>lookup.get('SP.POP.'+b+'.'+sex+'.5Y'));
+  };
+  const [male,female]=await Promise.all([fetchSex('MA'),fetchSex('FE')]);
+  if(male.every(Number.isFinite)&&female.every(Number.isFinite)){
+   const box=document.getElementById('atlas-real-pyramid-'+numeric);
+   if(box){const max=Math.max(...male,...female);const rows=bands.map((b,i)=>{const w1=male[i]/max*45,w2=female[i]/max*45;return `<div style="display:flex;align-items:center;gap:3px;font-size:10px;margin:3px 0"><div style="width:45%;text-align:right"><span style="display:inline-block;background:#4388c4;width:${w1}%;height:13px"></span></div><span style="width:10%;text-align:center">${b==='80UP'?'80+':b.slice(0,2)+'-'+b.slice(2)}</span><div style="width:45%"><span style="display:inline-block;background:#dc7893;width:${w2}%;height:13px"></span></div></div>`}).join('');box.innerHTML='<p>男性（青）・女性（赤）｜各性別人口に占める割合</p>'+rows+'<p class="atlas-data-note">2024年・世界銀行WDI（国連人口推計）。男女それぞれを100%とした年齢階級別構成比。</p>';}
+  }
+ })());
+ await Promise.allSettled(tasks);
+}
 function atlasClimateChart(id){
  const d=atlasCapitalClimate[id];
  if(!d)return '<p>雨温図：首都の月平均気温・月降水量（各12か月）は未収録です。</p><p class="atlas-data-note">月別の観測値と観測期間が確認できるまで、グラフを作成しません。</p>';
@@ -4015,9 +4053,9 @@ async function atlasRender(id){
  ${atlasCard('🧭 主要国の地理・歴史・産業',atlasFactsCard(id,meta))}
  ${atlasOverviewBatch[id]?atlasCard('🌍 国の位置・自然・産業（追加資料）',atlasOverviewBatch[id].map((v,i)=>atlasRow(['位置・地形','自然環境','産業・特色'][i],atlasEsc(v))).join('')):''}
  ${atlasCard('🌐 地域別の地理・産業ポイント',atlasExpandedRegionalStudy[id]?'<ul class="atlas-exam-points">'+atlasExpandedRegionalStudy[id].map(x=>'<li>'+atlasEsc(x)+'</li>').join('')+'</ul>':'<p>追加資料は未収録です。</p>')}
- ${atlasCard('🌦️ 首都の雨温図',atlasClimateChart(id))}
+ ${atlasCard('🌦️ 首都の雨温図','<div id="atlas-real-climate-'+id+'">'+atlasClimateChart(id)+'</div>')}
  ${atlasCard('📚 共通テスト地理のポイント',atlasExamFocusCard(id))}
- ${atlasCard('📊 人口ピラミッド',atlasPyramidCard(wb?.pyramid))}
+ ${atlasCard('📊 人口ピラミッド','<div id="atlas-real-pyramid-'+id+'">'+atlasPyramidCard(wb?.pyramid)+'</div>')}
  ${atlasCard('🌾 主要生産物・世界ランキング',atlasProductionForCountry(id,meta))}
  ${atlasCard('🗣️ 使用言語・民族・先住民',atlasLanguageEthnicCard(id,meta,rc))}
  ${atlasCard('📈 人間開発指数（HDI）',atlasHdiCard(id))}
@@ -4025,6 +4063,7 @@ async function atlasRender(id){
  ${atlasCard('🧬 平均寿命・教育・都市化',atlasDemographyLiveCard(id,wb?.latest?Object.fromEntries(Object.entries(wb.latest).map(([k,v])=>[k,v])):{}))}
  ${atlasCard('📖 共通テスト資料読解ポイント',atlasExamFocusCard(id))}
  </div><p class="atlas-note">出典：世界銀行 WDI、UNDP HDR、Pew Research Center / Our World in Data、UN Comtrade、mledoze/countries ほか。通信できない場合や統計未公表の国では一部項目が表示されません。</p>`;
+ atlasLoadRealCharts(id);
  const cards=[...target.querySelectorAll('.atlas-grid > .atlas-card')];
  const rules=[
  ['概要',/基本情報|国の概要|主要国の地理|地理・歴史|独立・エネルギー・国際機関/],
