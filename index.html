@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -3962,9 +3961,16 @@ async function atlasRender(id){
  ${atlasCard('📖 共通テスト資料読解ポイント',atlasExamFocusCard(id))}
  </div><p class="atlas-note">出典：世界銀行 WDI、UNDP HDR、Pew Research Center / Our World in Data、UN Comtrade、mledoze/countries ほか。通信できない場合や統計未公表の国では一部項目が表示されません。</p>`;
  const groups=[
-  ['概要',[1,7,8,10,17]],['人口',[0,2,11,14,15,16]],['経済',[0,3,15,16]],
-  ['産業',[4,5,12]],['貿易',[5]],['資源',[7,12]],['社会',[6,13,14]],
-  ['気候',[9]],['農業',[5,12]],['地理対策',[8,10,17]]
+ ['概要',[1,8]],
+ ['人口',[2,11,16]],
+ ['経済',[0,3,14,15]],
+ ['産業',[4,12]],
+ ['貿易',[5]],
+ ['資源',[7]],
+ ['社会',[6,13]],
+ ['気候',[10]],
+ ['農業',[12]],
+ ['地理対策',[9,17]]
  ];
  const tabs=document.createElement('nav');tabs.className='atlas-tabs';tabs.setAttribute('aria-label','国別情報の分類');
  const cards=[...target.querySelectorAll('.atlas-grid > .atlas-card')];
