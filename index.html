@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -3989,13 +3990,28 @@ async function atlasRender(id){
  ${atlasCard('🧬 平均寿命・教育・都市化',atlasDemographyLiveCard(id,wb?.latest?Object.fromEntries(Object.entries(wb.latest).map(([k,v])=>[k,v])):{}))}
  ${atlasCard('📖 共通テスト資料読解ポイント',atlasExamFocusCard(id))}
  </div><p class="atlas-note">出典：世界銀行 WDI、UNDP HDR、Pew Research Center / Our World in Data、UN Comtrade、mledoze/countries ほか。通信できない場合や統計未公表の国では一部項目が表示されません。</p>`;
- const groups=[
- ['概要',[1,8,9]],['人口',[2,13,18]],['経済',[0,3,17,18]],
- ['貿易',[5]],['資源',[7]],['社会',[6,15,16]],
- ['気候',[11]],['農工業',[4,14]],['地理対策',[10,12,19]]
- ];
- const tabs=document.createElement('nav');tabs.className='atlas-tabs';tabs.setAttribute('aria-label','国別情報の分類');
  const cards=[...target.querySelectorAll('.atlas-grid > .atlas-card')];
+ const rules=[
+ ['概要',/基本情報|国の概要|主要国の地理|地理・歴史|地域別の地理/],
+ ['人口',/人口|人口ピラミッド|出生|人口動態/],
+ ['経済',/GDP|GNI|経済|所得|国別比較/],
+ ['貿易',/貿易|輸出|輸入/],
+ ['資源',/資源|発電|エネルギー/],
+ ['社会',/HDI|人間開発|宗教|言語|民族|平均寿命|教育/],
+ ['気候',/気候|雨温/],
+ ['農工業',/農業|工業|産業|生産物|生産ランキング/],
+ ['地理対策',/地理対策|共通テスト|学習ポイント|地域別の地理/]
+ ];
+ const groups=rules.map(([name])=>[name,[]]);
+ cards.forEach((card,i)=>{
+  const title=(card.querySelector('h3,h4,.atlas-card-title')||card).textContent.trim().split('\n')[0];
+  let category=rules.find(([name,pattern])=>pattern.test(title));
+  if(/HDI|人間開発/.test(title))category=rules.find(r=>r[0]==='社会');
+  if(/GNI/.test(title))category=rules.find(r=>r[0]==='経済');
+  if(category)groups.find(g=>g[0]===category[0])[1].push(i);
+  else groups[0][1].push(i);
+ });
+ const tabs=document.createElement('nav');tabs.className='atlas-tabs';tabs.setAttribute('aria-label','国別情報の分類');
  groups.forEach(([label,indices],i)=>{const b=document.createElement('button');b.type='button';b.className='atlas-tab'+(i===0?' active':'');b.textContent=label;b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');cards.forEach((c,j)=>{c.hidden=!indices.includes(j)});};tabs.appendChild(b)});
  target.insertBefore(tabs,target.querySelector('.atlas-grid'));
  cards.forEach((c,j)=>{c.hidden=!groups[0][1].includes(j)});
