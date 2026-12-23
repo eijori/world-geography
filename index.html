@@ -3580,6 +3580,8 @@ function atlasHdiCard(id){
  return `<div class="atlas-hdi-number">${value.toFixed(3)} <small>（世界${rank}位・2023年）</small></div><div class="atlas-meter"><span style="width:${value*100}%"></span></div><p class="atlas-data-note">HDIは健康・教育・所得を組み合わせた指数（0～1）。出典：UNDP『Human Development Report 2025』、2023年値。</p>`;
 }
 const atlasVerifiedGrowth2024={"392":-0.4356516993,"156":-0.1230634074,"356":0.890706547,"840":0.960096779,"276":0.274957829,"826":1.095746303,"76":0.405467028};
+const atlasNewExamFacts={"156":["華北では冬の寒冷・乾燥と夏の多雨が対照的。","長江流域では稲作、華北平原では小麦栽培が重要。"],"356":["インド西岸の西ガーツ山脈では夏の南西モンスーンによる地形性降雨が多い。","デカン高原には綿花栽培と関係する黒色土が広がる。"],"360":["赤道付近の島々で、年間を通じ高温多雨の地域が多い。","ジャワ島に人口が集中し、火山性土壌を利用した農業が行われる。"],"704":["北部の紅河デルタと南部のメコンデルタは稲作の中心。","中部は山地が海岸に迫り、台風や豪雨の影響を受けやすい。"],"764":["チャオプラヤ川流域の中央平原は主要な稲作地域。","南部のマレー半島では天然ゴムやアブラヤシの栽培が重要。"],"818":["ナイル川流域とデルタに人口・農業が集中する。","国土の大部分は乾燥地域で、灌漑農業の比重が高い。"],"404":["赤道付近でも標高の高いナイロビ周辺は比較的冷涼。","大地溝帯・高地の茶やコーヒー栽培が地理学習の重要事項。"],"566":["南部は湿潤な森林・農業地域、北部はサバナから半乾燥地域へ移行。","ニジェール川デルタ周辺では石油・天然ガス産業が重要。"],"76":["アマゾン盆地の熱帯雨林とブラジル高原のセラードを区別する。","南東部には人口・工業が集中し、地域差が大きい。"],"604":["沿岸部の寒流とアンデス山脈の影響で海岸砂漠が形成される。","高地の農業と沿岸の漁業を区別して覚える。"],"152":["北部のアタカマ砂漠、中部の地中海性気候、南部の冷涼湿潤な気候を比較する。","アンデス山脈に沿う銅鉱業が重要。"],"36":["内陸部は乾燥地域が広く、人口は東部・南東部沿岸に偏る。","グレートディバイディング山脈の東側と内陸側で降水が異なる。"],"124":["五大湖・セントローレンス川流域は人口と工業の重要地域。","カナディアンシールドには鉱産資源が多い。"],"484":["北部の乾燥・半乾燥地域と南部の熱帯地域の違いが重要。","アメリカとの国境付近に輸出向け製造業が集積する。"],"682":["乾燥気候のため淡水化や地下水利用が重要。","石油産業に加え、産業多角化が政策課題となっている。"],"398":["草原のステップが広がり、小麦生産と牧畜が重要。","カスピ海周辺の石油・天然ガスと内陸国の輸送条件を関連付ける。"],"860":["アムダリヤ川・シルダリヤ川の灌漑利用とアラル海縮小を関連付ける。","綿花栽培と乾燥地域の水資源問題が重要。"],"554":["北島は火山・地熱、南島はサザンアルプスと氷河地形が特徴。","偏西風と山脈による西岸・東岸の降水差が重要。"]};
+function atlasNewExamFactsCard(id){const a=atlasNewExamFacts[Number(id)];return a?"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul><p class='atlas-data-note'>地理学習用の定性的解説。統計値ではありません。</p>":"";}
 function atlasPopulationGrowthNote(id){const v=atlasVerifiedGrowth2024[Number(id)];return v===undefined?'<p>2024年の人口増加率は未収録です。</p>':`<p style="font-size:1.25rem;font-weight:700">${v>=0?'+':''}${v.toFixed(2)}%</p><p class="atlas-data-note">2024年、世界銀行WDI（SP.POP.GROW）。マイナスは人口減少を示します。</p>`;}
 function atlasPopulationEconomySnapshot(id){
  const r=atlasOffline[Number(id)];if(!r)return '<p>2024年の人口・GDPの保存済み統計はありません。</p>';
@@ -4040,6 +4042,7 @@ async function atlasRender(id){
  target.innerHTML=`<div class="atlas-note">横のタブで分野を選び、見出しをタップして詳しく確認できます。統計年が異なる項目は個別に表示します。通信できる場合は国際統計を追加取得します。</div><div class="atlas-grid">
  ${atlasCard('💹 人口・経済の2024年比較資料',atlasPopulationEconomySnapshot(id))}
  ${atlasCard('👥 人口増加率の統計について',atlasPopulationGrowthNote(id))}
+ ${atlasNewExamFacts[Number(id)]?atlasCard('📚 共通テスト地理・地域別の着眼点',atlasNewExamFactsCard(id)):''}
  ${atlasCard('💴 GNI追加統計','<div id="atlas-gni-extra-'+id+'">'+atlasGniExtraCard(id)+'</div>')}
  ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(displayName))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'面積データを確認中')}</div></div>${extraBasic}`)}
  ${atlasCard('👥 人口・人口動態',basePopulation+wbNote)}
