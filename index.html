@@ -1474,15 +1474,16 @@ const soilExplanations={
 function createSoilLegend(){
  const box=document.getElementById('soil-legend-content');if(!box)return;
  box.innerHTML='';
+ box.style.cssText='display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;';
  Object.entries(soilTypes).forEach(([key,type])=>{
   const btn=document.createElement('button');btn.type='button';btn.className='legend-item soil-info-button';
-  btn.style.cssText='cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:8px 10px;margin:3px;text-align:left;color:#183027;font-size:14px;';
+  btn.style.cssText='display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:10px 12px;margin:0;text-align:left;color:#183027;font-size:14px;min-height:44px;';
   btn.setAttribute('aria-expanded','false');
   const sw=document.createElement('span');sw.className='legend-color';sw.style.backgroundColor=type.color;
   const name=document.createElement('span');name.textContent=type.name+' ＋';btn.append(sw,name);
-  const desc=document.createElement('div');desc.hidden=true;desc.style.cssText='padding:10px;margin:3px 0 8px;background:#f5faf6;border-left:4px solid '+type.color+';border-radius:6px;line-height:1.6;font-size:14px;color:#1f2937;';desc.textContent=soilExplanations[key]||'この土壌の説明は準備中です。';
-  btn.addEventListener('click',()=>{const opening=desc.hidden;box.querySelectorAll('.soil-info-description').forEach(x=>x.hidden=true);box.querySelectorAll('.soil-info-button').forEach(x=>x.setAttribute('aria-expanded','false'));desc.hidden=!opening;btn.setAttribute('aria-expanded',String(opening));name.textContent=type.name+(opening?' −':' ＋');});
-  desc.classList.add('soil-info-description');box.append(btn,desc);
+  const desc=document.createElement('div');desc.hidden=true;desc.style.cssText='display:block;box-sizing:border-box;width:100%;padding:10px 12px;margin:0 0 6px;background:#f5faf6;border-left:4px solid '+type.color+';border-radius:6px;line-height:1.6;font-size:14px;color:#1f2937;white-space:normal;';desc.textContent=soilExplanations[key]||'この土壌の説明は準備中です。';
+  btn.addEventListener('click',()=>{const opening=desc.hidden;box.querySelectorAll('.soil-info-description').forEach(x=>x.hidden=true);box.querySelectorAll('.soil-info-button').forEach(x=>x.setAttribute('aria-expanded','false'));desc.hidden=!opening;box.querySelectorAll('.soil-info-description').forEach(x=>x.style.display='none');if(opening)desc.style.display='block';btn.setAttribute('aria-expanded',String(opening));name.textContent=type.name+(opening?' −':' ＋');});
+  desc.classList.add('soil-info-description');desc.style.display='none';box.append(btn,desc);
  });
  const note=document.createElement('p');note.style.cssText='font-size:12px;color:#64748b;margin-top:8px';note.textContent='地図の色分けは国単位の学習用模式図です。実際の土壌分布は国内でも異なります。';box.appendChild(note);
 }
