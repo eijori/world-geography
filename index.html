@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -1462,6 +1463,29 @@ function createReligionGroupedLegend(){
  });
 }
 
+const soilExplanations={
+ tropical:'高温多雨の地域で強い風化・溶脱が進み、鉄やアルミニウムの酸化物が残りやすい。熱帯雨林の伐採後は養分が失われやすい。',
+ desert:'降水量が少なく有機物に乏しい土壌。蒸発が強い場所では塩類が集積し、灌漑農業では塩害に注意する。',
+ grassland:'草の根や枯死体から腐植が蓄積しやすい。チェルノーゼムなどの黒色土は小麦栽培に適した肥沃な土壌として重要。',
+ temperate:'落葉広葉樹林などの下で形成される土壌。腐植が混じり、地域によって褐色森林土などがみられる。',
+ podzol:'冷涼で湿潤な針葉樹林の下に発達しやすい。酸性で養分が溶脱し、表層が灰白色になることがある。',
+ volcanic:'火山灰などを母材とする土壌。日本の黒ボク土などが代表例で、保水性が高い一方、リン酸を固定しやすい。'
+};
+function createSoilLegend(){
+ const box=document.getElementById('soil-legend-content');if(!box)return;
+ box.innerHTML='';
+ Object.entries(soilTypes).forEach(([key,type])=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='legend-item soil-info-button';
+  btn.style.cssText='cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:8px 10px;margin:3px;text-align:left;color:#183027;font-size:14px;';
+  btn.setAttribute('aria-expanded','false');
+  const sw=document.createElement('span');sw.className='legend-color';sw.style.backgroundColor=type.color;
+  const name=document.createElement('span');name.textContent=type.name+' ＋';btn.append(sw,name);
+  const desc=document.createElement('div');desc.hidden=true;desc.style.cssText='padding:10px;margin:3px 0 8px;background:#f5faf6;border-left:4px solid '+type.color+';border-radius:6px;line-height:1.6;font-size:14px;color:#1f2937;';desc.textContent=soilExplanations[key]||'この土壌の説明は準備中です。';
+  btn.addEventListener('click',()=>{const opening=desc.hidden;box.querySelectorAll('.soil-info-description').forEach(x=>x.hidden=true);box.querySelectorAll('.soil-info-button').forEach(x=>x.setAttribute('aria-expanded','false'));desc.hidden=!opening;btn.setAttribute('aria-expanded',String(opening));name.textContent=type.name+(opening?' −':' ＋');});
+  desc.classList.add('soil-info-description');box.append(btn,desc);
+ });
+ const note=document.createElement('p');note.style.cssText='font-size:12px;color:#64748b;margin-top:8px';note.textContent='地図の色分けは国単位の学習用模式図です。実際の土壌分布は国内でも異なります。';box.appendChild(note);
+}
 function createSimpleLegend(containerId,typeData,includeNoData=false){
  const container=document.getElementById(containerId);
  container.innerHTML="";
@@ -3272,7 +3296,7 @@ async function changeMode(mode){
 
   document.getElementById("soil-legend").style.display="block";
 
-  createSimpleLegend("soil-legend-content",soilTypes,true);
+  createSoilLegend();
 
   message.textContent="";
  }
