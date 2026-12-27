@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -3732,6 +3733,36 @@ function atlasLanguageNames(meta){
  if(!meta?.languages)return [];
  return Object.entries(meta.languages).map(([code,name])=>atlasLanguageJapanese[code]||name);
 }
+// 国連M49に準じた学習用6州分類。ロシアはヨーロッパ、エジプトはアフリカ。
+const atlasRankRegion={
+ 'asia':[4,31,48,50,51,64,116,156,268,344,356,360,368,392,410,643],
+ 'europe':[8,20,40,56,70,112,191,196,203,208,233,246,250,276,300,348,352,826],
+ 'north':[28,44,84,124,188,212,214,222,308,320,332,340,484,840],
+ 'south':[32,68,76,152,170,218,328],
+ 'oceania':[36,242],
+ 'africa':[12,24,72,108,132,140,148,204,226,262,266,270,288,324,384,624,710,818,854]
+};
+const atlasRankRegionNames={asia:'アジア州',europe:'ヨーロッパ州',north:'北アメリカ州',south:'南アメリカ州',oceania:'オセアニア州',africa:'アフリカ州'};
+function atlasRankRegionOf(id){return Object.keys(atlasRankRegion).find(k=>atlasRankRegion[k].includes(Number(id)))||null;}
+function atlasRankingsCard(id){
+ const numeric=Number(id),gni={};
+ Object.assign(gni,atlasGni2025Offline);
+ for(const [k,v] of Object.entries(atlasGniMoreOffline))gni[k]=v.value;
+ for(const [k,v] of Object.entries(atlasGniThirdOffline))gni[k]=v.value;
+ const metrics=[['名目GNI',gni,'2025年中心（アフガニスタン・バハマは2024年）'],
+ ['名目GDP',Object.fromEntries(Object.entries(atlasOffline).filter(([k,v])=>Number.isFinite(v.gdp)&&v.gdp>0).map(([k,v])=>[k,v.gdp])),'2024年']];
+ const region=atlasRankRegionOf(numeric);
+ return metrics.map(([label,values,year])=>{
+  const v=values[numeric];if(!Number.isFinite(v)||v<=0)return '';
+  const ordered=Object.entries(values).filter(([k,n])=>Number.isFinite(n)&&n>0).sort((a,b)=>b[1]-a[1]);
+  const rank=ordered.findIndex(([k])=>Number(k)===numeric)+1;
+  const regional=ordered.filter(([k])=>atlasRankRegionOf(k)===region);
+  const r=regional.findIndex(([k])=>Number(k)===numeric)+1;
+  return `<div class="atlas-row"><span>${label}・収録国中順位</span><strong>${rank}位 / ${ordered.length}か国</strong></div>`+
+   (r?`<div class="atlas-row"><span>${atlasRankRegionNames[region]}・収録国中順位</span><strong>${r}位 / ${regional.length}か国</strong></div>`:'')+
+   `<p class="atlas-data-note">${year}。出典：世界銀行WDI。これは収録済みデータ内の比較で、世界全体・州全体の正式順位ではありません。</p>`;
+ }).join('')||'<p>順位計算に使える保存済み統計がありません。</p>';
+}
 function atlasMetaName(id,m){
  return countryNames[id]||m?.translations?.jpn?.common||m?.name?.common||'';
 }
@@ -4050,7 +4081,7 @@ async function atlasRender(id){
     d.growth={value:atlasVerifiedGrowth2024[Number(id)],date:'2024'};
    }
  if(wb?.latest){
-  Object.entries(atlasIndicators).forEach(([key,info])=>{const a=wb.latest[info[1]];if(a)d[key]=a;});
+  Object.entries(atlasIndicators).forEach(([key,info])=>{const a=wb.latest[info[1]];if(a && (!d[key] || Number(a.date||0)>Number(d[key].date||0)))d[key]=a;});
   const extraMap={
    exports:'NE.EXP.GNFS.CD',imports:'NE.IMP.GNFS.CD',
    exportsShare:'NE.EXP.GNFS.ZS',importsShare:'NE.IMP.GNFS.ZS'
@@ -4058,6 +4089,10 @@ async function atlasRender(id){
   Object.entries(extraMap).forEach(([key,code])=>{if(wb.latest[code])d[key]=wb.latest[code];});
   trend=wb.trend?.length?wb.trend:trend;
  }
+ // GNI from WDI: offline values are kept if the API is older or unavailable.
+ const offlineGni=atlasGniThirdOffline[String(id)]||atlasGniMoreOffline[String(id)]||
+   (Number.isFinite(atlasGni2025Offline[String(id)])?{value:atlasGni2025Offline[String(id)],date:'2025'}:null);
+ if(offlineGni && (!d.gni || Number(offlineGni.date)>Number(d.gni.date||0)))d.gni=offlineGni;
  const flag=rc?.flag?`<span style="font-size:48px">${rc.flag}</span>`:rc?.flags?.svg?`<img src="${atlasEsc(rc.flags.svg)}" alt="国旗" style="width:100px;max-width:30%;border:1px solid #ddd;border-radius:4px">`:'';
  const displayName=atlasMetaName(id,meta);
  const capital=(rc?.capital||[]).join('・')||'首都情報を確認中';
@@ -4087,6 +4122,7 @@ async function atlasRender(id){
  ${atlasCard('💴 GNI追加統計','<div id="atlas-gni-extra-'+id+'">'+atlasGniExtraCard(id)+'</div>')}
  ${atlasCard('🏳️ 基本情報',`<div style="display:flex;gap:12px;align-items:center">${flag}<div>${atlasRow('国名',atlasEsc(displayName))}${atlasRow('首都',atlasEsc(capital))}${atlasRow('公用語',atlasEsc(langs))}${atlasRow('国際機関など',atlasEsc(orgs))}${atlasRow('面積',rc?.area?atlasNum(rc.area,' km²'):'面積データを確認中')}</div></div>${extraBasic}`)}
  ${atlasCard('👥 人口・人口動態',basePopulation+wbNote)}
+ ${atlasCard('📊 GDP・GNI順位（収録国中）',atlasRankingsCard(id))}
  ${atlasCard('💰 経済',atlasMetric(d,'gni',' US$')+atlasMetric(d,'gniPc',' US$')+atlasMetric(d,'gdp',' US$')+atlasMetric(d,'gdpPc',' US$')+economyExtra+wbNote)}
  ${atlasCard('🏭 第一次・第二次・第三次産業の就業者割合',atlasPie(emp)+`<small>就業者に占める割合。各指標の公表年を確認してください。第三次産業は統計値がない場合に限り100%から差し引いた概数です。</small>`)}
  ${atlasCard('🚢 貿易の代表例',`<div id="atlas-trade-live">${atlasTradeCard(id)}<p class="atlas-data-note">UN Comtradeの公開プレビューを確認中です（取得できない場合は代表例を表示）。</p></div>`)}
