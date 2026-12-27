@@ -3386,7 +3386,7 @@ function atlasGniExtraCard(id){
  const valid=r.map((v,i)=>v?atlasRow(labels[i],Number(v.value).toLocaleString('ja-JP',{maximumFractionDigits:0})+' <small>('+v.date+'年)</small>'):'').join('');
  return valid+'<p class="atlas-data-note">出典：世界銀行WDI。取得できない項目は未収録のままです。</p>';
 }
-function atlasMetric(d,key,unit=''){const a=d[key];return atlasRow(atlasIndicators[key][0],a?atlasNum(a.value,unit)+` <small>(${a.date}年)</small>`:'未収録（確認済みの数値なし）');}
+function atlasMetric(d,key,unit=''){const a=d[key];return atlasRow(atlasIndicators[key][0],a&&Number.isFinite(a.value)?atlasNum(a.value,unit)+` <small>(${a.date}年)</small>`:'未収録（確認済みの数値なし）');}
 function atlasPie(parts){const valid=parts.filter(p=>Number.isFinite(p[1])&&p[1]>=0);const total=valid.reduce((a,b)=>a+b[1],0);if(!total)return '<p>内訳データなし</p>';const colors=['#377db7','#e9a94c','#57a784','#a986ce','#d66d72'];let at=0;const stops=valid.map((p,i)=>{const a=at;at+=p[1]/total*100;return `${colors[i%colors.length]} ${a}% ${at}%`;});return `<div class="atlas-pie-wrap"><div class="atlas-pie" style="background:conic-gradient(${stops.join(',')})" role="img" aria-label="${atlasEsc(valid.map(p=>p[0]+':'+p[1].toFixed(1)+'%').join('、'))}"></div><div>${valid.map((p,i)=>`<div><span style="color:${colors[i%colors.length]}">●</span> ${atlasEsc(p[0])} ${p[1].toFixed(1)}%</div>`).join('')}</div></div>`;}
 function atlasTrend(points){const a=points.filter(x=>Number.isFinite(x.value)).sort((x,y)=>+x.date-+y.date);if(a.length<2)return '<p>人口推移データなし</p>';const lo=Math.min(...a.map(x=>x.value)),hi=Math.max(...a.map(x=>x.value));const coords=a.map((x,i)=>`${10+i*300/(a.length-1)},${95-80*(x.value-lo)/(hi-lo||1)}`).join(' ');return `<svg viewBox="0 0 320 115" style="width:100%;height:auto;touch-action:auto" role="img" aria-label="人口推移グラフ"><polyline points="${coords}" fill="none" stroke="#287d61" stroke-width="3"/><text x="8" y="111" font-size="11">${a[0].date}年</text><text x="310" y="111" font-size="11" text-anchor="end">${a[a.length-1].date}年</text></svg><small>${atlasNum(a[0].value,'人')} → ${atlasNum(a[a.length-1].value,'人')}</small>`;}
 async function atlasFetch(url){const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
@@ -4036,6 +4036,10 @@ async function atlasRender(id){
  if(rc?.cca3)atlasFillGniMissing(id,rc.cca3);
  const d=Object.fromEntries(entries);
  atlasFillVerifiedStats(id,d);
+   // 保存済み2024年人口増加率を人口タブの実数値として使用。
+   if(atlasVerifiedGrowth2024[Number(id)]!==undefined && !d.growth){
+    d.growth={value:atlasVerifiedGrowth2024[Number(id)],date:'2024'};
+   }
  if(wb?.latest){
   Object.entries(atlasIndicators).forEach(([key,info])=>{const a=wb.latest[info[1]];if(a)d[key]=a;});
   const extraMap={
@@ -4065,7 +4069,7 @@ async function atlasRender(id){
   const labels=['輸出額','輸入額','輸出額／GDP','輸入額／GDP'];
   const v=d[k];return atlasRow(labels[i],v?atlasNum(v.value,i<2?' US$':'%')+` <small>(${v.date}年)</small>`:'統計未収録');
  }).join('');
- const basePopulation=atlasMetric(d,'pop','人')+atlasMetric(d,'growth','%')+atlasMetric(d,'density','人/km²')+atlasMetric(d,'fertility','人')+atlasMetric(d,'infant','‰')+atlasTrend(trend);
+    const basePopulation=atlasMetric(d,'pop','人')+atlasMetric(d,'growth','%')+atlasMetric(d,'density','人/km²')+atlasMetric(d,'fertility','人')+atlasMetric(d,'infant','‰')+atlasTrend(trend);
  const wbNote=wb?'<small>World Bank WDIから取得した最新の公表値。指標ごとに統計年が異なります。</small>':'<small>統計APIに接続できない場合は、保存済みのデータを表示します。</small>';
  target.innerHTML=`<div class="atlas-note">横のタブで分野を選び、見出しをタップして詳しく確認できます。統計年が異なる項目は個別に表示します。通信できる場合は国際統計を追加取得します。</div><div class="atlas-grid">
  ${atlasCard('💹 人口・経済の2024年比較資料',atlasPopulationEconomySnapshot(id))}
@@ -4115,6 +4119,10 @@ async function atlasRender(id){
   if(/HDI|人間開発/.test(title))category=rules.find(r=>r[0]==='社会');
   if(/GNI/.test(title))category=rules.find(r=>r[0]==='経済');
   if(/人口増加率の統計について/.test(title))category=rules.find(r=>r[0]==='人口');
+    if(/人口・経済の2024年比較資料/.test(title))category=rules.find(r=>r[0]==='経済');
+    if(/独立・エネルギー・国際機関/.test(title))category=rules.find(r=>r[0]==='概要');
+    if(/地域別の地理・産業ポイント/.test(title))category=rules.find(r=>r[0]==='地理対策');
+    if(/平均寿命・教育・都市化/.test(title))category=rules.find(r=>r[0]==='社会');
   if(category)groups.find(g=>g[0]===category[0])[1].push(i);
   else groups[0][1].push(i);
  });
