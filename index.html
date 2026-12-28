@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -556,7 +555,7 @@ body.distribution-region-picked .distribution-marker circle{pointer-events:visib
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#e23b3b"></span>広がる境界（発散）</div>
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#2463d6"></span>狭まる境界（収束）</div>
 <div class="plate-legend-row"><span class="plate-swatch" style="background:#27b94d"></span>ずれる境界（横ずれ）</div>
-<div class="plate-legend-row"><span class="plate-swatch" style="background:#748394"></span>種類未分類</div></div><p>薄い背景色：各プレートの領域（PB2002）。灰：種類未分類の境界。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線はPB2002境界線の実際の区間に一致します。境界の種類は代表区間に基づく暫定分類です）。1.12倍以上でプレート名、さらに拡大すると代表的な断層・海溝・海嶺名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002のプレート領域を淡色で塗り、実際の境界線分を色分けします。色分けの対象を代表区間から約4.2度以内へ拡張した暫定分類で、地質学的に全区間を検証したものではありません。</p></div>
+<div class="plate-legend-row"><span class="plate-swatch" style="background:#748394"></span>種類未分類</div></div><p>薄い背景色：各プレートの領域（PB2002）。灰：種類未分類の境界。赤：広がる境界、青：狭まる境界、緑：ずれる境界（色付きの線はPB2002境界線の実際の区間に一致します。境界の種類はPB2002の短区間別分類を優先します）。1.12倍以上でプレート名、さらに拡大すると代表的な断層・海溝・海嶺名が出ます。</p><p class="source-note">出典：Peter Bird (2003), PB2002。GeoJSON提供：fraxen/tectonicplates。実測に基づく境界を国境と同じ投影法で表示します。PB2002のプレート領域を淡色で塗り、実際の境界線分を色分けします。PB2002_steps.csvの短区間ごとのSTEPCLASSを使い、広がる・狭まる・横ずれを直接分類。取得失敗時のみ従来の暫定表示に戻ります。</p></div>
 <div id="atmosphere-legend" class="legend-box"><h3>🌍 気圧帯・風・回帰線の凡例</h3>
 <div class="atmo-legend-grid">
 <div><span class="atmo-swatch" style="background:#efb0a5"></span><b>赤道低圧帯</b><small>赤道付近。空気が上昇し、雨が多い。</small></div>
@@ -1846,6 +1845,46 @@ async function loadPlateAreas(){
  finally{plateAreaPending=false;if(currentMode==='plates'){drawPlateOverlay();refreshWorldWrap();}}
 }
 
+// PB2002の各短区間に付いた実際のSTEPCLASSを利用。境界線を推測で延長しない。
+const PLATE_STEPS_CSV_URL='https://raw.githubusercontent.com/fraxen/tectonicplates/master/original/PB2002_steps.csv';
+let plateSteps=null,plateStepsPromise=null,plateStepsFailed=false;
+function loadPlateSteps(){
+ if(plateSteps||plateStepsPromise||plateStepsFailed)return plateStepsPromise||Promise.resolve(plateSteps);
+ plateStepsPromise=fetch(PLATE_STEPS_CSV_URL).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text();})
+ .then(text=>{
+  const rows=d3.csvParse(text);
+  const byClass={divergent:[],convergent:[],transform:[],other:[]};
+  for(const r of rows){
+   const cls=String(r.StepClass||r.STEPCLASS||'').trim().toUpperCase();
+   const type=['OSR','CRB'].includes(cls)?'divergent':
+    ['SUB','CCB','OCB'].includes(cls)?'convergent':
+    ['OTF','CTF'].includes(cls)?'transform':'other';
+   const coords=[Number(r.StartLong),Number(r.StartLat),Number(r.FinalLong),Number(r.FinalLat)];
+   if(coords.every(Number.isFinite))byClass[type].push(coords);
+  }
+  const count=Object.values(byClass).reduce((a,v)=>a+v.length,0);
+  if(count<4000)throw Error('PB2002 steps invalid: '+count);
+  plateSteps=byClass;plateStepsFailed=false;return byClass;
+ }).catch(e=>{plateStepsFailed=true;console.warn('PB2002 step分類取得失敗',e);return null;})
+ .finally(()=>{plateStepsPromise=null;if(currentMode==='plates'){drawPlateOverlay();refreshWorldWrap();}});
+ return plateStepsPromise;
+}
+function drawClassifiedPlateSteps(g){
+ if(!plateSteps)return false;
+ const colors={divergent:'#e23b3b',convergent:'#2463d6',transform:'#27b94d',other:'#748394'};
+ for(const [kind,segments] of Object.entries(plateSteps)){
+  const parts=[];
+  for(const [lon1,lat1,lon2,lat2] of segments){
+   if(Math.abs(lon1-lon2)>180)continue;
+   const a=projection([lon1,lat1]),b=projection([lon2,lat2]);
+   if(a&&b)parts.push('M'+a[0].toFixed(2)+','+a[1].toFixed(2)+'L'+b[0].toFixed(2)+','+b[1].toFixed(2));
+  }
+  if(parts.length)g.append('path').attr('d',parts.join('')).attr('fill','none')
+   .attr('stroke',colors[kind]).attr('stroke-width',kind==='other'?1.1:2.2)
+   .attr('stroke-linecap','round').attr('stroke-opacity',kind==='other'?.65:.98);
+ }
+ return true;
+}
 function drawPlateOverlay(){
  mapGroup.selectAll('.plates-layer,.plate-name-layer').remove();
  if(currentMode!=='plates')return;
@@ -1857,6 +1896,9 @@ function drawPlateOverlay(){
    .attr('fill-opacity',.24).attr('stroke','none');
  }else if(!plateAreaError)loadPlateAreas();
  const colors={'収束':'#2463d6','発散':'#e23b3b','横ずれ':'#27b94d'};
+ if(plateSteps){drawClassifiedPlateSteps(g);}
+ else if(!plateStepsFailed){loadPlateSteps();}
+ else {
  if(plateGeo?.features){
   // Exact alignment: colored segments are taken directly from PB2002 geometry,
   // never drawn from separate approximate curves.
@@ -1883,6 +1925,7 @@ function drawPlateOverlay(){
   for(const [kind,parts] of Object.entries(buckets)){if(!parts.length)continue;g.append('path').attr('d',parts.join('')).attr('fill','none').attr('stroke',colors[kind]||'#748394').attr('stroke-width',kind==='other'?1.1:2.8).attr('stroke-opacity',kind==='other'?.65:1);}
 
  }else if(!plateError){loadPlateGeo();}
+ }
  // Motion arrows are schematic, not measured vectors.
  drawPlateLabels();
 }
